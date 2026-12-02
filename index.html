@@ -1,0 +1,136 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f172a"><title>Mídia Indoor</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22><text y=%22.9em%22 font-size=%228%22>📺</text></svg>">
+<style>
+:root{--bg:#0f172a;--p:#1e293b;--t:#e2e8f0;--a:#22d3ee;--bd:#334155}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#000;color:var(--t);font:15px system-ui,sans-serif}
+#stage{position:fixed;inset:0;background:#000}#stage img,#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
+#kw{position:fixed;left:2vw;bottom:3vh;background:#facc15;color:#000;font:700 3vh system-ui;padding:1vh 2vw;border-radius:99px;display:none}
+#qr{position:fixed;right:2vw;bottom:3vh;background:#fff;color:#000;padding:8px;border-radius:12px;text-align:center;font:600 12px system-ui;display:none}
+#txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vw;background:linear-gradient(135deg,#312e81,#0f172a);font-size:4vh}
+#txt b{font-size:8vh;color:#facc15;margin-bottom:2vh}
+#stage iframe{pointer-events:none}#secret{position:fixed;left:0;bottom:0;width:44px;height:44px;opacity:.12;background:#fff;border:0;z-index:5}
+#adm{position:fixed;inset:0;background:var(--bg);display:none;z-index:10;overflow:auto;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.top{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:var(--p);position:sticky;top:0}
+button,input,select,textarea{font:inherit;color:var(--t);background:#0b1220;border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;background:var(--p)}button.on{background:var(--a);color:#000;font-weight:700}button.g{background:#16a34a}button.r{background:#b91c1c}
+.w{max-width:900px;margin:auto;padding:12px}.card{background:var(--p);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.card small{color:#94a3b8;display:block;margin:4px 0}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+label{display:block;margin:8px 0 2px;color:#94a3b8;font-size:13px}input:not([type=checkbox]),select,textarea{width:100%}
+#modal{position:fixed;inset:0;background:#000c;display:none;z-index:20;overflow:auto}#modal>div{max-width:560px;margin:20px auto;background:var(--bg);padding:16px;border-radius:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#334155}.ok{background:#166534}.no{background:#7f1d1d}
+</style></head><body>
+<div id="stage"></div><div id="kw"></div><div id="qr"><div id="qrc"></div><div id="qrl"></div></div>
+<button id="secret" aria-label="admin"></button>
+<div id="adm"></div><div id="modal"><div id="mb"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),td=()=>new Date().toISOString().slice(0,10),uid=()=>Math.random().toString(36).slice(2,9);
+const UT=[["Política","nampolitica"],["Última Hora","namultimahora"],["Esporte","namesporte"],["Fama","namfama"],["Tecnologia","namtecnologia"],["Beleza","nambeleza"],["Notícias do ES","namnoticiases"],["Mundo Bizarro","nammundobizarro"],["Carros","namcarros"],["Pop e Art","nampopeart"],["Brasil","nambrasil"],["Economia","nameconomia"],["Cotação Moedas","cotacaomoedas"],["Horóscopo","previsaohoroscopohj"],["Previsão do Tempo (São Mateus)","previtempo"],["Versículos da Bíblia","versiculosbiblicoshj"],["Mega-Sena","lotteriasmegasena"],["Dupla Sena","lotteriasduplasena"],["Quina","lotteriasquina"],["Lotofácil","lotteriaslotofacil"],["Lotomania","lotteriaslotomania"],["Timemania","lotteriastimemania"],["Dia de Sorte","lotteriasdiadesorte"],["+Milionária","lotteriasmaismilionaria"],["Super Sete","lotteriassupersete"],["Federal","lotteriasfederal"]];
+const DEF=()=>({adm:{nome:"",doc:"",zap:"",worker:"",valor:10,senha:"ADMIN123",nU:5,nA:3,kP:4,tU:20,tA:10,tV:30},pdvs:[],ads:[],pay:[],
+uts:UT.map(([n,s])=>({id:uid(),nome:n,url:`https://${s}.blogspot.com/`,on:true,pdvs:[]})),
+prem:[{id:uid(),nome:"Sorteio Trimestral",desc:"Escaneie o QR, cadastre-se e concorra a prêmios a cada 3 meses!",dias:90,ini:td(),on:false},{id:uid(),nome:"Cupom Relâmpago",desc:"Mostre esta tela no balcão e ganhe um cupom de desconto do anunciante!",dias:30,ini:td(),on:false},{id:uid(),nome:"Palavra Premiada",desc:"Mande no WhatsApp a palavra-chave que aparece nas propagandas e concorra!",dias:60,ini:td(),on:false}]});
+let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();
+const WORKER_URL="";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
+const W=()=>(D.adm.worker||WORKER_URL).replace(/\/$/,"");
+async function sync(){if(!W()||$("#adm").style.display==="block")return;try{const r=await fetch(W()+"/config",{headers:{"X-Pass":localStorage.mi_srvpass||""}});if(r.ok){const j=await r.json();if(j&&j.adm){if(!j.adm.senha)j.adm.senha=D.adm.senha;j.adm.worker=j.adm.worker||D.adm.worker;D=j;localStorage.mi_data=JSON.stringify(D);pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv)||pdv}}}catch(e){}}
+function save(){localStorage.mi_data=JSON.stringify(D);if(W())fetch(W()+"/config",{method:"POST",headers:{"X-Pass":localStorage.mi_srvpass||D.adm.senha,"Content-Type":"application/json"},body:JSON.stringify(D)}).then(r=>{if(r.ok)localStorage.mi_srvpass=D.adm.senha;else toast("Servidor recusou salvar (verifique a senha)")}).catch(()=>{})}
+const left=(i,d)=>Math.ceil((new Date(i+"T00:00:00").getTime()+d*864e5-Date.now())/864e5);
+const adOK=a=>a.on&&left(a.inicio||td(),+a.dias||0)>0, premOK=p=>p.on&&left(p.ini,p.dias)>0;
+const mine=(o,p)=>!o.pdvs||!o.pdvs.length||o.pdvs.includes(p.id);
+const kind=u=>/youtu/.test(u)?"yt":/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u)?"img":"url";
+/* ===== PLAYER ===== */
+let pdv=null,queue=[],uPtr=0,aPtr=0,vPtr=0,blocks=0,last=[],timer;
+const res=u=>/^(https?:|data:)/i.test(u)?u:(D.adm.pasta||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"");
+function item(m,dur,extra){return Object.assign({k:kind(m.url),src:res(m.url),dur},extra||{})}
+function block(){
+ const out=[],A=D.adm,ut=D.uts.filter(u=>u.on&&mine(u,pdv));
+ for(let i=0;i<A.nU&&ut.length;i++)out.push(item(ut[uPtr++%ut.length],A.tU));
+ blocks++;
+ if(A.kP>0&&blocks%A.kP===0){const ps=D.prem.filter(premOK);if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:"🏆 "+p.nome,desc:p.desc,dur:A.tU,qr:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",ql:"Participe"})}}
+ const cand=[];D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg).forEach(a=>(a.m||[]).forEach(m=>{if(m&&m.url&&m.on!==false)cand.push({a,m,v:kind(m.url)==="yt"})}));
+ const pick=[],used=new Set(),ok=(c,rel)=>!used.has(c.a.seg)&&(rel||!last.includes(c.a.seg));
+ for(const rel of [0,1]){
+  if(!pick.some(c=>c.v)){const vs=cand.filter(c=>c.v&&ok(c,rel)&&!pick.includes(c));if(vs.length){const c=vs[vPtr++%vs.length];pick.push(c);used.add(c.a.seg)}}
+  for(let i=0;i<cand.length&&pick.length<A.nA;i++){const c=cand[(aPtr+i)%cand.length];if(!pick.includes(c)&&ok(c,rel)){pick.push(c);used.add(c.a.seg);aPtr=(aPtr+i+1)%cand.length}}
+ }
+ last=[...used];
+ pick.forEach(c=>{const a=c.a,m=c.m,q={whatsapp:a.zapDiv?`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}`:"",insta:a.insta,maps:a.maps}[m.qr||"whatsapp"];
+  out.push(item(m,c.v?A.tV:A.tA,{kw:m.kw,qr:q,ql:{whatsapp:"WhatsApp",insta:"Instagram",maps:"Como chegar"}[m.qr||"whatsapp"]+" · "+a.nome}))});
+ return out}
+function show(it){
+ const s=$("#stage");clearTimeout(timer);
+ if(it.k==="img")s.innerHTML=`<img src="${it.src}">`;
+ else if(it.k==="yt"){const id=(it.src.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)||[])[1];s.innerHTML=`<iframe allow="autoplay;encrypted-media" src="https://www.youtube.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}"></iframe>`}
+ else if(it.k==="txt")s.innerHTML=`<div id="txt"><b>${it.title}</b>${it.desc}</div>`;
+ else s.innerHTML=`<iframe src="${it.src}"></iframe>`;
+ $("#kw").style.display=it.kw?"block":"none";$("#kw").textContent=it.kw||"";
+ const q=$("#qr");q.style.display=it.qr?"block":"none";$("#qrc").innerHTML="";$("#qrl").textContent=it.ql||"";
+ if(it.qr&&window.QRCode)new QRCode($("#qrc"),{text:it.qr,width:110,height:110});
+ timer=setTimeout(next,(it.dur||15)*1000)}
+function next(){if(!pdv)return;if(!queue.length)queue=block();
+ if(!queue.length){$("#stage").innerHTML=`<div id="txt"><b>${pdv.nome}</b>Sem mídias habilitadas para este ponto.</div>`;timer=setTimeout(next,15000);return}
+ show(queue.shift())}
+/* ===== SETUP / BOOT ===== */
+function setup(){
+ const o=D.pdvs.map(p=>`<option value="${p.id}">${p.nome}</option>`).join("");
+ $("#stage").innerHTML=`<div id="txt" style="font-size:2.4vh"><b style="font-size:5vh">📺 Mídia Indoor</b>Informe o ponto de mídia (PDV) deste aparelho<br><br><select id="sp" style="max-width:400px;font-size:2.4vh"><option value="">— escolher PDV cadastrado —</option>${o}</select><br><input id="sn" placeholder="ou digite o nome do novo PDV" style="max-width:400px;font-size:2.4vh"><br><button onclick="setPdv()" class="on" style="font-size:2.4vh">Ativar este aparelho</button></div>`}
+function setPdv(){let id=$("#sp").value,n=$("#sn").value.trim();
+ if(!id&&n){id=uid();D.pdvs.push({id,nome:n,doc:"",seg:"",zap:"",loc:"",data:td(),on:true});save()}
+ if(!id)return;localStorage.mi_pdv=id;boot()}
+function boot(){pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv);if(!pdv)return setup();
+ if(!pdv.on){$("#stage").innerHTML=`<div id="txt"><b>${pdv.nome}</b>Ponto desabilitado.</div>`;return}queue=[];next()}
+/* ===== ADMIN ===== */
+const SEL={qr:["whatsapp","insta","maps"]};
+const fAds=[["nome","Nome do anunciante"],["doc","CPF ou CNPJ"],["seg","Segmento"],["resp","Nome do responsável"],["zap","WhatsApp do responsável"],["zapDiv","WhatsApp de divulgação"],["insta","Link do Instagram"],["maps","Link de localização no Maps"],["inicio","Início da contratação/renovação","date"],["dias","Dias contratados","number"],["on","Ativo (liberado)","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"],
+...[0,1,2].flatMap(i=>[[`m.${i}.url`,`Mídia ${i+1}: nome do arquivo na pasta (ex.: banner1.jpg), link de imagem ou YouTube${i?"":" — só 1 vídeo no total"}`],[`m.${i}.kw`,`Mídia ${i+1}: palavra-chave`],[`m.${i}.qr`,`Mídia ${i+1}: QR de contato`,"qr"],[`m.${i}.on`,`Mídia ${i+1}: ativa`,"bool"]]),["promo","Promoção para o expectador (texto)"],["promoUrl","Link do QR da promoção"]];
+const T={
+ ads:{n:"Anunciantes",f:fAds,s:a=>`<span class="tag ${adOK(a)?"ok":"no"}">${adOK(a)?"no ar":"fora do ar"}</span> ${a.seg||"-"} · restam ${Math.max(0,left(a.inicio||td(),+a.dias||0))} dia(s)`,x:a=>`<button class="g" onclick="pix('${a.id}')">Gerar PIX</button><button onclick="renew('${a.id}')">Renovar com anunciante</button>`},
+ pdvs:{n:"PDVs",f:[["nome","Nome do ponto"],["doc","CPF ou CNPJ"],["seg","Segmento"],["zap","WhatsApp do responsável"],["loc","Localização (CEP ou GPS)","loc"],["data","Data da implantação","date"],["on","Ativo","bool"]],s:p=>`${p.seg||"-"} · ${p.loc||"sem local"} · desde ${p.data||"-"}`},
+ uts:{n:"Utilidades",f:[["nome","Título"],["url","URL / imagem / YouTube"],["on","Habilitada","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"]],s:u=>u.url},
+ prem:{n:"Premiação",f:[["nome","Nome"],["desc","Descrição exibida na tela"],["dias","Duração (dias)","number"],["ini","Início","date"],["on","Ativa","bool"]],s:p=>premOK(p)?`<span class="tag ok">ativa · ${left(p.ini,p.dias)} dia(s)</span>`:`<span class="tag no">desativada</span> ${p.desc}`,x:p=>`<button onclick="reat('${p.id}')">Reativar agora</button>`},
+ fat:{n:"Faturamento"},adm:{n:"Administrador"}};
+let tab="ads";
+const gp=(o,k)=>k.split(".").reduce((x,p)=>x==null?x:x[p],o),sp=(o,k,v)=>{const ps=k.split(".");ps.slice(0,-1).forEach((p,i)=>{if(o[p]==null)o[p]=isNaN(ps[i+1])?{}:[];o=o[p]});o[ps.at(-1)]=v};
+function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#facc15;color:#000;padding:10px 16px;border-radius:10px;z-index:99;font-weight:700";document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
+window.alert=toast;
+function openAdm(){$("#mb").innerHTML=`<h3>🔒 Área administrativa</h3><label>Senha</label><input id="lp" type="password"><div class="row"><button class="g" onclick="lg()">Entrar</button><button onclick="$('#modal').style.display='none'">Cancelar</button></div>`;$("#modal").style.display="block";setTimeout(()=>$("#lp").focus(),50);$("#lp").onkeydown=e=>{if(e.key==="Enter")lg()}}
+function lg(){if($("#lp").value!==D.adm.senha)return toast("Senha incorreta");$("#modal").style.display="none";$("#adm").style.display="block";clearTimeout(timer);R()}
+function closeAdm(){$("#adm").style.display="none";boot()}
+document.addEventListener("keydown",e=>{if((e.key==="w"||e.key==="W")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$("#adm").style.display!=="block")openAdm()});$("#secret").onclick=openAdm;
+function R(){let h=`<div class="top">${Object.entries(T).map(([k,v])=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';R()">${v.n}</button>`).join("")}<button class="r" onclick="closeAdm()">Sair ✕</button></div><div class="w">`;
+ if(tab==="fat"){const tot=D.pay.reduce((s,p)=>s+p.valor,0),mes=D.pay.filter(p=>p.data.slice(0,7)===td().slice(0,7)).reduce((s,p)=>s+p.valor,0);
+  h+=`<div class="card"><h3>💰 Faturamento</h3>Total: <b>R$ ${tot.toFixed(2)}</b> · Este mês: <b>R$ ${mes.toFixed(2)}</b> · Anunciantes no ar: <b>${D.ads.filter(adOK).length}</b>/${D.ads.length}</div>`+
+  D.ads.map(a=>`<div class="card"><b>${a.nome}</b><small>${adOK(a)?"vence em "+left(a.inicio,a.dias)+" dia(s)":"VENCIDO / inativo"}</small></div>`).join("")+`<div class="card"><b>Pagamentos recebidos</b>${D.pay.map(p=>`<small>${p.data} · ${(D.ads.find(a=>a.id===p.ad)||{}).nome||"-"} · R$ ${p.valor.toFixed(2)}</small>`).join("")||"<small>nenhum ainda</small>"}</div>`}
+ else if(tab==="adm"){const A=D.adm;h+=`<div class="card"><h3>⚙️ Administrador</h3>`+[["nome","Nome da empresa de mídia"],["doc","CPF ou CNPJ"],["zap","WhatsApp da administração"],["pasta","Pasta de mídias no GitHub (ex.: midias/ ou https://usuario.github.io/repo/midias/)"],["worker","Servidor de pagamento (https://...workers.dev)"],["valor","Valor diário da propaganda (R$)","number"],["nU","Nº de mídias de utilidade por sequência","number"],["nA","Nº de mídias de anunciantes por sequência","number"],["kP","Promoção de premiação a cada N sequências (0 = nunca)","number"],["tU","Segundos por utilidade","number"],["tA","Segundos por banner","number"],["tV","Segundos por vídeo","number"]].map(([k,l,t])=>`<label>${l}</label><input type="${t||"text"}" value="${A[k]??""}" onchange="D.adm['${k}']=this.type==='number'?+this.value:this.value;save()">`).join("")+
+  `<label>Senha atual</label><input readonly value="${A.senha}"><label>Nova senha</label><input id="ns"><div class="row"><button onclick="if($('#ns').value){D.adm.senha=$('#ns').value;save();R()}">Alterar senha</button><button class="g" onclick="ping()">🔌 Testar servidor de pagamento</button><button onclick="localStorage.removeItem('mi_pdv');location.reload()">Trocar PDV deste aparelho</button></div><small id="pr"></small></div>`}
+ else{const t=T[tab],L=D[tab];h+=`<button class="on" onclick="edit('${tab}')">+ Novo</button>`+L.map(o=>`<div class="card"><b>${o.nome}</b> ${o.on?"":'<span class="tag no">inativo</span>'}<small>${t.s(o)}</small><div class="row"><button onclick="edit('${tab}','${o.id}')">Editar</button><button onclick="tg('${tab}','${o.id}')">${o.on?"Desabilitar":"Habilitar"}</button><button class="r" onclick="del('${tab}','${o.id}')">Excluir</button>${t.x?t.x(o):""}</div></div>`).join("")}
+ $("#adm").innerHTML=h+"</div>"}
+const find=(t,id)=>D[t].find(o=>o.id===id);
+function tg(t,id){const o=find(t,id);o.on=!o.on;save();R()}
+function del(t,id){if(window._d===id){D[t]=D[t].filter(o=>o.id!==id);save();window._d=0;R()}else{window._d=id;toast("Clique em Excluir de novo para confirmar")}}
+function reat(id){const p=find("prem",id);p.ini=td();p.on=true;save();R()}
+function edit(t,id){const o=id?find(t,id):{id:uid(),on:true,dias:30,inicio:td(),ini:td(),data:td(),pdvs:[]};window._e={t,o,isNew:!id};
+ $("#mb").innerHTML=`<h3>${id?"Editar":"Novo"} — ${T[t].n}</h3>`+T[t].f.map(([k,l,ty])=>{const v=gp(o,k);let c;
+  if(ty==="bool")c=`<input type="checkbox" data-k="${k}" ${v!==false&&v!==undefined&&v?"checked":""}>`;
+  else if(ty==="pdvs")c=D.pdvs.map(p=>`<label><input type="checkbox" data-pd="${p.id}" ${(v||[]).includes(p.id)?"checked":""}> ${p.nome}</label>`).join("")||"<small>cadastre PDVs primeiro</small>";
+  else if(ty==="qr")c=`<select data-k="${k}">${SEL.qr.map(x=>`<option ${v===x?"selected":""}>${x}</option>`)}</select>`;
+  else if(ty==="loc")c=`<input data-k="${k}" value="${v||""}" placeholder="CEP ou cidade"><div class="row"><button type="button" onclick="gps()">📍 Usar GPS deste aparelho</button><button type="button" onclick="cep()">🔎 Buscar CEP</button></div>`;
+  else c=`<input data-k="${k}" type="${ty||"text"}" value="${v??""}">`;return `<label>${l}</label>${c}`}).join("")+`<div class="row"><button class="g" onclick="ok()">Salvar</button><button onclick="$('#modal').style.display='none'">Cancelar</button></div>`;$("#modal").style.display="block"}
+function ok(){const{t,o,isNew}=_e;document.querySelectorAll("#mb [data-k]").forEach(i=>sp(o,i.dataset.k,i.type==="checkbox"?i.checked:i.type==="number"?+i.value:i.value));
+ if(document.querySelector("#mb [data-pd],#mb [data-k=pdvs]")||T[t].f.some(f=>f[2]==="pdvs"))o.pdvs=[...document.querySelectorAll("#mb [data-pd]:checked")].map(i=>i.dataset.pd);
+ if(isNew)D[t].push(o);save();$("#modal").style.display="none";R()}
+function gps(){navigator.geolocation.getCurrentPosition(p=>{document.querySelector("#mb [data-k=loc]").value=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5)},()=>alert("GPS indisponível"))}
+async function cep(){const i=document.querySelector("#mb [data-k=loc]"),c=i.value.replace(/\D/g,"");try{const j=await(await fetch(`https://viacep.com.br/ws/${c}/json/`)).json();i.value=`${j.localidade}-${j.uf} (${j.bairro||""}) CEP ${c}`}catch(e){alert("CEP não encontrado")}}
+async function ping(){const el=$("#pr");if(!W())return el.textContent="⚠️ Informe o endereço do servidor de pagamento acima.";el.textContent="Testando…";
+ try{const r=await fetch(W()+"/ping",{signal:AbortSignal.timeout(7000)});el.textContent=r.ok?"✅ Servidor respondeu: "+(await r.text()).slice(0,120):"❌ Servidor respondeu com erro "+r.status}catch(e){el.textContent="❌ Sem resposta do servidor"}}
+async function pix(id){const a=find("ads",id);if(!W())return alert("Configure o servidor de pagamento na aba Administrador.");const v=D.adm.valor*(+a.dias||1);
+ try{const r=await(await fetch(W()+"/pix",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({valor:v,ref:a.id,desc:"Anúncio "+a.nome})})).json();a.pixCode=r.qr_code;save();
+  $("#mb").innerHTML=`<h3>PIX · R$ ${v.toFixed(2)}</h3><div id="pq" style="background:#fff;padding:10px;display:inline-block"></div><label>Copia e cola</label><textarea rows=4 readonly>${r.qr_code}</textarea><small id="ps">Aguardando pagamento…</small><div class="row"><button onclick="clearInterval(window._pi);$('#modal').style.display='none'">Fechar</button></div>`;
+  $("#modal").style.display="block";new QRCode($("#pq"),{text:r.qr_code,width:200,height:200});
+  window._pi=setInterval(async()=>{try{const s=await(await fetch(W()+"/status?id="+r.id)).json();if(s.status==="approved"){clearInterval(_pi);a.on=true;a.inicio=td();if(!D.pay.some(x=>x.mp===r.id))D.pay.push({ad:a.id,valor:v,data:td(),mp:r.id});save();$("#ps").textContent="✅ Pago! Anunciante liberado.";R()}}catch(e){}},5000)}catch(e){alert("Falha ao gerar PIX. Teste o servidor.")}}
+function renew(id){const a=find("ads",id),v=D.adm.valor*(+a.dias||30);
+ const m=`Olá ${a.resp||""}! Sua propaganda na ${D.adm.nome||"nossa mídia indoor"} está finalizando. Proposta de renovação por ${a.dias||30} dias: R$ ${v.toFixed(2)}.${a.pixCode?"\n\nPIX copia e cola:\n"+a.pixCode:""}`;
+ window.open(`https://wa.me/55${(a.zap||"").replace(/\D/g,"")}?text=${encodeURIComponent(m)}`)}
+/* PWA + start */
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+sync().then(boot);setInterval(sync,300000);
+</script></body></html>
