@@ -29,7 +29,7 @@ const DEF=()=>({adm:{nome:"",doc:"",zap:"",worker:"",valor:10,senha:"ADMIN123",n
 uts:UT.map(([n,s])=>({id:uid(),nome:n,url:`https://${s}.blogspot.com/`,on:true,pdvs:[]})),
 prem:[{id:uid(),nome:"Sorteio Trimestral",desc:"Escaneie o QR, cadastre-se e concorra a prêmios a cada 3 meses!",dias:90,ini:td(),on:false},{id:uid(),nome:"Cupom Relâmpago",desc:"Mostre esta tela no balcão e ganhe um cupom de desconto do anunciante!",dias:30,ini:td(),on:false},{id:uid(),nome:"Palavra Premiada",desc:"Mande no WhatsApp a palavra-chave que aparece nas propagandas e concorra!",dias:60,ini:td(),on:false}]});
 let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();
-const WORKER_URL="";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
+const WORKER_URL="https://midia-indoor.apps-dourado.workers.dev";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
 const W=()=>(D.adm.worker||WORKER_URL).replace(/\/$/,"");
 async function sync(){if(!W()||$("#adm").style.display==="block")return;try{const r=await fetch(W()+"/config",{headers:{"X-Pass":localStorage.mi_srvpass||""}});if(r.ok){const j=await r.json();if(j&&j.adm){if(!j.adm.senha)j.adm.senha=D.adm.senha;j.adm.worker=j.adm.worker||D.adm.worker;D=j;localStorage.mi_data=JSON.stringify(D);pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv)||pdv}}}catch(e){}}
 function save(){localStorage.mi_data=JSON.stringify(D);if(W())fetch(W()+"/config",{method:"POST",headers:{"X-Pass":localStorage.mi_srvpass||D.adm.senha,"Content-Type":"application/json"},body:JSON.stringify(D)}).then(r=>{if(r.ok)localStorage.mi_srvpass=D.adm.senha;else toast("Servidor recusou salvar (verifique a senha)")}).catch(()=>{})}
