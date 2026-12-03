@@ -31,8 +31,11 @@ prem:[{id:uid(),nome:"Sorteio Trimestral",desc:"Escaneie o QR, cadastre-se e con
 let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();D.segs=D.segs||DEF().segs;
 const WORKER_URL="";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
 const W=()=>(D.adm.worker||WORKER_URL).replace(/\/$/,"");
-async function sync(){if(!W()||$("#adm").style.display==="block")return;try{const r=await fetch(W()+"/config",{headers:{"X-Pass":localStorage.mi_srvpass||""}});if(r.ok){const j=await r.json();if(j&&j.adm){if(!j.adm.senha)j.adm.senha=D.adm.senha;j.adm.worker=j.adm.worker||D.adm.worker;D=j;D.segs=D.segs||DEF().segs;localStorage.mi_data=JSON.stringify(D);pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv)||pdv}}}catch(e){}}
-function save(){localStorage.mi_data=JSON.stringify(D);if(W())fetch(W()+"/config",{method:"POST",headers:{"X-Pass":localStorage.mi_srvpass||D.adm.senha,"Content-Type":"application/json"},body:JSON.stringify(D)}).then(r=>{if(r.ok)localStorage.mi_srvpass=D.adm.senha;else toast("Servidor recusou salvar (verifique a senha)")}).catch(()=>{})}
+let srv="";
+async function sync(){if(!W()){srv="nourl";return}if($("#adm").style.display==="block")return;
+ try{const r=await fetch(W()+"/config",{headers:{"X-Pass":localStorage.mi_srvpass||""}});if(!r.ok)throw 0;const j=await r.json();srv="ok";
+  if(j&&j.adm){if(!j.adm.senha)j.adm.senha=D.adm.senha;j.adm.worker=j.adm.worker||D.adm.worker;D=j;D.segs=D.segs||DEF().segs;localStorage.mi_data=JSON.stringify(D);pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv)||pdv}}catch(e){srv="erro"}}
+function save(){localStorage.mi_data=JSON.stringify(D);if(W()&&window._adm)fetch(W()+"/config",{method:"POST",headers:{"X-Pass":localStorage.mi_srvpass||D.adm.senha,"Content-Type":"application/json"},body:JSON.stringify(D)}).then(r=>{if(r.ok)localStorage.mi_srvpass=D.adm.senha;else toast("Servidor recusou salvar (verifique a senha)")}).catch(()=>{})}
 const left=(i,d)=>Math.ceil((new Date(i+"T00:00:00").getTime()+d*864e5-Date.now())/864e5);
 const adOK=a=>a.on&&left(a.inicio||td(),+a.dias||0)>0, premOK=p=>p.on&&left(p.ini,p.dias)>0;
 const mine=(o,p)=>!o.pdvs||!o.pdvs.length||o.pdvs.includes(p.id);
@@ -81,10 +84,10 @@ function next(){if(!pdv)return;if(!queue.length)queue=block();
  if(!queue.length){$("#stage").innerHTML=`<div id="txt"><b>${pdv.nome}</b>Sem mídias habilitadas para este ponto.</div>`;timer=setTimeout(next,15000);return}
  show(queue.shift())}
 /* ===== SETUP / BOOT ===== */
-function setup(){
+function setup(){const st={nourl:"⚠ Este app ainda não está ligado ao servidor (WORKER_URL vazio no index.html)",ok:D.pdvs.length?"✔ Servidor conectado":"✔ Servidor conectado, mas nenhum PDV cadastrado. Cadastre o PDV no painel primeiro",erro:"⚠ Sem conexão com o servidor. Verifique a internet do aparelho"}[srv]||"Conectando…";
  const o=D.pdvs.map(p=>`<option value="${p.id}">${p.nome}</option>`).join("");
- $("#stage").innerHTML=`<div id="txt" style="font-size:2.4vh"><b style="font-size:5vh">📺 Mídia Indoor</b>Informe o ponto de mídia (PDV) deste aparelho<br><br><select id="sp" style="max-width:400px;font-size:2.4vh"><option value="">— escolher PDV cadastrado —</option>${o}</select><br><input id="sn" placeholder="ou digite o nome do novo PDV" style="max-width:400px;font-size:2.4vh"><br><button onclick="setPdv()" class="on" style="font-size:2.4vh">Ativar este aparelho</button></div>`}
-function setPdv(){let id=$("#sp").value,n=$("#sn").value.trim();
+ $("#stage").innerHTML=`<div id="txt" style="font-size:2.4vh"><b style="font-size:5vh">📺 Mídia Indoor</b>Informe o ponto de mídia (PDV) deste aparelho<div style="font-size:2vh;color:#facc15;margin:1vh 0">${st}</div><button onclick="sync().then(setup)" style="font-size:2vh">Tentar novamente</button><br><br><select id="sp" style="max-width:400px;font-size:2.4vh"><option value="">— escolher PDV cadastrado —</option>${o}</select><br>${srv==="ok"?"":'<input id="sn" placeholder="ou digite o nome do novo PDV" style="max-width:400px;font-size:2.4vh"><br>'}<button onclick="setPdv()" class="on" style="font-size:2.4vh">Ativar este aparelho</button></div>`}
+function setPdv(){let id=$("#sp").value,n=($("#sn")||{value:""}).value.trim();
  if(!id&&n){id=uid();D.pdvs.push({id,nome:n,doc:"",seg:"",zap:"",loc:"",data:td(),on:true});save()}
  if(!id)return;localStorage.mi_pdv=id;boot()}
 function boot(){pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv);if(!pdv)return setup();
@@ -105,7 +108,10 @@ const gp=(o,k)=>k.split(".").reduce((x,p)=>x==null?x:x[p],o),sp=(o,k,v)=>{const 
 function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#facc15;color:#000;padding:10px 16px;border-radius:10px;z-index:99;font-weight:700";document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
 window.alert=toast;
 function openAdm(){$("#mb").innerHTML=`<h3>🔒 Área administrativa</h3><label>Senha</label><input id="lp" type="password"><div class="row"><button class="g" onclick="lg()">Entrar</button><button onclick="$('#modal').style.display='none'">Cancelar</button></div>`;$("#modal").style.display="block";setTimeout(()=>$("#lp").focus(),50);$("#lp").onkeydown=e=>{if(e.key==="Enter")lg()}}
-function lg(){if($("#lp").value!==D.adm.senha)return toast("Senha incorreta");$("#modal").style.display="none";$("#adm").style.display="block";clearTimeout(timer);R()}
+async function lg(){const v=$("#lp").value;let ok=v===D.adm.senha;
+ if(W()){try{const j=await(await fetch(W()+"/config",{headers:{"X-Pass":v}})).json();
+  if(j&&j.adm&&j.adm.senha===v){D=j;D.segs=D.segs||DEF().segs;localStorage.mi_data=JSON.stringify(D);localStorage.mi_srvpass=v;ok=true}else if(j&&j.adm)ok=false}catch(e){}}
+ if(!ok)return toast("Senha incorreta");window._adm=true;$("#modal").style.display="none";$("#adm").style.display="block";clearTimeout(timer);R()}
 function closeAdm(){$("#adm").style.display="none";boot()}
 document.addEventListener("keydown",e=>{if((e.key==="w"||e.key==="W")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$("#adm").style.display!=="block")openAdm()});$("#secret").onclick=openAdm;
 function R(){let h=`<div class="top">${Object.entries(T).map(([k,v])=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';R()">${v.n}</button>`).join("")}<button class="r" onclick="closeAdm()">Sair ✕</button></div><div class="w">`;
