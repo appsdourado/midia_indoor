@@ -113,12 +113,12 @@ function edit(t,id){const o=id?find(t,id):{id:uid(),on:true,dias:30,inicio:td(),
  $("#mb").innerHTML=`<h3>${id?"Editar":"Novo"} — ${T[t].n}</h3>`+T[t].f.map(([k,l,ty])=>{const v=gp(o,k);let c;
   if(ty==="bool")c=`<input type="checkbox" data-k="${k}" ${v!==false&&v!==undefined&&v?"checked":""}>`;
   else if(ty==="pdvs")c=D.pdvs.map(p=>`<label><input type="checkbox" data-pd="${p.id}" ${(v||[]).includes(p.id)?"checked":""}> ${p.nome}</label>`).join("")||"<small>cadastre PDVs primeiro</small>";
-  else if(ty==="seg")c=`<select data-k="${k}">${segOpts(v)}</select>`;
+  else if(ty==="seg")c=`<select data-k="${k}" onchange="segNovo(this)">${segOpts(v)}</select><div class="row" style="display:none"><input placeholder="nome do novo segmento"><button type="button" class="g" onclick="segAdd(this)">Adicionar</button></div>`;
   else if(ty==="midia")c=`<input data-k="${k}" value="${v||""}" placeholder="nome do arquivo ou link do YouTube"><select class="ms" onchange="this.previousElementSibling.value=this.value;pv(this)"><option value="">carregando pasta midias…</option></select><img class="mp" style="max-height:70px;margin-top:6px;display:none">`;
   else if(ty==="qr")c=`<select data-k="${k}">${SEL.qr.map(x=>`<option ${v===x?"selected":""}>${x}</option>`)}</select>`;
   else if(ty==="loc")c=`<input data-k="${k}" value="${v||""}" placeholder="CEP ou cidade"><div class="row"><button type="button" onclick="gps()">📍 Usar GPS deste aparelho</button><button type="button" onclick="cep()">🔎 Buscar CEP</button></div>`;
   else c=`<input data-k="${k}" type="${ty||"text"}" value="${v??""}">`;return `<label>${l}</label>${c}`}).join("")+`<div class="row"><button class="g" onclick="ok()">Salvar</button><button onclick="$('#modal').style.display='none'">Cancelar</button></div>`;$("#modal").style.display="block";fillMidias()}
-function ok(){const{t,o,isNew}=_e;document.querySelectorAll("#mb [data-k]").forEach(i=>sp(o,i.dataset.k,i.type==="checkbox"?i.checked:i.type==="number"?+i.value:i.value));
+function ok(){const{t,o,isNew}=_e;document.querySelectorAll("#mb [data-k]").forEach(i=>sp(o,i.dataset.k,i.type==="checkbox"?i.checked:i.type==="number"?+i.value:i.value==="__novo"?"":i.value));
  if(document.querySelector("#mb [data-pd],#mb [data-k=pdvs]")||T[t].f.some(f=>f[2]==="pdvs"))o.pdvs=[...document.querySelectorAll("#mb [data-pd]:checked")].map(i=>i.dataset.pd);
  if(isNew)D[t].push(o);save();$("#modal").style.display="none";R()}
 function gps(){navigator.geolocation.getCurrentPosition(p=>{document.querySelector("#mb [data-k=loc]").value=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5)},()=>alert("GPS indisponível"))}
@@ -134,7 +134,9 @@ function renew(id){const a=find("ads",id),v=D.adm.valor*(+a.dias||30);
  const m=`Olá ${a.resp||""}! Sua propaganda na ${D.adm.nome||"nossa mídia indoor"} está finalizando. Proposta de renovação por ${a.dias||30} dias: R$ ${v.toFixed(2)}.${a.pixCode?"\n\nPIX copia e cola:\n"+a.pixCode:""}`;
  window.open(`https://wa.me/55${(a.zap||"").replace(/\D/g,"")}?text=${encodeURIComponent(m)}`)}
 /* PWA + start */
-const segOpts=v=>{const l=D.segs.filter(g=>g.on!==false).map(g=>g.nome);if(v&&!l.includes(v))l.push(v);return `<option value="">— escolha o segmento —</option>`+l.map(n=>`<option ${n===v?"selected":""}>${n}</option>`).join("")};
+const segOpts=v=>{const l=D.segs.filter(g=>g.on!==false).map(g=>g.nome);if(v&&!l.includes(v))l.push(v);return `<option value="">— escolha o segmento —</option>`+l.map(n=>`<option ${n===v?"selected":""}>${n}</option>`).join("")+`<option value="__novo">+ Novo segmento…</option>`};
+function segNovo(s){const r=s.nextElementSibling;r.style.display=s.value==="__novo"?"flex":"none";if(s.value==="__novo")r.firstChild.focus()}
+function segAdd(b){const r=b.parentElement,n=r.firstChild.value.trim(),s=r.previousElementSibling;if(!n)return;let g=D.segs.find(x=>x.nome.toLowerCase()===n.toLowerCase());if(!g){g={id:uid(),nome:n,on:true};D.segs.push(g)}g.on=true;save();s.innerHTML=segOpts(g.nome);s.value=g.nome;r.style.display="none";r.firstChild.value="";toast("Segmento adicionado: "+g.nome)}
 let _ml=null;
 async function listMidias(){let repo=D.adm.repo||"",pasta=D.adm.pasta||"midias/";
  if(!repo&&/\.github\.io$/.test(location.hostname))repo=location.hostname.split(".")[0]+"/"+(location.pathname.split("/")[1]||"");
