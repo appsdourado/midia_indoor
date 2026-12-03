@@ -41,11 +41,12 @@ const kind=u=>/youtu/.test(u)?"yt":/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u)?"img"
 let pdv=null,queue=[],uPtr=0,aPtr=0,vPtr=0,blocks=0,last=[],timer;
 const res=u=>/^(https?:|data:)/i.test(u)?u:(D.adm.pasta||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"");
 function item(m,dur,extra){return Object.assign({k:kind(m.url),src:res(m.url),dur},extra||{})}
+const wmsg=a=>`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}?text=${encodeURIComponent(`Olá, ${a.nome}! Vi seu anúncio na TV Mídia Indoor da empresa ${D.adm.nome||"Mídia Indoor"}. Ele estava sendo exibido no local ${pdv.nome}, e gostaria de ser atendido por vocês.`)}`;
 function block(){
  const out=[],A=D.adm,ut=D.uts.filter(u=>u.on&&mine(u,pdv));
  for(let i=0;i<A.nU&&ut.length;i++)out.push(item(ut[uPtr++%ut.length],A.tU));
  blocks++;
- if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}`:""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
+ if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
  const cand=[];D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg).forEach(a=>(a.m||[]).forEach(m=>{if(m&&m.url&&m.on!==false)cand.push({a,m,v:kind(m.url)==="yt"})}));
  const pick=[],used=new Set(),ok=(c,rel)=>!used.has(c.a.seg)&&(rel||!last.includes(c.a.seg));
  for(const rel of [0,1]){
@@ -53,7 +54,7 @@ function block(){
   for(let i=0;i<cand.length&&pick.length<A.nA;i++){const c=cand[(aPtr+i)%cand.length];if(!pick.includes(c)&&ok(c,rel)){pick.push(c);used.add(c.a.seg);aPtr=(aPtr+i+1)%cand.length}}
  }
  last=[...used];
- pick.forEach(c=>{const a=c.a,m=c.m,q={whatsapp:a.zapDiv?`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}`:"",insta:a.insta,maps:a.maps}[m.qr||"whatsapp"];
+ pick.forEach(c=>{const a=c.a,m=c.m,q={whatsapp:a.zapDiv?wmsg(a):"",insta:a.insta,maps:a.maps}[m.qr||"whatsapp"];
   out.push(item(m,c.v?A.tV:A.tA,{kw:m.kw,qr:q,ql:{whatsapp:"WhatsApp",insta:"Instagram",maps:"Como chegar"}[m.qr||"whatsapp"]}))});
  return out}
 function show(it){
@@ -64,7 +65,7 @@ function show(it){
  else s.innerHTML=`<iframe src="${it.src}"></iframe>`;
  $("#kw").style.display=it.kw?"block":"none";$("#kw").textContent=it.kw||"";
  const q=$("#qr");q.style.display=it.qr?"block":"none";$("#qrc").innerHTML="";$("#qrl").textContent=it.ql||"";
- if(it.qr&&window.QRCode)new QRCode($("#qrc"),{text:it.qr,width:110,height:110});
+ if(it.qr&&window.QRCode){const z=Math.max(150,Math.round(innerHeight*.2));new QRCode($("#qrc"),{text:it.qr,width:z,height:z,correctLevel:QRCode.CorrectLevel.L})};
  timer=setTimeout(next,(it.dur||15)*1000)}
 function next(){if(!pdv)return;if(!queue.length)queue=block();
  if(!queue.length){$("#stage").innerHTML=`<div id="txt"><b>${pdv.nome}</b>Sem mídias habilitadas para este ponto.</div>`;timer=setTimeout(next,15000);return}
