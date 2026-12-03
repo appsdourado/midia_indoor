@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#000;color:var(--t);font:15px system-ui,sans-serif}
 #stage{position:fixed;inset:0;background:#000}#stage img,#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
 #kw{position:fixed;left:2vw;bottom:3vh;background:#facc15;color:#000;font:700 3vh system-ui;padding:1vh 2vw;border-radius:99px;display:none}
-#qr{position:fixed;right:2vw;bottom:3vh;background:#fff;color:#000;padding:8px;border-radius:12px;text-align:center;font:600 12px system-ui;display:none}
+#qr{position:fixed;right:2vw;bottom:3vh;background:#fff;color:#000;padding:8px;border-radius:12px;text-align:center;font:700 2.2vh system-ui;display:none}
 #txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vw;background:linear-gradient(135deg,#312e81,#0f172a);font-size:4vh}
 #txt b{font-size:8vh;color:#facc15;margin-bottom:2vh}
 #stage iframe{pointer-events:none}#secret{position:fixed;left:0;bottom:0;width:44px;height:44px;opacity:.12;background:#fff;border:0;z-index:5}
@@ -45,7 +45,7 @@ function block(){
  const out=[],A=D.adm,ut=D.uts.filter(u=>u.on&&mine(u,pdv));
  for(let i=0;i<A.nU&&ut.length;i++)out.push(item(ut[uPtr++%ut.length],A.tU));
  blocks++;
- if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}`:""),l:a.promoUrl?"Aproveite a promoção":"Fale com "+a.nome}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
+ if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}`:""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
  const cand=[];D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg).forEach(a=>(a.m||[]).forEach(m=>{if(m&&m.url&&m.on!==false)cand.push({a,m,v:kind(m.url)==="yt"})}));
  const pick=[],used=new Set(),ok=(c,rel)=>!used.has(c.a.seg)&&(rel||!last.includes(c.a.seg));
  for(const rel of [0,1]){
@@ -54,7 +54,7 @@ function block(){
  }
  last=[...used];
  pick.forEach(c=>{const a=c.a,m=c.m,q={whatsapp:a.zapDiv?`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}`:"",insta:a.insta,maps:a.maps}[m.qr||"whatsapp"];
-  out.push(item(m,c.v?A.tV:A.tA,{kw:m.kw,qr:q,ql:{whatsapp:"WhatsApp",insta:"Instagram",maps:"Como chegar"}[m.qr||"whatsapp"]+" · "+a.nome}))});
+  out.push(item(m,c.v?A.tV:A.tA,{kw:m.kw,qr:q,ql:{whatsapp:"WhatsApp",insta:"Instagram",maps:"Como chegar"}[m.qr||"whatsapp"]}))});
  return out}
 function show(it){
  const s=$("#stage");clearTimeout(timer);
