@@ -29,7 +29,7 @@ const DEF=()=>({adm:{nome:"",doc:"",zap:"",worker:"",valor:10,senha:"ADMIN123",n
 uts:UT.map(([n,s])=>({id:uid(),nome:n,url:`https://${s}.blogspot.com/`,on:true,pdvs:[]})),
 prem:[{id:uid(),nome:"Sorteio Trimestral",desc:"Escaneie o QR, cadastre-se e concorra a prêmios a cada 3 meses!",dias:90,ini:td(),on:false},{id:uid(),nome:"Cupom Relâmpago",desc:"Mostre esta tela no balcão e ganhe um cupom de desconto do anunciante!",dias:30,ini:td(),on:false},{id:uid(),nome:"Palavra Premiada",desc:"Mande no WhatsApp a palavra-chave que aparece nas propagandas e concorra!",dias:60,ini:td(),on:false}]});
 let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();D.segs=D.segs||DEF().segs;
-const WORKER_URL="";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
+const WORKER_URL="https://midia-indoor.apps-dourado.workers.dev/";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
 const W=()=>(D.adm.worker||WORKER_URL).replace(/\/$/,"");
 let srv="";
 async function sync(){if(!W()){srv="nourl";return}if($("#adm").style.display==="block")return;
