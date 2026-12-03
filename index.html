@@ -45,7 +45,7 @@ function block(){
  const out=[],A=D.adm,ut=D.uts.filter(u=>u.on&&mine(u,pdv));
  for(let i=0;i<A.nU&&ut.length;i++)out.push(item(ut[uPtr++%ut.length],A.tU));
  blocks++;
- if(A.kP>0&&blocks%A.kP===0){const ps=D.prem.filter(premOK);if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:"🏆 "+p.nome,desc:p.desc,dur:A.tU,qr:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",ql:"Participe"})}}
+ if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}`:""),l:a.promoUrl?"Aproveite a promoção":"Fale com "+a.nome}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
  const cand=[];D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg).forEach(a=>(a.m||[]).forEach(m=>{if(m&&m.url&&m.on!==false)cand.push({a,m,v:kind(m.url)==="yt"})}));
  const pick=[],used=new Set(),ok=(c,rel)=>!used.has(c.a.seg)&&(rel||!last.includes(c.a.seg));
  for(const rel of [0,1]){
@@ -81,7 +81,7 @@ function boot(){pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv);if(!pdv)return se
 /* ===== ADMIN ===== */
 const SEL={qr:["whatsapp","insta","maps"]};
 const fAds=[["nome","Nome do anunciante"],["doc","CPF ou CNPJ"],["seg","Segmento","seg"],["resp","Nome do responsável"],["zap","WhatsApp do responsável"],["zapDiv","WhatsApp de divulgação"],["insta","Link do Instagram"],["maps","Link de localização no Maps"],["inicio","Início da contratação/renovação","date"],["dias","Dias contratados","number"],["on","Ativo (liberado)","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"],
-...[0,1,2].flatMap(i=>[[`m.${i}.url`,`Mídia ${i+1}: imagem da pasta midias (ou link do YouTube)${i?"":" — só 1 vídeo no total"}`,"midia"],[`m.${i}.kw`,`Mídia ${i+1}: palavra-chave`],[`m.${i}.qr`,`Mídia ${i+1}: QR de contato`,"qr"],[`m.${i}.on`,`Mídia ${i+1}: ativa`,"bool"]]),["promo","Promoção para o expectador (texto)"],["promoUrl","Link do QR da promoção"]];
+...[0,1,2].flatMap(i=>[[`m.${i}.url`,`Mídia ${i+1}: imagem da pasta midias (ou link do YouTube)${i?"":" — só 1 vídeo no total"}`,"midia"],[`m.${i}.kw`,`Mídia ${i+1}: palavra-chave`],[`m.${i}.qr`,`Mídia ${i+1}: QR de contato`,"qr"],[`m.${i}.on`,`Mídia ${i+1}: ativa`,"bool"]]),["promo","Promoção para o expectador (texto que aparece na tela)"],["promoUrl","Link do QR da promoção (WhatsApp, Instagram, cupom...). Vazio = QR do WhatsApp de divulgação"]];
 const T={
  ads:{n:"Anunciantes",f:fAds,s:a=>`<span class="tag ${adOK(a)?"ok":"no"}">${adOK(a)?"no ar":"fora do ar"}</span> ${a.seg||"-"} · restam ${Math.max(0,left(a.inicio||td(),+a.dias||0))} dia(s)`,x:a=>`<button class="g" onclick="pix('${a.id}')">Gerar PIX</button><button onclick="renew('${a.id}')">Renovar com anunciante</button>`},
  pdvs:{n:"PDVs",f:[["nome","Nome do ponto"],["doc","CPF ou CNPJ"],["seg","Segmento","seg"],["zap","WhatsApp do responsável"],["loc","Localização (CEP ou GPS)","loc"],["data","Data da implantação","date"],["on","Ativo","bool"]],s:p=>`${p.seg||"-"} · ${p.loc||"sem local"} · desde ${p.data||"-"}`},
