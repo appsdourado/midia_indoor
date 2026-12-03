@@ -42,18 +42,28 @@ let pdv=null,queue=[],uPtr=0,aPtr=0,vPtr=0,blocks=0,last=[],timer;
 const res=u=>/^(https?:|data:)/i.test(u)?u:(D.adm.pasta||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"");
 function item(m,dur,extra){return Object.assign({k:kind(m.url),src:res(m.url),dur},extra||{})}
 const wmsg=a=>`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}?text=${encodeURIComponent(`Olá, ${a.nome}! Vi seu anúncio na TV Mídia Indoor da empresa ${D.adm.nome||"Mídia Indoor"}. Ele estava sendo exibido no local ${pdv.nome}, e gostaria de ser atendido por vocês.`)}`;
+let seen=new Set();
+function pickAds(cand,n){
+ const pick=[],used=new Set(),rnd=l=>l[Math.floor(Math.random()*l.length)];
+ const take=c=>{pick.push(c);used.add(c.a.seg);seen.add(c.key)};
+ const ok=(c,rel)=>!pick.includes(c)&&!used.has(c.a.seg)&&(rel||!last.includes(c.a.seg));
+ for(let t=0;t<2&&pick.length<n;t++){
+  for(const rel of [0,1]){
+   if(!pick.some(c=>c.v)){const l=cand.filter(c=>c.v&&!seen.has(c.key)&&ok(c,rel));if(l.length)take(rnd(l))}
+   while(pick.length<n){const l=cand.filter(c=>!seen.has(c.key)&&ok(c,rel));if(!l.length)break;take(rnd(l))}
+  }
+  if(pick.length<n)seen=new Set(pick.map(c=>c.key));
+ }
+ last=[...used];return pick}
 function block(){
  const out=[],A=D.adm,ut=D.uts.filter(u=>u.on&&mine(u,pdv));
  for(let i=0;i<A.nU&&ut.length;i++)out.push(item(ut[uPtr++%ut.length],A.tU));
  blocks++;
- if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
- const cand=[];D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&a.seg!==pdv.seg).forEach(a=>(a.m||[]).forEach(m=>{if(m&&m.url&&m.on!==false)cand.push({a,m,v:kind(m.url)==="yt"})}));
- const pick=[],used=new Set(),ok=(c,rel)=>!used.has(c.a.seg)&&(rel||!last.includes(c.a.seg));
- for(const rel of [0,1]){
-  if(!pick.some(c=>c.v)){const vs=cand.filter(c=>c.v&&ok(c,rel)&&!pick.includes(c));if(vs.length){const c=vs[vPtr++%vs.length];pick.push(c);used.add(c.a.seg)}}
-  for(let i=0;i<cand.length&&pick.length<A.nA;i++){const c=cand[(aPtr+i)%cand.length];if(!pick.includes(c)&&ok(c,rel)){pick.push(c);used.add(c.a.seg);aPtr=(aPtr+i+1)%cand.length}}
- }
- last=[...used];
+ if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||(a.own||[]).includes(pdv.id))&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
+ const own=a=>(a.own||[]).includes(pdv.id);
+ const cand=[];D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||own(a))).forEach(a=>(a.m||[]).forEach((m,i)=>{if(m&&m.url&&m.on!==false)cand.push({a,m,v:kind(m.url)==="yt",key:a.id+"-"+i})}));
+ const pick=pickAds(cand,A.nA);
+ for(let i=pick.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]]}
  pick.forEach(c=>{const a=c.a,m=c.m,q={whatsapp:a.zapDiv?wmsg(a):"",insta:a.insta,maps:a.maps}[m.qr||"whatsapp"];
   out.push(item(m,c.v?A.tV:A.tA,{kw:m.kw,qr:q,ql:{whatsapp:"WhatsApp",insta:"Instagram",maps:"Como chegar"}[m.qr||"whatsapp"]}))});
  return out}
@@ -81,7 +91,7 @@ function boot(){pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv);if(!pdv)return se
  if(!pdv.on){$("#stage").innerHTML=`<div id="txt"><b>${pdv.nome}</b>Ponto desabilitado.</div>`;return}queue=[];next()}
 /* ===== ADMIN ===== */
 const SEL={qr:["whatsapp","insta","maps"]};
-const fAds=[["nome","Nome do anunciante"],["doc","CPF ou CNPJ"],["seg","Segmento","seg"],["resp","Nome do responsável"],["zap","WhatsApp do responsável"],["zapDiv","WhatsApp de divulgação"],["insta","Link do Instagram"],["maps","Link de localização no Maps"],["inicio","Início da contratação/renovação","date"],["dias","Dias contratados","number"],["on","Ativo (liberado)","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"],
+const fAds=[["nome","Nome do anunciante"],["doc","CPF ou CNPJ"],["seg","Segmento","seg"],["resp","Nome do responsável"],["zap","WhatsApp do responsável"],["zapDiv","WhatsApp de divulgação"],["insta","Link do Instagram"],["maps","Link de localização no Maps"],["inicio","Início da contratação/renovação","date"],["dias","Dias contratados","number"],["on","Ativo (liberado)","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"],["own","PDVs que pertencem a este anunciante (nesses ele pode aparecer mesmo com o mesmo segmento do PDV)","own"],
 ...[0,1,2].flatMap(i=>[[`m.${i}.url`,`Mídia ${i+1}: imagem da pasta midias (ou link do YouTube)${i?"":" — só 1 vídeo no total"}`,"midia"],[`m.${i}.kw`,`Mídia ${i+1}: palavra-chave`],[`m.${i}.qr`,`Mídia ${i+1}: QR de contato`,"qr"],[`m.${i}.on`,`Mídia ${i+1}: ativa`,"bool"]]),["promo","Promoção para o expectador (texto que aparece na tela)"],["promoUrl","Link do QR da promoção (WhatsApp, Instagram, cupom...). Vazio = QR do WhatsApp de divulgação"]];
 const T={
  ads:{n:"Anunciantes",f:fAds,s:a=>`<span class="tag ${adOK(a)?"ok":"no"}">${adOK(a)?"no ar":"fora do ar"}</span> ${a.seg||"-"} · restam ${Math.max(0,left(a.inicio||td(),+a.dias||0))} dia(s)`,x:a=>`<button class="g" onclick="pix('${a.id}')">Gerar PIX</button><button onclick="renew('${a.id}')">Renovar com anunciante</button>`},
@@ -114,13 +124,14 @@ function edit(t,id){const o=id?find(t,id):{id:uid(),on:true,dias:30,inicio:td(),
  $("#mb").innerHTML=`<h3>${id?"Editar":"Novo"} — ${T[t].n}</h3>`+T[t].f.map(([k,l,ty])=>{const v=gp(o,k);let c;
   if(ty==="bool")c=`<input type="checkbox" data-k="${k}" ${v!==false&&v!==undefined&&v?"checked":""}>`;
   else if(ty==="pdvs")c=D.pdvs.map(p=>`<label><input type="checkbox" data-pd="${p.id}" ${(v||[]).includes(p.id)?"checked":""}> ${p.nome}</label>`).join("")||"<small>cadastre PDVs primeiro</small>";
+  else if(ty==="own")c=D.pdvs.map(p=>`<label><input type="checkbox" data-ow="${p.id}" ${(v||[]).includes(p.id)?"checked":""}> ${p.nome}</label>`).join("")||"<small>cadastre PDVs primeiro</small>";
   else if(ty==="seg")c=`<select data-k="${k}" onchange="segNovo(this)">${segOpts(v)}</select><div class="row" style="display:none"><input placeholder="nome do novo segmento"><button type="button" class="g" onclick="segAdd(this)">Adicionar</button></div>`;
   else if(ty==="midia")c=`<input data-k="${k}" value="${v||""}" placeholder="nome do arquivo ou link do YouTube"><select class="ms" onchange="this.previousElementSibling.value=this.value;pv(this)"><option value="">carregando pasta midias…</option></select><img class="mp" style="max-height:70px;margin-top:6px;display:none">`;
   else if(ty==="qr")c=`<select data-k="${k}">${SEL.qr.map(x=>`<option ${v===x?"selected":""}>${x}</option>`)}</select>`;
   else if(ty==="loc")c=`<input data-k="${k}" value="${v||""}" placeholder="CEP ou cidade"><div class="row"><button type="button" onclick="gps()">📍 Usar GPS deste aparelho</button><button type="button" onclick="cep()">🔎 Buscar CEP</button></div>`;
   else c=`<input data-k="${k}" type="${ty||"text"}" value="${v??""}">`;return `<label>${l}</label>${c}`}).join("")+`<div class="row"><button class="g" onclick="ok()">Salvar</button><button onclick="$('#modal').style.display='none'">Cancelar</button></div>`;$("#modal").style.display="block";fillMidias()}
 function ok(){const{t,o,isNew}=_e;document.querySelectorAll("#mb [data-k]").forEach(i=>sp(o,i.dataset.k,i.type==="checkbox"?i.checked:i.type==="number"?+i.value:i.value==="__novo"?"":i.value));
- if(document.querySelector("#mb [data-pd],#mb [data-k=pdvs]")||T[t].f.some(f=>f[2]==="pdvs"))o.pdvs=[...document.querySelectorAll("#mb [data-pd]:checked")].map(i=>i.dataset.pd);
+ if(document.querySelector("#mb [data-pd],#mb [data-k=pdvs]")||T[t].f.some(f=>f[2]==="pdvs"))o.pdvs=[...document.querySelectorAll("#mb [data-pd]:checked")].map(i=>i.dataset.pd);if(T[t].f.some(f=>f[2]==="own"))o.own=[...document.querySelectorAll("#mb [data-ow]:checked")].map(i=>i.dataset.ow);
  if(isNew)D[t].push(o);save();$("#modal").style.display="none";R()}
 function gps(){navigator.geolocation.getCurrentPosition(p=>{document.querySelector("#mb [data-k=loc]").value=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5)},()=>alert("GPS indisponível"))}
 async function cep(){const i=document.querySelector("#mb [data-k=loc]"),c=i.value.replace(/\D/g,"");try{const j=await(await fetch(`https://viacep.com.br/ws/${c}/json/`)).json();i.value=`${j.localidade}-${j.uf} (${j.bairro||""}) CEP ${c}`}catch(e){alert("CEP não encontrado")}}
