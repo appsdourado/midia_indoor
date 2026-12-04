@@ -28,13 +28,14 @@ const UT=[["Política","nampolitica"],["Última Hora","namultimahora"],["Esporte
 const DEF=()=>({adm:{nome:"",doc:"",zap:"",worker:"",valor:10,senha:"ADMIN123",nU:5,nA:3,kP:4,tU:20,tA:10,tV:30},pdvs:[],ads:[],pay:[],segs:["Padaria","Farmácia","Restaurante","Mercado","Salão de Beleza","Academia","Oficina","Pet Shop","Loja de Roupas","Clínica"].map(n=>({id:uid(),nome:n,on:true})),
 uts:UT.map(([n,s])=>({id:uid(),nome:n,url:`https://${s}.blogspot.com/`,on:true,pdvs:[]})),
 prem:[{id:uid(),nome:"Sorteio Trimestral",desc:"Escaneie o QR, cadastre-se e concorra a prêmios a cada 3 meses!",dias:90,ini:td(),on:false},{id:uid(),nome:"Cupom Relâmpago",desc:"Mostre esta tela no balcão e ganhe um cupom de desconto do anunciante!",dias:30,ini:td(),on:false},{id:uid(),nome:"Palavra Premiada",desc:"Mande no WhatsApp a palavra-chave que aparece nas propagandas e concorra!",dias:60,ini:td(),on:false}]});
-let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();D.segs=D.segs||DEF().segs;
+let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();D.segs=D.segs||DEF().segs;migr();
 const WORKER_URL="https://midia-indoor.apps-dourado.workers.dev";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
 const W=()=>(D.adm.worker||WORKER_URL).replace(/\/$/,"");
+function migr(){D.ads.forEach(a=>{if(!a.pr&&a.premNome){a.pr=[{nome:a.premNome,url:a.premUrl,qr:a.premQr,on:a.premOn}];delete a.premNome;delete a.premUrl;delete a.premQr;delete a.premOn}})}
 let srv="";
 async function sync(){if(!W()){srv="nourl";return}if($("#adm").style.display==="block")return;
  try{const r=await fetch(W()+"/config",{headers:{"X-Pass":localStorage.mi_srvpass||""}});if(!r.ok)throw 0;const j=await r.json();srv="ok";
-  if(j&&j.adm){if(!j.adm.senha)j.adm.senha=D.adm.senha;j.adm.worker=j.adm.worker||D.adm.worker;D=j;D.segs=D.segs||DEF().segs;localStorage.mi_data=JSON.stringify(D);pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv)||pdv}}catch(e){srv="erro"}}
+  if(j&&j.adm){if(!j.adm.senha)j.adm.senha=D.adm.senha;j.adm.worker=j.adm.worker||D.adm.worker;D=j;D.segs=D.segs||DEF().segs;migr();localStorage.mi_data=JSON.stringify(D);pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv)||pdv}}catch(e){srv="erro"}}
 function save(){localStorage.mi_data=JSON.stringify(D);if(W()&&window._adm)fetch(W()+"/config",{method:"POST",headers:{"X-Pass":localStorage.mi_srvpass||D.adm.senha,"Content-Type":"application/json"},body:JSON.stringify(D)}).then(r=>{if(r.ok)localStorage.mi_srvpass=D.adm.senha;else toast("Servidor recusou salvar (verifique a senha)")}).catch(()=>{})}
 const left=(i,d)=>Math.ceil((new Date(i+"T00:00:00").getTime()+d*864e5-Date.now())/864e5);
 const adOK=a=>a.on&&left(a.inicio||td(),+a.dias||0)>0, premOK=p=>p.on&&left(p.ini,p.dias)>0;
@@ -44,7 +45,7 @@ const kind=u=>/youtu/.test(u)?"yt":/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u)?"img"
 let pdv=null,queue=[],uPtr=0,aPtr=0,vPtr=0,blocks=0,last=[],timer;
 const res=u=>/^(https?:|data:)/i.test(u)?u:(D.adm.pasta||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"");
 function item(m,dur,extra){return Object.assign({k:kind(m.url),src:res(m.url),dur},extra||{})}
-const wmsg=(a,p)=>`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}?text=${encodeURIComponent(p?`Vim através da TV Mídia Indoor (${D.adm.nome||"Mídia Indoor"}) através do PDV ${pdv.nome} e quero participar da premiação ${a.premNome}.`:`Olá, ${a.nome}! Vi seu anúncio na TV Mídia Indoor da empresa ${D.adm.nome||"Mídia Indoor"}. Ele estava sendo exibido no local ${pdv.nome}, e gostaria de ser atendido por vocês.`)}`;
+const wmsg=(a,p)=>`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}?text=${encodeURIComponent(p?`Vim através da TV Mídia Indoor (${D.adm.nome||"Mídia Indoor"}) através do PDV ${pdv.nome} e quero participar da premiação ${p.nome}.`:`Olá, ${a.nome}! Vi seu anúncio na TV Mídia Indoor da empresa ${D.adm.nome||"Mídia Indoor"}. Ele estava sendo exibido no local ${pdv.nome}, e gostaria de ser atendido por vocês.`)}`;
 let seen=new Set();
 function pickAds(cand,n){
  const pick=[],used=new Set(),rnd=l=>l[Math.floor(Math.random()*l.length)];
@@ -65,10 +66,10 @@ function block(){
  if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||(a.own||[]).includes(pdv.id))&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
  const own=a=>(a.own||[]).includes(pdv.id);
  const cand=[];D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||own(a))).forEach(a=>(a.m||[]).forEach((m,i)=>{if(m&&m.url&&m.on!==false)cand.push({a,m,v:kind(m.url)==="yt",key:a.id+"-"+i})}));
- D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||own(a))&&a.premOn&&a.premUrl&&a.premNome).forEach(a=>cand.push({a,m:{url:a.premUrl,qr:a.premQr||"whatsapp",kw:"🏆 "+a.premNome},v:kind(a.premUrl)==="yt",key:a.id+"-p",prem:1}));
+ D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||own(a))).forEach(a=>(a.pr||[]).forEach((p,i)=>{if(p&&p.on&&p.url&&p.nome)cand.push({a,m:{url:p.url,qr:p.qr||"whatsapp",kw:"🏆 "+p.nome},v:kind(p.url)==="yt",key:a.id+"-p"+i,prem:p})}));
  const pick=pickAds(cand,A.nA);
  for(let i=pick.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]]}
- pick.forEach(c=>{const a=c.a,m=c.m,q={whatsapp:a.zapDiv?wmsg(a,c.prem):"",insta:a.insta,maps:a.maps,google:a.google}[m.qr||"whatsapp"];
+ pick.forEach(c=>{const a=c.a,m=c.m,q={whatsapp:a.zapDiv?wmsg(a,c.prem):"",insta:(c.prem&&c.prem.insta)||a.insta,maps:a.maps,google:a.google}[m.qr||"whatsapp"];
   out.push(item(m,c.v?A.tV:A.tA,{kw:m.kw,qr:q,ql:c.prem?"Participe da premiação":{whatsapp:"WhatsApp",insta:"Instagram",maps:"Como chegar",google:"Avalie no Google"}[m.qr||"whatsapp"]}))});
  return out}
 function show(it){
@@ -96,7 +97,7 @@ function boot(){pdv=D.pdvs.find(p=>p.id===localStorage.mi_pdv);if(!pdv)return se
 /* ===== ADMIN ===== */
 const SEL={qr:["whatsapp","insta","maps","google"]};
 const fAds=[["nome","Nome do anunciante"],["doc","CPF ou CNPJ"],["seg","Segmento","seg"],["resp","Nome do responsável"],["zap","WhatsApp do responsável (SÓ para o administrador falar com o anunciante; nunca aparece na tela)"],["zapDiv","WhatsApp de divulgação (é este que aparece no QR Code da tela)"],["insta","Link do Instagram"],["maps","Link de localização no Maps"],["google","Link para avaliar no Google (página de avaliações)"],["inicio","Início da contratação/renovação","date"],["dias","Dias contratados","number"],["on","Ativo (liberado). Anunciante novo começa INATIVO e liga sozinho após o PIX pago; ou marque aqui para liberar manualmente","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"],["own","PDVs que pertencem a este anunciante (nesses ele pode aparecer mesmo com o mesmo segmento do PDV)","own"],
-...[0,1,2,3].flatMap(i=>[[`m.${i}.url`,`Mídia ${i+1}: imagem da pasta midias (ou link do YouTube)${i?"":" — só 1 vídeo no total"}`,"midia"],[`m.${i}.kw`,`Mídia ${i+1}: palavra-chave`],[`m.${i}.qr`,`Mídia ${i+1}: QR de contato`,"qr"],[`m.${i}.on`,`Mídia ${i+1}: ativa`,"bool"]]),["promo","Promoção para o expectador (texto que aparece na tela)"],["premNome","PREMIAÇÃO INTERNA: nome da campanha"],["premUrl","PREMIAÇÃO INTERNA: banner (escolha da pasta midias) ou link","midia"],["premQr","PREMIAÇÃO INTERNA: QR de atuação","pqr"],["premOn","PREMIAÇÃO INTERNA: ativa","bool"],["promoUrl","Link do QR da promoção (WhatsApp, Instagram, cupom...). Vazio = QR do WhatsApp de divulgação"]];
+...[0,1,2,3].flatMap(i=>[[`m.${i}.url`,`Mídia ${i+1}: imagem da pasta midias (ou link do YouTube)${i?"":" — só 1 vídeo no total"}`,"midia"],[`m.${i}.kw`,`Mídia ${i+1}: palavra-chave`],[`m.${i}.qr`,`Mídia ${i+1}: QR de contato`,"qr"],[`m.${i}.on`,`Mídia ${i+1}: ativa`,"bool"]]),["promo","Promoção para o expectador (texto que aparece na tela)"],...[0,1,2].flatMap(i=>[[`pr.${i}.nome`,`PREMIAÇÃO ${i+1}: nome da campanha`],[`pr.${i}.url`,`PREMIAÇÃO ${i+1}: banner (escolha da pasta midias) ou link`,"midia"],[`pr.${i}.qr`,`PREMIAÇÃO ${i+1}: QR de atuação`,"pqr"],[`pr.${i}.insta`,`PREMIAÇÃO ${i+1}: link do post do Instagram (se o QR for Instagram, abre este post; vazio = perfil do anunciante)`],[`pr.${i}.on`,`PREMIAÇÃO ${i+1}: ativa`,"bool"]]),["promoUrl","Link do QR da promoção (WhatsApp, Instagram, cupom...). Vazio = QR do WhatsApp de divulgação"]];
 const T={
  ads:{n:"Anunciantes",f:fAds,s:a=>`<span class="tag ${adOK(a)?"ok":"no"}">${adOK(a)?"no ar":"fora do ar"}</span> ${a.seg||"-"} · restam ${Math.max(0,left(a.inicio||td(),+a.dias||0))} dia(s)`,x:a=>`<button class="g" onclick="pix('${a.id}')">Gerar PIX</button><button onclick="renew('${a.id}')">Renovar com anunciante</button>`},
  pdvs:{n:"PDVs",f:[["nome","Nome do ponto"],["doc","CPF ou CNPJ"],["seg","Segmento","seg"],["zap","WhatsApp do responsável"],["loc","Localização (CEP ou GPS)","loc"],["data","Data da implantação","date"],["on","Ativo","bool"]],s:p=>`${p.seg||"-"} · ${p.loc||"sem local"} · desde ${p.data||"-"}`},
@@ -111,7 +112,7 @@ window.alert=toast;
 function openAdm(){$("#mb").innerHTML=`<h3>🔒 Área administrativa</h3><label>Senha</label><input id="lp" type="password"><div class="row"><button class="g" onclick="lg()">Entrar</button><button onclick="$('#modal').style.display='none'">Cancelar</button></div>`;$("#modal").style.display="block";setTimeout(()=>$("#lp").focus(),50);$("#lp").onkeydown=e=>{if(e.key==="Enter")lg()}}
 async function lg(){const v=$("#lp").value;let ok=v===D.adm.senha;
  if(W()){try{const j=await(await fetch(W()+"/config",{headers:{"X-Pass":v}})).json();
-  if(j&&j.adm&&j.adm.senha===v){D=j;D.segs=D.segs||DEF().segs;localStorage.mi_data=JSON.stringify(D);localStorage.mi_srvpass=v;ok=true}else if(j&&j.adm)ok=false}catch(e){}}
+  if(j&&j.adm&&j.adm.senha===v){D=j;D.segs=D.segs||DEF().segs;migr();localStorage.mi_data=JSON.stringify(D);localStorage.mi_srvpass=v;ok=true}else if(j&&j.adm)ok=false}catch(e){}}
  if(!ok)return toast("Senha incorreta");window._adm=true;$("#modal").style.display="none";$("#adm").style.display="block";clearTimeout(timer);R()}
 function closeAdm(){$("#adm").style.display="none";boot()}
 document.addEventListener("keydown",e=>{if((e.key==="w"||e.key==="W")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$("#adm").style.display!=="block")openAdm()});$("#secret").onclick=openAdm;
