@@ -29,7 +29,7 @@ const DEF=()=>({adm:{nome:"",doc:"",zap:"",worker:"",valor:10,senha:"ADMIN123",n
 uts:UT.map(([n,s])=>({id:uid(),nome:n,url:`https://${s}.blogspot.com/`,on:true,pdvs:[]})),
 prem:[{id:uid(),nome:"Sorteio Trimestral",desc:"Escaneie o QR, cadastre-se e concorra a prêmios a cada 3 meses!",dias:90,ini:td(),on:false},{id:uid(),nome:"Cupom Relâmpago",desc:"Mostre esta tela no balcão e ganhe um cupom de desconto do anunciante!",dias:30,ini:td(),on:false},{id:uid(),nome:"Palavra Premiada",desc:"Mande no WhatsApp a palavra-chave que aparece nas propagandas e concorra!",dias:60,ini:td(),on:false}]});
 let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();D.segs=D.segs||DEF().segs;
-const WORKER_URL="https://midia-indoor.apps-dourado.workers.dev/";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
+const WORKER_URL="https://midia-indoor.apps-dourado.workers.dev";/* <- COLE AQUI o endereço do seu Worker, ex.: "https://midia.seuusuario.workers.dev" */
 const W=()=>(D.adm.worker||WORKER_URL).replace(/\/$/,"");
 let srv="";
 async function sync(){if(!W()){srv="nourl";return}if($("#adm").style.display==="block")return;
@@ -60,7 +60,7 @@ function pickAds(cand,n){
  last=[...used];return pick}
 function block(){
  const out=[],A=D.adm,ut=D.uts.filter(u=>u.on&&mine(u,pdv));
- for(let i=0;i<A.nU&&ut.length;i++)out.push(item(ut[uPtr++%ut.length],A.tU));
+ for(let i=0;i<A.nU&&ut.length;i++){const u=ut[uPtr++%ut.length];out.push(item(u,u.tempo>0?u.tempo:A.tU))}
  blocks++;
  if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).map(p=>({t:"🏆 "+p.nome,d:p.desc,q:A.zap?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||(a.own||[]).includes(pdv.id))&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push({k:"txt",title:p.t,desc:p.d,dur:A.tU,qr:p.q,ql:p.l})}}
  const own=a=>(a.own||[]).includes(pdv.id);
@@ -99,7 +99,7 @@ const fAds=[["nome","Nome do anunciante"],["doc","CPF ou CNPJ"],["seg","Segmento
 const T={
  ads:{n:"Anunciantes",f:fAds,s:a=>`<span class="tag ${adOK(a)?"ok":"no"}">${adOK(a)?"no ar":"fora do ar"}</span> ${a.seg||"-"} · restam ${Math.max(0,left(a.inicio||td(),+a.dias||0))} dia(s)`,x:a=>`<button class="g" onclick="pix('${a.id}')">Gerar PIX</button><button onclick="renew('${a.id}')">Renovar com anunciante</button>`},
  pdvs:{n:"PDVs",f:[["nome","Nome do ponto"],["doc","CPF ou CNPJ"],["seg","Segmento","seg"],["zap","WhatsApp do responsável"],["loc","Localização (CEP ou GPS)","loc"],["data","Data da implantação","date"],["on","Ativo","bool"]],s:p=>`${p.seg||"-"} · ${p.loc||"sem local"} · desde ${p.data||"-"}`},
- uts:{n:"Utilidades",f:[["nome","Título"],["url","URL / imagem / YouTube"],["on","Habilitada","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"]],s:u=>u.url},
+ uts:{n:"Utilidades",f:[["nome","Título"],["url","URL / imagem / YouTube"],["tempo","Tempo de exibição em segundos (vazio ou 0 = usa o tempo padrão da aba Administrador)","number"],["on","Habilitada","bool"],["pdvs","Exibir nos PDVs (vazio = todos)","pdvs"]],s:u=>u.url+" · "+(u.tempo>0?u.tempo+"s":"tempo padrão")},
  prem:{n:"Premiação",f:[["nome","Nome"],["desc","Descrição exibida na tela"],["dias","Duração (dias)","number"],["ini","Início","date"],["on","Ativa","bool"]],s:p=>premOK(p)?`<span class="tag ok">ativa · ${left(p.ini,p.dias)} dia(s)</span>`:`<span class="tag no">desativada</span> ${p.desc}`,x:p=>`<button onclick="reat('${p.id}')">Reativar agora</button>`},
  segs:{n:"Segmentos",f:[["nome","Nome do segmento"],["on","Ativo","bool"]],s:g=>D.ads.filter(a=>a.seg===g.nome).length+" anunciante(s) · "+D.pdvs.filter(p=>p.seg===g.nome).length+" PDV(s)"},
  fat:{n:"Faturamento"},adm:{n:"Administrador"}};
