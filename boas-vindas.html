@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04121a">
+<title>Mídia Indoor · Boas-vindas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#04121a;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:radial-gradient(circle at 50% 25%,#092434 0%,#051621 55%,#030d14 100%)}
+#janela{width:100%;max-width:70rem;background:linear-gradient(155deg,rgba(11,31,45,.94),rgba(5,17,26,.98));border:1px solid rgba(125,211,252,.16);border-radius:1.6rem;padding:2.1rem 2.5rem 1.6rem;box-shadow:0 30px 90px rgba(0,0,0,.85)}
+.topo{display:flex;align-items:flex-start;justify-content:space-between;gap:1.2rem;margin-bottom:1.6rem}
+.kicker{font-size:.78rem;font-weight:700;color:#7dd3fc;text-transform:uppercase;letter-spacing:2.2px;margin-bottom:.6rem}
+h1{font-size:2.15rem;font-weight:800;color:#f8fafc;line-height:1.15;margin:0;letter-spacing:-.5px}
+#pils{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.pil{border:1px solid rgba(125,211,252,.18);background:rgba(15,42,60,.45);color:#cbd5e1;border-radius:999px;padding:.55rem .9rem;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;line-height:1.15;text-align:center;max-width:7.5rem;transition:all .25s ease}
+.pil.ativo{background:rgba(18,62,89,.85);border-color:rgba(125,211,252,.55);color:#fff;box-shadow:0 0 20px rgba(56,189,248,.16)}
+#corpo{display:grid;grid-template-columns:1.25fr .9fr;gap:1.5rem;background:rgba(7,23,35,.78);border:1px solid rgba(125,211,252,.13);border-radius:1.25rem;padding:1.75rem 1.9rem;align-items:center;min-height:14rem}
+#corpo.solo{grid-template-columns:1fr}
+#corpo.solo #dir{display:none}
+#esq{display:flex;flex-direction:column;justify-content:center;gap:.75rem}
+h2{font-size:1.7rem;font-weight:800;color:#f8fafc;margin:0;line-height:1.2}
+#desc{font-size:.98rem;color:#cbd5e1;line-height:1.55;margin:0;max-width:32rem}
+#selo{align-self:flex-start;margin-top:.25rem;padding:.45rem .9rem;border-radius:.5rem;background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.32);color:#6ee7b7;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px}
+#dir{background:rgba(9,29,43,.85);border:1px solid rgba(125,211,252,.14);border-radius:1rem;padding:1.25rem 1.4rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:11.5rem}
+#info{width:100%;text-align:left}
+.rot{font-size:.68rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:1.6px;margin-bottom:.25rem}
+.val{font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:.65rem;line-height:1.2;word-break:break-word}
+.val:last-child{margin-bottom:0}
+#qrbox{display:none;flex-direction:column;align-items:center}
+#qrc{background:#fff;padding:.55rem;border-radius:.9rem;box-shadow:0 10px 28px rgba(0,0,0,.45);margin-bottom:.65rem;line-height:0}
+#qrc img,#qrc canvas{border-radius:.35rem}
+#leg{font-size:.72rem;font-weight:700;color:#e2e8f0;letter-spacing:.3px;word-break:break-word;line-height:1.35}
+.barra{width:100%;height:3px;background:rgba(125,211,252,.14);border-radius:4px;margin-top:1.4rem;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#bae6fd)}
+@keyframes enche{from{width:0}to{width:100%}}
+.rodape{margin-top:.9rem;display:flex;align-items:center;justify-content:space-between;font-size:.86rem;color:#94a3b8}
+.rodape strong{color:#e2e8f0;font-weight:700}
+#cont{color:#7dd3fc;font-weight:700}
+#corpo{transition:opacity .3s ease}
+@media (max-width:880px){.topo{flex-direction:column}#pils{justify-content:flex-start}#corpo{grid-template-columns:1fr}h1{font-size:1.65rem}}
+</style>
+</head>
+<body>
+<div id="canvas"><div id="janela">
+  <div class="topo">
+    <div><div class="kicker"><span id="kicker">DADOS DO PDV</span> - <span id="data">--</span></div><h1 id="nome">--</h1></div>
+    <div id="pils"></div>
+  </div>
+  <div id="corpo">
+    <div id="esq"><h2 id="tit">--</h2><p id="desc">--</p><div id="selo" style="display:none"></div></div>
+    <div id="dir">
+      <div id="info"></div>
+      <div id="qrbox"><div id="qrc"></div><div id="leg"></div></div>
+    </div>
+  </div>
+  <div class="barra"><div id="fill"></div></div>
+  <div class="rodape"><div>Atendimento: <strong id="atend"></strong></div><div id="cont">Tela 1 / 1</div></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Tela de boas-vindas do PDV. Lê tudo do cadastro do Mídia Indoor (mesmos dados do index.html).
+   O PDV vem do aparelho (localStorage.mi_pdv) ou de ?pdv=ID na URL. */
+const $=s=>document.querySelector(s),dig=s=>String(s||"").replace(/\D/g,"");
+let timer=null;
+
+function lerDados(){
+ let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ const id=new URLSearchParams(location.search).get("pdv")||localStorage.mi_pdv;
+ const pdv=D&&(D.pdvs||[]).find(p=>p.id===id)||null;
+ return{D,pdv}}
+
+const fone55=n=>{const d=dig(n);return d.length>=12&&d.slice(0,2)==="55"?d:"55"+d};
+const wa=(n,m)=>"https://wa.me/"+fone55(n)+"?text="+encodeURIComponent(m);
+function insta(u){u=String(u||"").trim().replace(/^@/,"").replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").split(/[/?#]/)[0];return u}
+function googleLink(p){let u=String(p.googleUrl||"").trim();
+ if(u)return/^https?:\/\//i.test(u)?u:"https://"+u;
+ const id=String(p.placeId||"").trim();
+ return id?"https://search.google.com/local/writereview?placeid="+encodeURIComponent(id):""}
+
+/* Quais cartões aparecem neste PDV. Mesma regra usada pelo index.html para calcular o tempo da tela. */
+function montarCartoes(D,p){
+ const A=D.adm||{},c=[];
+ if(!p.ocBv){
+  const hs=[["SEGUNDA A SEXTA",p.hSemana],["SÁBADO",p.hSab],["DOMINGOS E FERIADOS",p.hDom]].filter(x=>x[1]);
+  c.push({pil:"BOAS-VINDAS",tit:"Seja muito bem-vindo",desc:"É uma alegria receber você aqui hoje. Fique à vontade e conte com a nossa equipe durante toda a sua visita.",selo:hs.length?"HORÁRIOS DE ATENDIMENTO":"",info:hs.length?hs:null})}
+ if(!p.ocWifi&&p.wifiRede)
+  c.push({pil:"WI-FI",tit:"Wi-Fi disponível",desc:"Conecte seu smartphone ou notebook à nossa rede sem fio durante sua permanência.",selo:p.wifiStatus||"REDE LIBERADA PARA VISITANTES",info:[["NOME DA REDE (WI-FI)",p.wifiRede],["SENHA DE ACESSO",p.wifiSenha]].filter(x=>x[1])});
+ const g=googleLink(p);
+ if(!p.ocGoogle&&g)
+  c.push({pil:"AVALIAÇÃO GOOGLE",tit:"Avaliação no Google",desc:"Aponte a câmera do celular para o QR Code e deixe sua avaliação e estrelas no Google sobre a sua experiência.",selo:"SUA OPINIÃO FORTALECE NOSSO ATENDIMENTO",qr:g,leg:"Avalie nosso atendimento"});
+ if(!p.ocZap&&dig(p.zapAt))
+  c.push({pil:"NOSSO WHATSAPP",tit:"Nosso WhatsApp",desc:"Escaneie o QR Code para falar direto com a nossa equipe pelo WhatsApp, tirar dúvidas ou solicitar atendimento.",selo:"ATENDIMENTO RÁPIDO | CANAL DIRETO",qr:wa(p.zapAt,p.zapMsg||"Olá! Vim pela TV do "+p.nome+" e gostaria de atendimento."),leg:"WhatsApp: "+dig(p.zapAt)});
+ const ig=insta(p.insta);
+ if(!p.ocInsta&&ig)
+  c.push({pil:"NOSSO INSTAGRAM",tit:"Nosso Instagram",desc:"Escaneie o QR Code para acompanhar novidades, avisos especiais, campanhas e conteúdos no nosso Instagram.",selo:"SIGA NOSSO PERFIL | NOVIDADES DIÁRIAS",qr:"https://www.instagram.com/"+encodeURIComponent(ig)+"/",leg:"@"+ig});
+ if(!p.ocAnuncie&&dig(A.zap))
+  c.push({pil:"ANUNCIE CONOSCO",tit:"Anuncie conosco na Mídia Indoor",desc:"Destaque sua marca, promoções e produtos na tela. Escaneie o QR Code e fale direto com o administrador da mídia indoor.",selo:"COMERCIAL MÍDIA INDOOR | DIVULGUE SUA MARCA",qr:wa(A.zap,A.bvMsgAnuncie||"Olá! Vi a TV Mídia Indoor no "+p.nome+" e quero anunciar."),leg:A.nome||"Mídia Indoor"});
+ return c}
+
+function mostrar(lista,i,seg){
+ const c=lista[i];
+ $("#tit").textContent=c.tit;$("#desc").textContent=c.desc;
+ const selo=$("#selo");selo.textContent=c.selo||"";selo.style.display=c.selo?"inline-block":"none";
+ document.querySelectorAll(".pil").forEach((el,k)=>el.className="pil"+(k===i?" ativo":""));
+ $("#cont").textContent="Tela "+(i+1)+" / "+lista.length;
+ const info=$("#info"),qb=$("#qrbox");info.innerHTML="";
+ const temDireita=!!(c.info||c.qr);
+ $("#corpo").className=temDireita?"":"solo";
+ if(c.qr){
+  info.style.display="none";qb.style.display="flex";$("#leg").textContent=c.leg||"";
+  const qc=$("#qrc");qc.innerHTML="";
+  const z=Math.max(150,Math.round(innerHeight*.2));
+  if(window.QRCode)new QRCode(qc,{text:c.qr,width:z,height:z,correctLevel:QRCode.CorrectLevel.M})}
+ else{
+  qb.style.display="none";info.style.display="block";
+  (c.info||[]).forEach(([r,v])=>{
+   const a=document.createElement("div");a.className="rot";a.textContent=r;
+   const b=document.createElement("div");b.className="val";b.textContent=v;
+   info.append(a,b)})}
+ const f=$("#fill");f.style.animation="none";void f.offsetWidth;f.style.animation="enche "+seg+"s linear forwards"}
+
+function aviso(t,sub){
+ $("#nome").textContent="Mídia Indoor";$("#pils").innerHTML="";$("#tit").textContent=t;$("#desc").textContent=sub;
+ $("#selo").style.display="none";$("#corpo").className="solo";$("#cont").textContent="";$("#atend").textContent=""}
+
+function iniciar(){
+ clearTimeout(timer);
+ const{D,pdv}=lerDados();
+ if(!D||!pdv){aviso("PDV não encontrado","Abra esta tela pelo aplicativo Mídia Indoor já ativado no PDV, ou use ?pdv=ID na URL.");timer=setTimeout(iniciar,5000);return}
+ const A=D.adm||{},lista=montarCartoes(D,pdv),seg=+A.bvTempo>0?+A.bvTempo:10;
+ $("#kicker").textContent=A.bvKicker||"DADOS DO PDV";
+ $("#data").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"long",year:"numeric"}).toUpperCase();
+ $("#nome").textContent=pdv.nome||"";
+ $("#atend").textContent=pdv.atend||"Fale com nossa equipe no balcão";
+ const pl=$("#pils");pl.innerHTML="";lista.forEach(c=>{const d=document.createElement("div");d.className="pil";d.textContent=c.pil;pl.append(d)});
+ let i=0;
+ (function passo(){
+  mostrar(lista,i,seg);i++;
+  timer=setTimeout(i<lista.length?passo:iniciar,seg*1000)})()}
+
+iniciar();
+</script>
+</body>
+</html>
