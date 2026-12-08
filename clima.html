@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061522">
+<title>Mídia Indoor · Clima e tempo</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061522;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.5rem;background-color:#061522;
+ background-image:linear-gradient(rgba(12,42,66,.8),rgba(2,9,16,.96)),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 800 800'><rect width='100%' height='100%' fill='%23061522'/><path d='M0,160 L800,160 M0,400 L800,400 M0,640 L800,640 M200,0 L200,800 M600,0 L600,800' fill='none' stroke='%230369a1' stroke-width='.9' stroke-opacity='.25'/><circle cx='400' cy='400' r='340' fill='none' stroke='%2338bdf8' stroke-width='1.1' stroke-opacity='.16'/><circle cx='400' cy='400' r='220' fill='none' stroke='%2338bdf8' stroke-width='1.1' stroke-opacity='.16'/></svg>");
+ background-size:cover;background-position:center;transition:background .8s ease}
+#canvas.tema-sol{background-image:linear-gradient(rgba(30,58,95,.78),rgba(7,23,42,.96)),radial-gradient(circle at 80% 18%,rgba(251,191,36,.3) 0%,rgba(14,165,233,.12) 45%,transparent 72%)}
+#canvas.tema-nublado{background-image:linear-gradient(rgba(22,38,56,.86),rgba(6,14,24,.97)),radial-gradient(circle at 25% 20%,rgba(148,163,184,.22) 0%,transparent 65%)}
+#canvas.tema-chuva{background-image:linear-gradient(rgba(10,28,52,.88),rgba(3,10,22,.98)),radial-gradient(circle at 75% 22%,rgba(56,189,248,.25) 0%,rgba(30,64,175,.16) 50%,transparent 75%)}
+#painel{width:100%;max-width:67.5rem;background:linear-gradient(140deg,rgba(12,42,66,.9) 0%,rgba(4,15,25,.97) 100%);border:1px solid rgba(56,189,248,.38);padding:2.1rem 3rem;border-radius:2rem;box-shadow:0 32px 95px rgba(0,0,0,.96),0 0 65px rgba(14,165,233,.18);text-align:center}
+.marca{font-size:.92rem;color:#38bdf8;text-transform:uppercase;letter-spacing:5px;font-weight:700;margin-bottom:.6rem}
+.badge{display:inline-flex;align-items:center;background:rgba(14,165,233,.18);border:1px solid rgba(56,189,248,.45);padding:.45rem 1.4rem;border-radius:50px;font-size:.85rem;font-weight:800;color:#e0f2fe;text-transform:uppercase;letter-spacing:2.2px}
+.conteudo{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:.7rem 0 1.1rem}
+#cidade{font-size:2.15rem;font-weight:900;color:#fff;line-height:1.15;margin:0 0 .85rem;text-shadow:0 4px 24px rgba(14,165,233,.35)}
+.hero{display:flex;align-items:center;justify-content:center;gap:1.75rem;margin-bottom:.85rem;flex-wrap:wrap}
+#icone{width:7rem;height:7rem;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 22px rgba(56,189,248,.35))}
+#icone svg{width:100%;height:100%}
+.tc{text-align:left}
+#temp{font-size:4.1rem;font-weight:900;color:#7dd3fc;line-height:1;margin:0 0 .4rem}
+#cond{font-size:1.25rem;font-weight:700;color:#e0f2fe;margin:0}
+.metricas{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-bottom:1.1rem}
+.metrica{background:rgba(4,15,25,.85);border:1px solid rgba(56,189,248,.32);border-radius:.9rem;padding:.5rem 1rem;font-size:.94rem;font-weight:700;color:#bae6fd}
+#dias{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;width:100%;max-width:55rem}
+.dia{background:rgba(4,15,25,.82);border:1px solid rgba(56,189,248,.28);border-radius:1.25rem;padding:.9rem 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem}
+.dn{font-size:.82rem;font-weight:800;color:#38bdf8;text-transform:uppercase;letter-spacing:1.5px}
+.di{width:3rem;height:3rem;display:flex;align-items:center;justify-content:center}
+.di svg{width:100%;height:100%}
+.dt{font-size:1.12rem;font-weight:800;color:#fff}
+.dt .min{color:#94a3b8;font-weight:600;margin-left:.4rem}
+.dd{font-size:.8rem;font-weight:600;color:#cbd5e1}
+.barra{width:100%;height:4px;background:rgba(56,189,248,.16);border-radius:4px;margin-bottom:.9rem;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#0284c7,#7dd3fc);border-radius:4px}
+@keyframes enche{from{width:0}to{width:100%}}
+.rodape{color:#94a3b8;font-size:.94rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.rodape span{color:#e0f2fe;font-weight:700}
+.fonte{color:#38bdf8;font-weight:700;letter-spacing:.5px}
+@media (max-width:720px){#dias{grid-template-columns:1fr}.tc{text-align:center}}
+</style>
+</head>
+<body>
+<div id="canvas"><div id="painel">
+  <div class="marca"><span id="local">Tempo &amp; Clima</span> &bull; <span id="data">--</span></div>
+  <div class="badge" id="badge">Previsão 3 dias • tempo real</div>
+  <div class="conteudo">
+    <h1 id="cidade">Carregando...</h1>
+    <div class="hero">
+      <div id="icone"></div>
+      <div class="tc"><div id="temp">--°</div><p id="cond">Consultando condições meteorológicas...</p></div>
+    </div>
+    <div class="metricas"><div class="metrica" id="sens">Sensação: --°</div><div class="metrica" id="umid">Umidade: --%</div><div class="metrica" id="vento">Vento: -- km/h</div></div>
+    <div id="dias"></div>
+  </div>
+  <div class="barra"><div id="fill"></div></div>
+  <div class="rodape"><div>Previsão estendida: <span>hoje e próximos dias</span></div><div class="fonte">Dados: Open-Meteo.com</div></div>
+</div></div>
+
+<script>
+/* Clima e tempo com a localização do PDV. Lê o cadastro do Mídia Indoor (mesmo localStorage do index.html).
+   Local usado: campo "cidade da previsão" do PDV; se vazio, a localização do PDV (GPS "lat,lon", "Cidade-UF (bairro) CEP..." ou só o CEP).
+   Parâmetros: ?pdv=ID (obrigatório fora do app) e &t=segundos (tempo da barra de progresso). */
+const $=s=>document.querySelector(s);
+const UF={AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+function wmo(c){
+ if(c===0)return{t:"Céu limpo",k:"sol"};
+ if(c===1||c===2)return{t:"Parcialmente nublado",k:"parcial"};
+ if(c===3)return{t:"Nublado",k:"nublado"};
+ if(c===45||c===48)return{t:"Neblina",k:"nublado"};
+ if(c>=51&&c<=67)return{t:"Chuva",k:"chuva"};
+ if(c>=71&&c<=77)return{t:"Neve / frio intenso",k:"nublado"};
+ if(c>=80&&c<=82)return{t:"Pancadas de chuva",k:"chuva"};
+ if(c>=95)return{t:"Tempestade / raios",k:"tempestade"};
+ return{t:"Parcialmente nublado",k:"parcial"}}
+
+function svg(k){
+ if(k==="sol")return '<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="14" fill="#FBBF24"/><g stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/><line x1="50.4" y1="13.6" x2="46.2" y2="17.8"/><line x1="17.8" y1="46.2" x2="13.6" y2="50.4"/></g></svg>';
+ if(k==="parcial")return '<svg viewBox="0 0 64 64" fill="none"><circle cx="24" cy="24" r="11" fill="#FBBF24"/><path d="M22 46H46C51.5 46 56 41.5 56 36C56 30.8 52.1 26.6 47 26.1C45.3 19.7 39.5 15 32.5 15C24.5 15 18 21.3 17.5 29.2C13.8 30.3 11 33.8 11 38C11 42.4 14.6 46 19 46H22Z" fill="#E0F2FE"/></svg>';
+ if(k==="chuva")return '<svg viewBox="0 0 64 64" fill="none"><path d="M18 39H46C51.5 39 56 34.5 56 29C56 23.8 52.1 19.6 47 19.1C45.3 12.7 39.5 8 32.5 8C24.5 8 18 14.3 17.5 22.2C13.8 23.3 11 26.8 11 31C11 35.4 14.6 39 19 39H18Z" fill="#94A3B8"/><g stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round"><line x1="22" y1="45" x2="19" y2="54"/><line x1="33" y1="45" x2="30" y2="54"/><line x1="44" y1="45" x2="41" y2="54"/></g></svg>';
+ if(k==="tempestade")return '<svg viewBox="0 0 64 64" fill="none"><path d="M18 38H46C51.5 38 56 33.5 56 28C56 22.8 52.1 18.6 47 18.1C45.3 11.7 39.5 7 32.5 7C24.5 7 18 13.3 17.5 21.2C13.8 22.3 11 25.8 11 30C11 34.4 14.6 38 19 38H18Z" fill="#64748B"/><polygon points="33,36 24,49 31,49 28,60 41,45 34,45" fill="#FACC15"/></svg>';
+ return '<svg viewBox="0 0 64 64" fill="none"><path d="M18 44H46C51.5 44 56 39.5 56 34C56 28.8 52.1 24.6 47 24.1C45.3 17.7 39.5 13 32.5 13C24.5 13 18 19.3 17.5 27.2C13.8 28.3 11 31.8 11 36C11 40.4 14.6 44 19 44H18Z" fill="#CBD5E1"/></svg>'}
+
+const gr=v=>typeof v==="number"&&!isNaN(v)?Math.round(v)+"°C":"--°";
+
+function diaNome(iso,i){if(i===0)return"Hoje";if(i===1)return"Amanhã";
+ const p=String(iso||"").split("-");if(p.length!==3)return"Dia 3";
+ const n=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");return n.charAt(0).toUpperCase()+n.slice(1)}
+
+/* ---- descobrir o local do PDV ---- */
+function interpretarLocal(texto){
+ const t=String(texto||"").trim();if(!t)return null;
+ let m=t.match(/^(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)$/);
+ if(m)return{lat:+m[1],lon:+m[2]};
+ m=t.match(/^(\d{5})-?(\d{3})$/);
+ if(m)return{cep:m[1]+m[2]};
+ const cep=(t.match(/CEP\s*(\d{5})-?(\d{3})/i)||[]);
+ const limpo=t.replace(/\(.*?\)/g,"").replace(/CEP.*$/i,"").trim();
+ const c=limpo.match(/^(.+?)\s*[-,]\s*([A-Za-z]{2})(?![A-Za-zÀ-ÿ])/);
+ if(c&&UF[c[2].toUpperCase()])return{cidade:c[1].trim(),uf:c[2].toUpperCase()};
+ if(limpo)return{cidade:limpo};
+ if(cep[1])return{cep:cep[1]+cep[2]};
+ return null}
+
+async function jget(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+
+async function resolver(loc){
+ if(typeof loc.lat==="number")return{lat:loc.lat,lon:loc.lon,rotulo:""};
+ if(loc.cep){
+  const k="mi_cep_"+loc.cep,c=lsGet(k);if(c)return resolver(c);
+  const j=await jget("https://viacep.com.br/ws/"+loc.cep+"/json/");
+  if(!j||j.erro)throw new Error("CEP");
+  const n={cidade:j.localidade,uf:j.uf};lsSet(k,n);return resolver(n)}
+ const k="mi_geo_"+norm(loc.cidade)+"_"+(loc.uf||""),c=lsGet(k);if(c)return c;
+ const j=await jget("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(loc.cidade)+"&count=10&language=pt&countryCode=BR&format=json");
+ const rs=(j&&j.results)||[];if(!rs.length)throw new Error("cidade");
+ const est=loc.uf?norm(UF[loc.uf]):"";
+ const r=(est&&rs.find(x=>norm(x.admin1)===est))||rs[0];
+ const n={lat:r.latitude,lon:r.longitude,rotulo:loc.cidade+(loc.uf?" - "+loc.uf:"")};lsSet(k,n);return n}
+
+async function buscar(g){
+ const j=await jget("https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(g.lat)+"&longitude="+encodeURIComponent(g.lon)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto");
+ const a=j.current||{},d=j.daily||{},at=wmo(a.weather_code),dias=[];
+ for(let i=0;i<3;i++){const x=wmo((d.weather_code||[])[i]);dias.push({dia:diaNome((d.time||[])[i],i),max:gr((d.temperature_2m_max||[])[i]),min:gr((d.temperature_2m_min||[])[i]),k:x.k,t:x.t})}
+ return{temp:gr(a.temperature_2m),sens:gr(a.apparent_temperature),umid:typeof a.relative_humidity_2m==="number"?a.relative_humidity_2m+"%":"--%",vento:typeof a.wind_speed_10m==="number"?Math.round(a.wind_speed_10m)+" km/h":"-- km/h",cond:at.t,k:at.k,dias,quando:Date.now()}}
+
+/* ---- tela ---- */
+function desenhar(d,rotulo,aviso){
+ const cv=$("#canvas");cv.classList.remove("tema-sol","tema-nublado","tema-chuva");
+ cv.classList.add(d.k==="sol"||d.k==="parcial"?"tema-sol":d.k==="chuva"||d.k==="tempestade"?"tema-chuva":"tema-nublado");
+ $("#cidade").textContent=rotulo;$("#icone").innerHTML=svg(d.k);$("#temp").textContent=d.temp;$("#cond").textContent=d.cond;
+ $("#sens").textContent="Sensação: "+d.sens;$("#umid").textContent="Umidade: "+d.umid;$("#vento").textContent="Vento: "+d.vento;
+ $("#dias").innerHTML=d.dias.map(x=>'<div class="dia"><div class="dn">'+x.dia+'</div><div class="di">'+svg(x.k)+'</div><div class="dt">'+x.max+' <span class="min">'+x.min+'</span></div><div class="dd">'+x.t+'</div></div>').join("");
+ if(aviso)$("#badge").textContent=aviso}
+
+function avisoTela(t,sub){$("#cidade").textContent=t;$("#cond").textContent=sub;$("#temp").textContent="--°";$("#dias").innerHTML=""}
+
+(async function iniciar(){
+ $("#data").textContent=new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+ const q=new URLSearchParams(location.search),tt=+q.get("t")>0?+q.get("t"):10;
+ const f=$("#fill");f.style.animation="enche "+tt+"s linear forwards";
+ let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ const pdv=D&&(D.pdvs||[]).find(p=>p.id===q.get("pdv"));
+ if(!pdv)return avisoTela("PDV não encontrado","Abra esta tela pelo aplicativo Mídia Indoor ou use ?pdv=ID na URL.");
+ if(D.adm&&D.adm.climaBadge)$("#badge").textContent=D.adm.climaBadge;
+ const loc=interpretarLocal(pdv.cidadeClima)||interpretarLocal(pdv.loc);
+ if(!loc)return avisoTela("Falta a localização do PDV","Cadastre o GPS, o CEP ou a cidade do PDV (ou a cidade da previsão).");
+ const gk="mi_clima_"+JSON.stringify(loc),cache=lsGet(gk);       /* cópia do último resultado deste PDV */
+ try{
+  /* mostra a cópia guardada na hora (se tiver) e atualiza em seguida */
+  if(cache&&Date.now()-cache.d.quando<12*36e5){
+   $("#local").textContent=pdv.nome||"Tempo & Clima";
+   desenhar(cache.d,cache.rotulo||pdv.nome||"",null);
+   if(Date.now()-cache.d.quando<20*6e4)return}
+  const g=await resolver(loc);
+  const d=await buscar(g);
+  const rotulo=g.rotulo||pdv.nome||"";
+  lsSet(gk,{d,rotulo});
+  $("#local").textContent=pdv.nome||"Tempo & Clima";
+  desenhar(d,rotulo,null)
+ }catch(e){
+  if(cache&&Date.now()-cache.d.quando<24*36e5){const h=new Date(cache.d.quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("#local").textContent=pdv.nome||"Tempo & Clima";desenhar(cache.d,cache.rotulo||pdv.nome||"","Última atualização às "+h);return}
+  avisoTela(pdv.nome||"Tempo & Clima","Atualizando dados da região...")}
+})();
+</script>
+</body>
+</html>
