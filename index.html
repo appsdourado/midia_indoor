@@ -56,7 +56,9 @@ const kind=u=>/youtu/.test(u)?"yt":/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u)?"img"
 let pdv=null,queue=[],uPtr=0,aPtr=0,vPtr=0,blocks=0,last=[],timer;
 const res=u=>/^(https?:|data:)/i.test(u)?u:(D.adm.pasta||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"");
 function item(m,dur,extra){return Object.assign({k:kind(m.url),src:res(m.url),dur},extra||{})}
-const wmsg=(a,p)=>`https://wa.me/55${a.zapDiv.replace(/\D/g,"")}?text=${encodeURIComponent(p?`Vim através da TV Mídia Indoor (${D.adm.nome||"Mídia Indoor"}) através do PDV ${pdv.nome} e quero participar da premiação ${p.nome}.`:`Olá, ${a.nome}! Vi seu anúncio na TV Mídia Indoor da empresa ${D.adm.nome||"Mídia Indoor"}. Ele estava sendo exibido no local ${pdv.nome}, e gostaria de ser atendido por vocês.`)}`;
+/* número do WhatsApp para o link wa.me: aceita com ou sem 55 e com ou sem zero na frente */
+const f55=n=>{let d=String(n||"").replace(/\D/g,"").replace(/^0+/,"");return d.length<=11?"55"+d:d};
+const wmsg=(a,p)=>`https://wa.me/${f55(a.zapDiv)}?text=${encodeURIComponent(p?`Vim através da TV Mídia Indoor (${D.adm.nome||"Mídia Indoor"}) através do PDV ${pdv.nome} e quero participar da premiação ${p.nome}.`:`Olá, ${a.nome}! Vi seu anúncio na TV Mídia Indoor da empresa ${D.adm.nome||"Mídia Indoor"}. Ele estava sendo exibido no local ${pdv.nome}, e gostaria de ser atendido por vocês.`)}`;
 let lastAdId=null,lastSeg="";
 function adItems(a){const r=[],m=a.m||[];
  const an=i=>{const x=m[i];if(x&&x.url&&x.on!==false)r.push({k:"an",a,m:x,v:kind(x.url)==="yt",key:a.id+"-"+i})};
@@ -89,7 +91,7 @@ function block(){
   else if(c.k==="pm")out.push({k:"url",src:MODS[c.mod].pag+"?ad="+a.id+"&pdv="+pdv.id+"&t="+modSeg(c.mod,c.cfg),dur:modSeg(c.mod,c.cfg),pk:c.key})
   else out.push(item(m,+c.prem.tempo>0?+c.prem.tempo:A.tPA>0?A.tPA:c.v?A.tV:A.tA,{pk:c.key,kw:m.kw}))});
  const ex=(u,c,t,d)=>{if(u&&blocks%(+c>0?+c:1)===0)out.push(d?{k:"url",src:u,dur:d}:item({url:u},+t>0?+t:A.tU))};ex(pdv.bvOn?"boas-vindas.html?pdv="+pdv.id:pdv.urlDados,pdv.cadaDados||1,pdv.tempoDados,pdv.bvOn?(+pdv.tempoDados>0?+pdv.tempoDados:bvN(pdv)*(A.bvTempo>0?+A.bvTempo:10)):0);const dOk=pdv.bvOn||pdv.urlDados;if(pdv.climaOn){if(dOk?blocks%(+pdv.cadaDados>0?+pdv.cadaDados:1)===0:blocks%(+pdv.cadaClima>0?+pdv.cadaClima:1)===0){const tc=+pdv.tempoClima>0?+pdv.tempoClima:A.climaTempo>0?+A.climaTempo:10;out.push({k:"url",src:"clima.html?pdv="+pdv.id+"&t="+tc,dur:tc})}}else ex(pdv.urlClima,pdv.cadaClima||1,pdv.tempoClima);
- if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).filter(p=>(!p.mod||String(A.zap||"").replace(/\D/g,""))&&okLim("pz-"+p.id,p)).map(p=>({pk:"pz-"+p.id,mod:p.mod,cfg:p.cfg,t:"🏆 "+p.nome,d:p.desc,u:p.url,tm:p.tempo,q:A.zap&&!p.semQr?`https://wa.me/55${A.zap.replace(/\D/g,"")}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||(a.own||[]).includes(pdv.id))&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push(p.mod?{k:"url",src:MODS[p.mod].pag+"?own=adm&pdv="+pdv.id+"&t="+modSeg(p.mod,p.cfg),dur:modSeg(p.mod,p.cfg),pk:p.pk}:p.u?item({url:p.u},+p.tm>0?+p.tm:tp,{qr:p.q,ql:p.l,pk:p.pk}):{k:"txt",title:p.t,desc:p.d,dur:tp,qr:p.q,ql:p.l,pk:p.pk})}}
+ if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).filter(p=>(!p.mod||String(A.zap||"").replace(/\D/g,""))&&okLim("pz-"+p.id,p)).map(p=>({pk:"pz-"+p.id,mod:p.mod,cfg:p.cfg,t:"🏆 "+p.nome,d:p.desc,u:p.url,tm:p.tempo,q:A.zap&&!p.semQr?`https://wa.me/${f55(A.zap)}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||(a.own||[]).includes(pdv.id))&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push(p.mod?{k:"url",src:MODS[p.mod].pag+"?own=adm&pdv="+pdv.id+"&t="+modSeg(p.mod,p.cfg),dur:modSeg(p.mod,p.cfg),pk:p.pk}:p.u?item({url:p.u},+p.tm>0?+p.tm:tp,{qr:p.q,ql:p.l,pk:p.pk}):{k:"txt",title:p.t,desc:p.d,dur:tp,qr:p.q,ql:p.l,pk:p.pk})}}
  return out}
 
 function cnt(){try{return JSON.parse(localStorage.mi_cnt||"{}")}catch(e){return{}}}
@@ -186,7 +188,7 @@ async function pix(id){const a=find("ads",id);if(!W())return alert("Configure o 
   window._pi=setInterval(async()=>{try{const s=await(await fetch(W()+"/status?id="+r.id)).json();if(s.status==="approved"){clearInterval(_pi);a.on=true;a.inicio=td();if(!D.pay.some(x=>x.mp===r.id))D.pay.push({ad:a.id,valor:v,data:td(),mp:r.id});save();$("#ps").textContent="✅ Pago! Anunciante liberado.";R()}}catch(e){}},5000)}catch(e){alert("Falha ao gerar PIX. Teste o servidor.")}}
 function renew(id){const a=find("ads",id),v=D.adm.valor*(+a.dias||30);
  const m=`Olá ${a.resp||""}! Sua propaganda na ${D.adm.nome||"nossa mídia indoor"} está finalizando. Proposta de renovação por ${a.dias||30} dias: R$ ${v.toFixed(2)}.${a.pixCode?"\n\nPIX copia e cola:\n"+a.pixCode:""}`;
- window.open(`https://wa.me/55${(a.zap||"").replace(/\D/g,"")}?text=${encodeURIComponent(m)}`)}
+ window.open(`https://wa.me/${f55(a.zap)}?text=${encodeURIComponent(m)}`)}
 /* PWA + start */
 const segOpts=v=>{const l=D.segs.filter(g=>g.on!==false).map(g=>g.nome);if(v&&!l.includes(v))l.push(v);return `<option value="">— escolha o segmento —</option>`+l.map(n=>`<option ${n===v?"selected":""}>${n}</option>`).join("")+`<option value="__novo">+ Novo segmento…</option>`};
 function segNovo(s){const r=s.nextElementSibling;r.style.display=s.value==="__novo"?"flex":"none";if(s.value==="__novo")r.firstChild.focus()}

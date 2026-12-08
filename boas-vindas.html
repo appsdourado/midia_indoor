@@ -74,7 +74,7 @@ function lerDados(){
  const pdv=D&&(D.pdvs||[]).find(p=>p.id===id)||null;
  return{D,pdv}}
 
-const fone55=n=>{const d=dig(n);return d.length>=12&&d.slice(0,2)==="55"?d:"55"+d};
+const fone55=n=>{let d=dig(n).replace(/^0+/,"");return d.length<=11?"55"+d:d};
 const wa=(n,m)=>"https://wa.me/"+fone55(n)+"?text="+encodeURIComponent(m);
 function insta(u){u=String(u||"").trim().replace(/^@/,"").replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").split(/[/?#]/)[0];return u}
 function googleLink(p){let u=String(p.googleUrl||"").trim();

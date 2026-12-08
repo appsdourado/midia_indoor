@@ -61,6 +61,7 @@ h1{font-size:1.95rem;font-weight:900;color:#fff;margin:0;letter-spacing:1.2px;te
 #codBox{width:100%;background:rgba(251,191,36,.14);border:1px dashed rgba(251,191,36,.7);border-radius:.65rem;padding:.4rem .6rem}
 .codL{font-size:.64rem;font-weight:800;color:#fde68a;text-transform:uppercase;letter-spacing:1.4px}
 #cod{font-size:1.05rem;font-weight:900;color:#fbbf24;letter-spacing:1.8px;margin-top:.1rem;word-break:break-all}
+#foneTxt{margin-top:.5rem;font-size:.78rem;font-weight:700;color:#cbd5e1;white-space:pre-line;text-align:center;line-height:1.3}
 .footer{border-top:1px solid rgba(148,163,184,.2);padding-top:.75rem;color:#94a3b8;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .footer span{color:#fff;font-weight:700}
 #status{color:#4ade80;font-weight:800;white-space:nowrap}
@@ -114,6 +115,7 @@ h1{font-size:1.95rem;font-weight:900;color:#fff;margin:0;letter-spacing:1.2px;te
         <div id="qrBox"></div>
         <div id="instr">Aponte a câmera e envie a palavra-chave abaixo</div>
         <div id="codBox"><div class="codL">Palavra-chave da rodada</div><div id="cod">RELAMPAGO</div></div>
+        <div id="foneTxt"></div>
       </div>
     </div>
 
@@ -129,7 +131,8 @@ const $=s=>document.querySelector(s),dig=s=>String(s||"").replace(/\D/g,"");
 const PADRAO={titulo:"Desafio Relâmpago",premio:"Vale-compras",
  desafio:"Escaneie o QR Code e envie a palavra-chave antes do tempo zerar!",
  sub:"Válido enquanto esta rodada estiver no ar na tela.",chave:"RELAMPAGO",seg:30};
-const fone55=n=>{const d=dig(n);return d.length>=12&&d.slice(0,2)==="55"?d:"55"+d};
+const fone55=n=>{let d=dig(n).replace(/^0+/,"");return d.length<=11?"55"+d:d};
+const fmtFone=n=>{const d=fone55(n),x=d.slice(0,2)==="55"?d.slice(2):d;return x.length===11?"("+x.slice(0,2)+") "+x.slice(2,7)+"-"+x.slice(7):x.length===10?"("+x.slice(0,2)+") "+x.slice(2,6)+"-"+x.slice(6):x};
 
 const GIFT='<svg viewBox="0 0 100 100" fill="none"><rect x="14" y="40" width="72" height="46" rx="6" fill="#f59e0b"/><rect x="10" y="30" width="80" height="16" rx="5" fill="#fbbf24"/><rect x="44" y="30" width="12" height="56" fill="#ef4444"/><path d="M50 30C40 12 22 12 26 24c3 8 18 6 24 6zM50 30c10-18 28-18 24-6-3 8-18 6-24 6z" fill="#ef4444"/><g fill="#fde68a"><polygon points="86,14 88.5,20 95,22 88.5,24 86,30 83.5,24 77,22 83.5,20"/><polygon points="14,60 15.8,64.5 20,66 15.8,67.5 14,72 12.2,67.5 8,66 12.2,64.5" opacity=".8"/></g></svg>';
 const TROFEU='<svg viewBox="0 0 64 64" fill="none"><path d="M18 8h28v14c0 8-6 14-14 14S18 30 18 22V8z" fill="#fbbf24"/><path d="M18 12H8c0 9 4 14 11 15M46 12h10c0 9-4 14-11 15" stroke="#fbbf24" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="28" y="36" width="8" height="10" fill="#f59e0b"/><rect x="20" y="46" width="24" height="7" rx="2" fill="#fbbf24"/><polygon points="32,12 34.2,18 40,18.4 35.5,22 37,27.5 32,24.5 27,27.5 28.5,22 24,18.4 29.8,18" fill="#fff7d6"/></svg>';
@@ -168,6 +171,7 @@ function aviso(t,s){$("#titulo").textContent=t;$("#desafio").textContent=s;$("#s
  $("#desafio").textContent=cfg.desafio||PADRAO.desafio;
  $("#sub").textContent=cfg.subtitulo||PADRAO.sub;
  $("#cod").textContent=chave;
+ $("#foneTxt").textContent="Ou chame no WhatsApp:\n"+fmtFone(fone);
 
  /* logo de quem oferece a promoção (ou um troféu, se não houver logo) */
  const lb=$("#logoBox"),lg=srcImg(D,logo);
@@ -180,9 +184,10 @@ function aviso(t,s){$("#titulo").textContent=t;$("#desafio").textContent=s;$("#s
  if(fp){const im=new Image();im.alt="Prêmio: "+premio;im.onerror=presente;im.src=fp;pf.append(im,fita)}else presente();
 
  /* QR do WhatsApp */
- const msg="Olá! Quero participar do "+titulo+" - "+nome+" | Prêmio: "+premio+" | Palavra-chave: "+chave+(pdv?" | PDV: "+pdv.nome:"")+" (vi na TV Mídia Indoor)";
+ /* mensagem CURTA de propósito: texto longo deixa o QR denso demais e a câmera do celular não lê */
+ const msg="Quero participar do "+String(titulo).slice(0,40)+"! Palavra-chave: "+chave+(pdv?" (PDV "+String(pdv.nome).slice(0,18)+")":"");
  const link="https://wa.me/"+fone55(fone)+"?text="+encodeURIComponent(msg);
- const z=Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*7.6);
+ const z=Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*10);
  if(window.QRCode)new QRCode($("#qrBox"),{text:link,width:z,height:z,correctLevel:QRCode.CorrectLevel.L});
 
  /* cronômetro da rodada */
@@ -195,7 +200,7 @@ function aviso(t,s){$("#titulo").textContent=t;$("#desafio").textContent=s;$("#s
   if(rest>0)$("#status").textContent=rest<=10?"ÚLTIMOS SEGUNDOS...":"RODADA ATIVA"}
  function encerra(){
   $("#anel").classList.add("fim");$("#status").textContent="RODADA ENCERRADA";$("#status").style.color="#f87171";
-  $("#qrBox").style.display="none";$("#codBox").style.display="none";
+  $("#qrBox").style.display="none";$("#codBox").style.display="none";$("#foneTxt").style.display="none";
   $("#instr").textContent="Tempo esgotado! O QR Code e a palavra-chave foram encerrados. Fique atento e aguarde a próxima rodada."}
  pinta();
  const iv=setInterval(()=>{rest=Math.max(0,rest-1);pinta();if(rest===0){clearInterval(iv);encerra()}},1000);

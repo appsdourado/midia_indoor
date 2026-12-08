@@ -97,8 +97,8 @@ function linkGoogle(a){
  const p=String(a.placeId||"").trim();
  return p?"https://search.google.com/local/writereview?placeid="+encodeURIComponent(p):""}
 
-const fone55=n=>{const d=dig(n);return d.length>=12&&d.slice(0,2)==="55"?d:"55"+d};
-const tamQr=()=>Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*7.2);
+const fone55=n=>{let d=dig(n).replace(/^0+/,"");return d.length<=11?"55"+d:d};
+const tamQr=()=>Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*8.4);
 function qr(id,link){const b=$(id);b.innerHTML="";if(window.QRCode)new QRCode(b,{text:link,width:tamQr(),height:tamQr(),correctLevel:QRCode.CorrectLevel.L})}
 
 function aviso(t){$("#cliente").textContent="Mídia Indoor";$("#titulo").textContent=t;$("#sub").textContent="Abra esta tela pelo aplicativo Mídia Indoor ou use ?ad=ID na URL.";$("#premio").textContent="--";$("#passos").textContent="";$("#status").textContent="";$("#fone").style.display="none"}
@@ -123,7 +123,8 @@ function aviso(t){$("#cliente").textContent="Mídia Indoor";$("#titulo").textCon
  (function passo(){
   const p=premios[i%premios.length];i++;
   $("#premio").textContent=p;
-  const msg="Olá! Avaliei "+(a.nome||"vocês")+" no Google"+(pdv?" (vi na TV Mídia Indoor, PDV "+pdv.nome+")":"")+" e quero concorrer: "+p+". Segue o print da avaliação.";
+  /* mensagem CURTA de propósito: texto longo deixa o QR denso demais e a câmera do celular não lê */
+  const msg="Avaliei "+String(a.nome||"vocês").slice(0,30)+" no Google e quero concorrer: "+String(p).slice(0,40)+(pdv?" (PDV "+String(pdv.nome).slice(0,18)+")":"");
   qr("#qrW","https://wa.me/"+fone55(zap)+"?text="+encodeURIComponent(msg));
   if(premios.length>1)setTimeout(passo,seg*1000)})()
 })();
