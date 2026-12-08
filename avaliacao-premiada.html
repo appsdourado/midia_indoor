@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07090f">
+<title>Mídia Indoor · Avaliação no Google com premiação</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07090f;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:linear-gradient(160deg,#07090f 0%,#04050a 100%)}
+#painel{width:100%;max-width:71rem;background:#0f172a;border:1px solid #f59e0b;border-radius:1.75rem;padding:1.75rem 2.25rem}
+.header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
+.marca{font-size:.86rem;color:#fbbf24;text-transform:uppercase;letter-spacing:3.5px;font-weight:800;margin-bottom:.25rem}
+h1{font-size:1.85rem;font-weight:900;color:#fff;margin:0;text-transform:uppercase;letter-spacing:1px}
+.pill{background:#1e293b;border:1px solid #fbbf24;color:#fde68a;padding:.6rem 1.1rem;border-radius:.9rem;font-size:.9rem;font-weight:800;text-transform:uppercase;text-align:center;max-width:22rem}
+.grid{display:grid;grid-template-columns:1.18fr .41fr .41fr;gap:1.1rem;align-items:stretch;margin-bottom:1rem}
+.palco{background:#111827;border:1px solid #334155;border-radius:1.4rem;padding:1.4rem 1.5rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.75rem;flex-wrap:wrap}
+.ouro{font-size:1.35rem;color:#fbbf24;letter-spacing:3px;font-weight:900}
+.selo{background:#14532d;border:1px solid #4ade80;color:#86efac;padding:.3rem .75rem;border-radius:999px;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:1.2px}
+.sub{font-size:1.05rem;font-weight:700;color:#e2e8f0;line-height:1.38;margin:0}
+.premio{background:#1e293b;border:2px dashed #fbbf24;border-radius:1.1rem;padding:1.1rem 1.25rem;text-align:center;margin-bottom:.75rem}
+.premio-l{font-size:.74rem;font-weight:800;color:#fde68a;text-transform:uppercase;letter-spacing:2px;margin-bottom:.4rem}
+#premio{font-size:1.65rem;font-weight:900;color:#fbbf24;text-transform:uppercase;line-height:1.2;word-break:break-word}
+.passos{font-size:.9rem;font-weight:600;color:#cbd5e1;margin:0;line-height:1.38}
+.qr-card,.qr-card-wa{background:#111827;border-radius:1.4rem;padding:1rem .85rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0}
+.qr-card{border:1px solid #fbbf24}
+.qr-card-wa{border:1px solid #22c55e}
+.qr-t{font-size:.8rem;font-weight:800;color:#fbbf24;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:.6rem}
+.qr-t.wa{color:#4ade80}
+.qr{background:#fff;padding:.5rem;border-radius:.9rem;margin-bottom:.6rem;line-height:0}
+.qr canvas{display:none}
+.qr img{display:block}
+.qr-i{font-size:.82rem;font-weight:700;color:#fff;line-height:1.3;margin-bottom:.5rem}
+.caixa{display:none;width:100%;background:#1e293b;border:1px dashed #fbbf24;border-radius:.6rem;padding:.4rem .5rem;font-size:.68rem;font-weight:700;color:#fde68a;letter-spacing:.5px;word-break:break-all}
+.caixa.wa{border-color:#4ade80;color:#86efac}
+.footer{border-top:1px solid #334155;padding-top:.9rem;color:#94a3b8;font-size:.92rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.footer span{color:#fff;font-weight:700}
+.ativo{color:#4ade80;font-weight:800;letter-spacing:1px;white-space:nowrap}
+@media (max-width:980px){.grid{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div id="canvas"><div id="painel">
+  <div class="header">
+    <div><div class="marca">Avaliação Google premiada &bull; <span id="data">--</span></div><h1 id="titulo">Avaliou no Google, concorreu!</h1></div>
+    <div class="pill" id="cliente">--</div>
+  </div>
+  <div class="grid">
+    <div class="palco">
+      <div>
+        <div class="linha"><div class="ouro">&#9733; &#9733; &#9733; &#9733; &#9733;</div><div class="selo">Avaliação verificada no Google</div></div>
+        <p class="sub" id="sub"></p>
+      </div>
+      <div>
+        <div class="premio"><div class="premio-l">Prêmio da campanha</div><div id="premio">--</div></div>
+        <p class="passos" id="passos"></p>
+      </div>
+    </div>
+    <div class="qr-card">
+      <div class="qr-t">1. Avaliar no Google</div>
+      <div class="qr" id="qrG"></div>
+      <div class="qr-i">Abre direto a avaliação do Google</div>
+      <div class="caixa" id="place"></div>
+    </div>
+    <div class="qr-card-wa">
+      <div class="qr-t wa">2. Enviar comprovante</div>
+      <div class="qr" id="qrW"></div>
+      <div class="qr-i">Envie o print da avaliação no WhatsApp</div>
+      <div class="caixa wa" id="fone" style="display:block"></div>
+    </div>
+  </div>
+  <div class="footer"><div>Campanha: <span>Avaliação Google premiada + comprovante WhatsApp</span></div><div class="ativo" id="status">2 QR CODES ATIVOS</div></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Pedido de avaliação no Google COM premiação. Lê tudo do cadastro do anunciante no Mídia Indoor.
+   O anunciante vem de ?ad=ID e o PDV (opcional, só para a mensagem do WhatsApp) de ?pdv=ID. */
+const $=s=>document.querySelector(s),dig=s=>String(s||"").replace(/\D/g,"");
+const PADRAO={
+ titulo:"Avaliou no Google, concorreu!",
+ sub:"Aponte a câmera para o 1º QR Code, avalie no Google e envie o comprovante no 2º QR Code para participar!",
+ passos:"1. Escaneie o QR Code Google e avalie • 2. Escaneie o QR Code WhatsApp e envie o comprovante."};
+
+function lerDados(){
+ let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ const q=new URLSearchParams(location.search),ad=q.get("ad"),pd=q.get("pdv");
+ return{D,a:D&&(D.ads||[]).find(x=>x.id===ad)||null,pdv:D&&(D.pdvs||[]).find(x=>x.id===pd)||null}}
+
+function linkGoogle(a){
+ const u=String(a.google||"").trim();
+ if(u)return/^https?:\/\//i.test(u)?u:"https://"+u;
+ const p=String(a.placeId||"").trim();
+ return p?"https://search.google.com/local/writereview?placeid="+encodeURIComponent(p):""}
+
+const fone55=n=>{const d=dig(n);return d.length>=12&&d.slice(0,2)==="55"?d:"55"+d};
+const tamQr=()=>Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*7.2);
+function qr(id,link){const b=$(id);b.innerHTML="";if(window.QRCode)new QRCode(b,{text:link,width:tamQr(),height:tamQr(),correctLevel:QRCode.CorrectLevel.L})}
+
+function aviso(t){$("#cliente").textContent="Mídia Indoor";$("#titulo").textContent=t;$("#sub").textContent="Abra esta tela pelo aplicativo Mídia Indoor ou use ?ad=ID na URL.";$("#premio").textContent="--";$("#passos").textContent="";$("#status").textContent="";$("#fone").style.display="none"}
+
+(function iniciar(){
+ const{D,a,pdv}=lerDados();
+ $("#data").textContent=new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+ if(!D||!a)return aviso("Anunciante não encontrado");
+ const v=a.av||{},link=linkGoogle(a),zap=dig(a.zapDiv),premios=(v.pm||[]).map(x=>String(x||"").trim()).filter(Boolean);
+ if(!link)return aviso("Falta o link ou Place ID do Google");
+ if(!zap)return aviso("Falta o WhatsApp de divulgação do anunciante");
+ if(!premios.length)return aviso("Falta cadastrar ao menos um prêmio");
+ $("#cliente").textContent=a.nome||"";
+ $("#titulo").textContent=v.titulo||PADRAO.titulo;
+ $("#sub").textContent=v.subtitulo||PADRAO.sub;
+ $("#passos").textContent=v.passos||PADRAO.passos;
+ $("#fone").textContent="WhatsApp: "+fone55(zap);
+ const pid=String(a.placeId||"").trim();
+ if(pid&&!String(a.google||"").trim()){$("#place").textContent="Place ID: "+pid;$("#place").style.display="block"}
+ qr("#qrG",link);
+ let i=0;const seg=+v.tPremio>0?+v.tPremio:8;
+ (function passo(){
+  const p=premios[i%premios.length];i++;
+  $("#premio").textContent=p;
+  const msg="Olá! Avaliei "+(a.nome||"vocês")+" no Google"+(pdv?" (vi na TV Mídia Indoor, PDV "+pdv.nome+")":"")+" e quero concorrer: "+p+". Segue o print da avaliação.";
+  qr("#qrW","https://wa.me/"+fone55(zap)+"?text="+encodeURIComponent(msg));
+  if(premios.length>1)setTimeout(passo,seg*1000)})()
+})();
+</script>
+</body>
+</html>
