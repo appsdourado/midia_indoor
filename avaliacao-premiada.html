@@ -10,8 +10,10 @@
 *{box-sizing:border-box}
 html{font-size:clamp(14px,1.7vh,30px)}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07090f;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
-#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:linear-gradient(160deg,#07090f 0%,#04050a 100%)}
-#painel{width:100%;max-width:71rem;background:#0f172a;border:1px solid #f59e0b;border-radius:1.75rem;padding:1.75rem 2.25rem}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.5rem;overflow:hidden;background:radial-gradient(circle at 18% 18%,rgba(251,191,36,.16),transparent 45%),radial-gradient(circle at 82% 82%,rgba(34,197,94,.12),transparent 45%),linear-gradient(160deg,#07090f 0%,#04050a 100%)}
+.deco{position:absolute;pointer-events:none}.raio-bg{opacity:.07}.confete{animation:cai 9s linear infinite}
+@keyframes cai{0%{transform:translateY(-8vh) rotate(0)}100%{transform:translateY(112vh) rotate(360deg)}}
+#painel{position:relative;z-index:2;width:100%;max-width:71rem;background:#0f172a;border:1px solid #f59e0b;border-radius:1.75rem;padding:1.75rem 2.25rem}
 .header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
 .marca{font-size:.86rem;color:#fbbf24;text-transform:uppercase;letter-spacing:3.5px;font-weight:800;margin-bottom:.25rem}
 h1{font-size:1.85rem;font-weight:900;color:#fff;margin:0;text-transform:uppercase;letter-spacing:1px}
@@ -44,7 +46,11 @@ h1{font-size:1.85rem;font-weight:900;color:#fff;margin:0;text-transform:uppercas
 </style>
 </head>
 <body>
-<div id="canvas"><div id="painel">
+<div id="canvas">
+  <svg class="deco raio-bg" style="left:2%;top:8%;width:11rem" viewBox="0 0 64 64"><polygon points="36,2 12,36 28,36 22,62 52,24 34,24" fill="#fbbf24"/></svg>
+  <svg class="deco raio-bg" style="right:3%;bottom:6%;width:13rem;transform:rotate(14deg)" viewBox="0 0 64 64"><polygon points="36,2 12,36 28,36 22,62 52,24 34,24" fill="#fbbf24"/></svg>
+  <div id="confetes"></div>
+<div id="painel">
   <div class="header">
     <div><div class="marca">Avaliação Google premiada &bull; <span id="data">--</span></div><h1 id="titulo">Avaliou no Google, concorreu!</h1></div>
     <div class="pill" id="cliente">--</div>
@@ -103,6 +109,7 @@ function qr(id,link){const b=$(id);b.innerHTML="";if(window.QRCode)new QRCode(b,
 
 function aviso(t){$("#cliente").textContent="Mídia Indoor";$("#titulo").textContent=t;$("#sub").textContent="Abra esta tela pelo aplicativo Mídia Indoor ou use ?ad=ID na URL.";$("#premio").textContent="--";$("#passos").textContent="";$("#status").textContent="";$("#fone").style.display="none"}
 
+(function(){const cores=["#fbbf24","#22c55e","#38bdf8","#f472b6","#fde68a"],b=$("#confetes");for(let i=0;i<16;i++){const e=document.createElement("div");e.className="deco confete";const w=6+Math.random()*8;e.style.cssText="left:"+Math.random()*100+"%;top:-6vh;width:"+w+"px;height:"+w*1.6+"px;background:"+cores[i%5]+";opacity:"+(.25+Math.random()*.35)+";border-radius:2px;animation-duration:"+(7+Math.random()*7)+"s;animation-delay:-"+Math.random()*10+"s";b.append(e)}})();
 (function iniciar(){
  const{D,a,pdv}=lerDados();
  $("#data").textContent=new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
