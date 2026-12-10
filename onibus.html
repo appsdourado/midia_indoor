@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14171a">
+<title>Mídia Indoor · Horários de ônibus</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14171a;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2rem;overflow:hidden;
+ background:radial-gradient(circle at 15% 15%,rgba(255,219,21,.13),transparent 46%),radial-gradient(circle at 85% 90%,rgba(188,123,24,.14),transparent 46%),linear-gradient(160deg,#23272b 0%,#101316 100%)}
+.grade-bg{position:absolute;inset:0;opacity:.14;pointer-events:none;background-image:linear-gradient(#FFDB15 1px,transparent 1px),linear-gradient(90deg,#FFDB15 1px,transparent 1px);background-size:25vw 25vh;background-position:center}
+.deco{position:absolute;pointer-events:none}
+.anda{bottom:2.5vh;width:20vw;opacity:.09;animation:anda 38s linear infinite}
+.anda.b{bottom:10vh;width:13vw;opacity:.06;animation-duration:58s;animation-delay:-20s}
+@keyframes anda{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.estrada{position:absolute;left:0;right:0;bottom:0;height:1.2vh;background:repeating-linear-gradient(90deg,rgba(255,219,21,.35) 0 4vw,transparent 4vw 8vw);opacity:.35;animation:faixa 6s linear infinite}
+@keyframes faixa{from{background-position:0 0}to{background-position:8vw 0}}
+@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes entra{from{opacity:0;transform:translateY(.8rem)}to{opacity:1;transform:none}}
+#painel{position:relative;z-index:2;width:100%;max-width:70rem;background:linear-gradient(140deg,rgba(35,39,43,.95) 0%,rgba(18,21,24,.98) 100%);border:1px solid rgba(224,198,31,.45);padding:1.5rem 2rem 1.2rem;border-radius:1.8rem;box-shadow:0 30px 90px rgba(0,0,0,.95),0 0 60px rgba(224,198,31,.13)}
+.header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.marcaWrap{display:flex;align-items:center;gap:1rem;min-width:0}
+.logoBox{flex:none;width:4.8rem;height:4.8rem;background:#fff;border:2px solid #FFDB15;border-radius:1.1rem;padding:.4rem;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 8px 24px rgba(255,219,21,.25)}
+.logoBox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logoBox.sem{background:linear-gradient(145deg,#FFDB15,#e0a512);padding:.6rem}
+.marca{font-size:.8rem;color:#FFDB15;text-transform:uppercase;letter-spacing:3px;font-weight:800;margin-bottom:.15rem}
+#empresa{font-size:1.7rem;font-weight:900;margin:0;line-height:1.1}
+.relogio{text-align:right;flex:none}
+#hora{font-size:2.5rem;font-weight:900;color:#FFDB15;line-height:1;letter-spacing:1px}
+#data{font-size:.82rem;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:1.5px;margin-top:.25rem}
+.corpo{display:grid;grid-template-columns:19rem 1fr;gap:1.1rem;align-items:stretch}
+.foto{position:relative;border-radius:1.3rem;overflow:hidden;border:1px solid rgba(224,198,31,.4);background:radial-gradient(circle at 50% 40%,rgba(255,219,21,.18),#101316 75%);min-height:17rem;display:flex;align-items:center;justify-content:center}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.foto svg{width:88%}
+.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,12,14,.88) 100%);pointer-events:none}
+.legenda{position:absolute;left:1rem;right:1rem;bottom:.8rem;z-index:2}
+.legenda b{display:block;font-size:1.05rem;font-weight:900;text-shadow:0 2px 12px #000}
+.legenda span{font-size:.74rem;font-weight:800;color:#FFDB15;text-transform:uppercase;letter-spacing:1.6px}
+.linha{background:rgba(20,23,26,.88);border:1px solid rgba(224,198,31,.3);border-radius:1.3rem;padding:1rem 1.3rem;min-width:0;display:flex;flex-direction:column;gap:.7rem;min-height:17rem}
+.linha.nova{animation:entra .45s ease-out}
+.topo{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.placa{background:#FFDB15;color:#14171a;font-weight:900;font-size:2.3rem;line-height:1;padding:.35rem .9rem;border-radius:.8rem;min-width:4.4rem;text-align:center;box-shadow:0 6px 18px rgba(255,219,21,.3)}
+.placa svg{width:2.4rem;height:1.6rem;display:block;margin:auto}
+.tag{background:rgba(255,219,21,.14);border:1px solid rgba(255,219,21,.5);color:#FFDB15;border-radius:999px;padding:.3rem .8rem;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:1.4px}
+.tag.d{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.25);color:#e5e7eb}
+#nome{font-size:1.9rem;font-weight:900;line-height:1.15;margin:0;word-break:break-word}
+.sentidos{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem}
+.sent{background:rgba(35,39,43,.9);border:1px solid rgba(224,198,31,.3);border-radius:1rem;padding:.7rem 1rem;min-width:0}
+.rot{font-size:.72rem;font-weight:800;color:#e0c61f;text-transform:uppercase;letter-spacing:1.6px;margin-bottom:.3rem}
+.prox{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.proxH{font-size:2.3rem;font-weight:900;color:#FFDB15;line-height:1}
+.proxT{font-size:.84rem;font-weight:800;color:#4ade80;text-transform:uppercase;letter-spacing:1px}
+.proxT.agora{color:#f87171;animation:pulsa 1s ease-in-out infinite}
+.fim{font-size:1rem;font-weight:800;color:#f87171}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+.chip{background:rgba(255,219,21,.1);border:1px solid rgba(255,219,21,.32);border-radius:.5rem;padding:.15rem .5rem;font-size:.92rem;font-weight:800}
+.chip.p{opacity:.38;border-style:dashed}
+.obs{font-size:.88rem;font-weight:600;color:#e5e7eb;line-height:1.35;margin:0;padding:.5rem .8rem;border-left:3px solid #FFDB15;background:rgba(255,219,21,.07);border-radius:0 .5rem .5rem 0}
+.barra{width:100%;height:4px;background:rgba(224,198,31,.18);border-radius:4px;margin:1rem 0 .7rem;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#bc7b18,#FFDB15);border-radius:4px}
+@keyframes enche{from{width:0}to{width:100%}}
+.rodape{color:#9ca3af;font-size:.88rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.rodape span{color:#FFDB15;font-weight:700}
+.cont{font-weight:800;letter-spacing:1px;color:#e0c61f;white-space:nowrap}
+@media (max-width:900px){.corpo{grid-template-columns:1fr}.foto{min-height:11rem}.header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div class="grade-bg"></div>
+  <svg class="deco anda" viewBox="0 0 220 100"><use href="#onibus"/></svg>
+  <svg class="deco anda b" viewBox="0 0 220 100"><use href="#onibus"/></svg>
+  <div class="estrada"></div>
+
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <g id="onibus"><rect x="6" y="14" width="208" height="62" rx="12" fill="#FFDB15"/><rect x="6" y="56" width="208" height="7" fill="#bc7b18" opacity=".7"/>
+     <g fill="#14171a" fill-opacity=".85"><rect x="18" y="24" width="26" height="24" rx="4"/><rect x="50" y="24" width="26" height="24" rx="4"/><rect x="82" y="24" width="26" height="24" rx="4"/><rect x="114" y="24" width="26" height="24" rx="4"/><rect x="146" y="24" width="26" height="24" rx="4"/><rect x="180" y="22" width="26" height="42" rx="4"/></g>
+     <circle cx="56" cy="78" r="15" fill="#14171a"/><circle cx="56" cy="78" r="6" fill="#9ca3af"/><circle cx="164" cy="78" r="15" fill="#14171a"/><circle cx="164" cy="78" r="6" fill="#9ca3af"/><rect x="204" y="52" width="10" height="8" rx="2" fill="#fff7d6"/></g>
+  </defs></svg>
+
+  <div id="painel">
+    <div class="header">
+      <div class="marcaWrap">
+        <div class="logoBox sem" id="logoBox"></div>
+        <div><div class="marca">Painel de passageiros &bull; <span id="cidade">--</span></div><h1 id="empresa">Horários de ônibus</h1></div>
+      </div>
+      <div class="relogio"><div id="hora">--:--</div><div id="data">--</div></div>
+    </div>
+    <div class="corpo">
+      <div class="foto" id="foto"><div class="legenda"><span>Linhas e horários</span><b id="legNome"></b></div></div>
+      <div class="linha" id="linha">
+        <div class="topo"><div class="placa" id="placa">--</div><span class="tag" id="tipo">Urbano</span><span class="tag d" id="dia">Dia útil</span></div>
+        <h2 id="nome">Carregando...</h2>
+        <div class="sentidos" id="sentidos"></div>
+        <p class="obs" id="obs" style="display:none"></p>
+      </div>
+    </div>
+    <div class="barra"><div id="fill"></div></div>
+    <div class="rodape"><div>Próximas saídas &bull; <span id="diaTipo">Dia útil</span></div><div class="cont"><span id="atual">1</span> / <span id="total">1</span></div></div>
+  </div>
+</div>
+
+<script>
+/* Horários de ônibus (utilidade). Lê tudo do cadastro do Mídia Indoor (aba 🚌 Ônibus) e das escolhas do PDV (?pdv=ID).
+   Mostra algumas linhas por exibição e, na próxima vez, continua com as seguintes. &t= é o tempo total da tela. */
+const $=s=>document.querySelector(s);
+const BUS='<svg viewBox="0 0 220 100"><use href="#onibus"/></svg>';
+const DIAS={util:"Segunda à Sexta",sabado:"Sábados",domingo:"Domingos e Feriados"};
+const diaKey=()=>{const d=new Date().getDay();return d===0?"domingo":d===6?"sabado":"util"};
+const mins=h=>{const p=String(h).split(":");return(+p[0])*60+(+p[1]||0)};
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const roda=l=>{const g=(l.grades||{})[diaKey()]||{};return(g.sentidos||[]).some(s=>(s.horas||[]).length)};
+
+function lerDados(){
+ let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ const q=new URLSearchParams(location.search),pdv=D&&(D.pdvs||[]).find(p=>p.id===q.get("pdv"))||null;
+ const emp=pdv&&(D.bus||[]).find(e=>e.id===pdv.busEmp&&e.on!==false)||null;
+ return{D,pdv,emp,q}}
+
+function aviso(t,s){$("#empresa").textContent=t;$("#nome").textContent=s;$("#placa").innerHTML=BUS;$("#sentidos").innerHTML="";$("#hora").textContent=hora()}
+const hora=()=>new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+
+function textoEm(d){if(d<=0)return{t:"Saindo agora",a:true};if(d<60)return{t:"em "+d+" min",a:d<=3};const h=Math.floor(d/60),m=d%60;return{t:"em "+h+"h"+(m?String(m).padStart(2,"0"):""),a:false}}
+
+function pinta(l,i,n,seg,anima){
+ const k=diaKey(),g=(l.grades||{})[k]||{},agora=nowMin();
+ $("#placa").innerHTML=l.num?"":BUS;if(l.num)$("#placa").textContent=l.num;
+ $("#tipo").textContent=l.tipo||"Urbano";$("#dia").textContent=g.label||DIAS[k];$("#diaTipo").textContent=g.label||DIAS[k];
+ $("#nome").textContent=l.nome;
+ const box=$("#sentidos");box.innerHTML="";
+ (g.sentidos||[]).forEach(s=>{
+  const hs=[...(s.horas||[])].sort(),fut=hs.filter(h=>mins(h)>=agora),el=document.createElement("div");el.className="sent";
+  const r=document.createElement("div");r.className="rot";r.textContent=s.rotulo||"Saída";el.append(r);
+  if(fut.length){
+   const e=textoEm(mins(fut[0])-agora),p=document.createElement("div");p.className="prox";
+   const a=document.createElement("span");a.className="proxH";a.textContent=fut[0];
+   const b=document.createElement("span");b.className="proxT"+(e.a?" agora":"");b.textContent="Próxima · "+e.t;
+   p.append(a,b);el.append(p);
+   const c=document.createElement("div");c.className="chips";fut.slice(1,7).forEach(h=>{const x=document.createElement("span");x.className="chip";x.textContent=h;c.append(x)});if(fut.length>1)el.append(c)
+  }else{
+   const f=document.createElement("div");f.className="fim";f.textContent="Sem mais saídas hoje";el.append(f);
+   const c=document.createElement("div");c.className="chips";hs.slice(-4).forEach(h=>{const x=document.createElement("span");x.className="chip p";x.textContent=h;c.append(x)});el.append(c)
+  }
+  box.append(el)});
+ const o=$("#obs");o.textContent=g.obs||"";o.style.display=g.obs?"block":"none";
+ $("#atual").textContent=i+1;$("#total").textContent=n;
+ if(anima){const li=$("#linha");li.classList.remove("nova");void li.offsetWidth;li.classList.add("nova");
+  const f=$("#fill");f.style.animation="none";void f.offsetWidth;f.style.animation="enche "+seg+"s linear forwards"}}
+
+(function iniciar(){
+ const{D,pdv,emp,q}=lerDados();
+ const tick=()=>{$("#hora").textContent=hora();$("#data").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"long"}).toUpperCase()};tick();setInterval(tick,15000);
+ if(!D||!pdv)return aviso("PDV não encontrado","Abra esta tela pelo aplicativo Mídia Indoor ou use ?pdv=ID na URL.");
+ if(!emp)return aviso("Horários de ônibus","Escolha a empresa de ônibus nas configurações deste PDV (aba PDVs → Horários de ônibus).");
+ /* identidade da empresa: logo, nome, foto do ônibus */
+ $("#empresa").textContent=emp.nome;$("#cidade").textContent=emp.cidade||"Horários e linhas";$("#legNome").textContent=emp.nome;document.title="Horários de ônibus · "+emp.nome;
+ const lb=$("#logoBox"),lg=srcImg(D,emp.logo);
+ if(lg){const im=new Image();im.alt="Logo "+emp.nome;im.onerror=()=>{lb.className="logoBox sem";lb.innerHTML=BUS};im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else lb.innerHTML=BUS;
+ const fo=$("#foto"),fs=srcImg(D,emp.foto),semFoto=()=>{const im=fo.querySelector("img");if(im)im.remove();if(!fo.querySelector("svg"))fo.insertAdjacentHTML("afterbegin",BUS)};
+ if(fs){const im=new Image();im.alt="Ônibus "+emp.nome;im.onerror=semFoto;im.src=fs;fo.prepend(im)}else semFoto();
+ /* linhas deste PDV que rodam hoje */
+ const todas=(emp.linhas||[]).filter(l=>l.on!==false&&(!pdv.busEsc||(pdv.busSel||[]).includes(l.id))&&roda(l));
+ if(!todas.length)return aviso(emp.nome,"Nenhuma linha escolhida para este PDV tem saídas hoje.");
+ const porVez=Math.min(todas.length,+pdv.busPorVez>0?+pdv.busPorVez:4),seg=+pdv.busSeg>0?+pdv.busSeg:8;
+ /* lote desta exibição: continua de onde parou na vez anterior */
+ const ch="mi_bus_i_"+pdv.id;let ix=0;try{ix=(+localStorage.getItem(ch)||0)%todas.length;localStorage.setItem(ch,String((ix+porVez)%todas.length))}catch(e){}
+ const lote=[];for(let k=0;k<porVez;k++)lote.push(todas[(ix+k)%todas.length]);
+ let c=0;(function passo(){pinta(lote[c%lote.length],c%lote.length,lote.length,seg,true);c++;setTimeout(passo,seg*1000)})();
+ /* atualiza a contagem regressiva sem reiniciar a barra de tempo */
+ setInterval(()=>{const j=(c-1+lote.length)%lote.length;pinta(lote[j],j,lote.length,seg,false)},20000)
+})();
+</script>
+</body>
+</html>

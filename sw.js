@@ -1,8 +1,8 @@
 /* Service worker do Mídia Indoor.
    Estratégia: rede primeiro (o que você sobe no GitHub aparece logo) e, sem internet, usa a cópia guardada.
    A CADA ENTREGA: aumente o número da versão abaixo (mi-v3, mi-v4...) e confira se todas as páginas estão na lista. */
-const V="mi-v5";
-const ARQ=["./","index.html","manifest.json","icon-192.png","boas-vindas.html","avaliacao.html","avaliacao-premiada.html","clima.html","premiacao-relampago.html","premiacao-roleta.html"];
+const V="mi-v6";
+const ARQ=["./","index.html","manifest.json","icon-192.png","boas-vindas.html","avaliacao.html","avaliacao-premiada.html","clima.html","premiacao-relampago.html","premiacao-roleta.html","onibus.html"];
 const EXT=["https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"]; /* gera os QR Codes, precisa funcionar offline */
 const HOSTS=["cdnjs.cloudflare.com","fonts.googleapis.com","fonts.gstatic.com"]; /* únicos sites externos guardados (QR e fontes) */
 
