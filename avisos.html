@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1020">
+<title>Mídia Indoor · Quadro de Avisos</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1020;color:#f5f1e6;font-family:'Montserrat',system-ui,sans-serif}
+:root{--ouro:#d9b84a;--ouro2:#f0d78a;--linha:rgba(217,184,74,.28)}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2rem;overflow:hidden;
+ background:radial-gradient(circle at 12% 10%,rgba(217,184,74,.12),transparent 42%),radial-gradient(circle at 90% 92%,rgba(70,110,190,.16),transparent 46%),linear-gradient(165deg,#111b33 0%,#080d1a 100%)}
+#canvas::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 2px,transparent 2px 26px);pointer-events:none}
+.orn{position:absolute;width:9rem;height:9rem;opacity:.5;pointer-events:none}
+.orn.a{left:.8rem;top:.8rem}.orn.b{right:.8rem;top:.8rem;transform:scaleX(-1)}.orn.c{left:.8rem;bottom:.8rem;transform:scaleY(-1)}.orn.d{right:.8rem;bottom:.8rem;transform:scale(-1)}
+@keyframes entra{from{opacity:0;transform:translateY(.9rem)}to{opacity:1;transform:none}}
+@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}
+#painel{position:relative;z-index:2;width:100%;max-width:72rem;background:linear-gradient(150deg,rgba(22,32,58,.94) 0%,rgba(9,14,28,.97) 100%);border:1px solid var(--linha);border-radius:1.6rem;padding:1.4rem 1.9rem 1.1rem;box-shadow:0 30px 90px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset;display:flex;flex-direction:column;gap:.9rem}
+.header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.marcaWrap{display:flex;align-items:center;gap:1rem;min-width:0}
+.logoBox{flex:none;width:4.6rem;height:4.6rem;background:#fff;border:2px solid var(--ouro);border-radius:1rem;padding:.4rem;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 8px 24px rgba(217,184,74,.22)}
+.logoBox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logoBox.sem{background:linear-gradient(145deg,#1b2a4d,#0e1730);border-color:var(--ouro);padding:.7rem;color:var(--ouro2)}
+.logoBox svg{width:100%;height:100%}
+.marca{font-size:.76rem;color:var(--ouro);text-transform:uppercase;letter-spacing:4px;font-weight:700;margin-bottom:.2rem}
+#quadro{font-family:'Playfair Display',Georgia,serif;font-size:2rem;font-weight:700;margin:0;line-height:1.1;color:#fbf6e8}
+.relogio{text-align:right;flex:none}
+#hora{font-family:'Playfair Display',Georgia,serif;font-size:2.3rem;font-weight:700;color:var(--ouro2);line-height:1}
+#data{font-size:.78rem;font-weight:600;color:#c9cfdd;text-transform:uppercase;letter-spacing:1.6px;margin-top:.25rem}
+.filete{height:1px;background:linear-gradient(90deg,transparent,var(--ouro),transparent);opacity:.7}
+.corpo{display:grid;grid-template-columns:1fr 15.5rem;gap:1rem;min-height:21rem}
+.aviso{position:relative;background:rgba(255,255,255,.04);border:1px solid var(--linha);border-radius:1.2rem;padding:1.1rem 1.4rem 1rem 1.7rem;display:flex;flex-direction:column;gap:.7rem;min-width:0;overflow:hidden}
+.aviso.nova{animation:entra .5s ease-out}
+.faixa{position:absolute;left:0;top:0;bottom:0;width:.5rem;background:#60a5fa}
+.aviso.pr-importante .faixa{background:#f59e0b}.aviso.pr-urgente .faixa{background:#ef4444;animation:pulsa 1.3s ease-in-out infinite}
+.mda{position:absolute;right:-1.2rem;bottom:-1.2rem;width:15rem;height:15rem;opacity:.07;pointer-events:none}.mda svg{width:100%;height:100%;stroke:var(--ouro2);fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.aviso>*:not(.mda):not(.faixa){position:relative;z-index:1}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.cat{display:flex;align-items:center;gap:.55rem;font-size:.82rem;font-weight:700;color:var(--ouro2);text-transform:uppercase;letter-spacing:2px}
+.cat svg{width:2rem;height:2rem;flex:none;stroke:var(--ouro2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.prio{font-size:.72rem;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;padding:.3rem .8rem;border-radius:999px;border:1px solid;color:#93c5fd;border-color:#3b82f6;background:rgba(59,130,246,.12)}
+.aviso.pr-importante .prio{color:#fcd34d;border-color:#f59e0b;background:rgba(245,158,11,.14)}
+.aviso.pr-urgente .prio{color:#fecaca;border-color:#ef4444;background:rgba(239,68,68,.2);animation:pulsa 1.3s ease-in-out infinite}
+#titulo{font-family:'Playfair Display',Georgia,serif;font-size:2.15rem;font-weight:700;line-height:1.15;margin:0;color:#fff8e4;word-break:break-word}
+.meio{display:grid;grid-template-columns:1fr;gap:1rem;align-items:start;flex:1}
+.meio.comFoto{grid-template-columns:1fr 14rem}
+#texto{margin:0;line-height:1.5;white-space:pre-line;color:#e6e9f2;word-break:break-word;font-weight:500}
+#texto.s1{font-size:1.5rem}#texto.s2{font-size:1.2rem}#texto.s3{font-size:1rem}#texto.s4{font-size:.88rem}
+#fotoBox{display:none;border-radius:1rem;overflow:hidden;border:1px solid var(--linha);height:11rem}
+#fotoBox img{width:100%;height:100%;object-fit:cover;display:block}
+.infos{display:flex;flex-wrap:wrap;gap:.5rem}
+.info{display:flex;align-items:center;gap:.5rem;background:rgba(217,184,74,.1);border:1px solid var(--linha);border-radius:.7rem;padding:.4rem .8rem;font-size:.9rem;font-weight:700;color:#fbf6e8}
+.info svg{width:1.15rem;height:1.15rem;stroke:var(--ouro2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.info em{font-style:normal;color:#fca5a5;font-size:.72rem;letter-spacing:1.2px;text-transform:uppercase;margin-left:.2rem}
+.ass{font-size:.85rem;color:#b9c0d4;font-weight:600;border-top:1px solid rgba(255,255,255,.08);padding-top:.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.ass b{color:var(--ouro2);font-weight:700}
+.lista{background:rgba(255,255,255,.03);border:1px solid var(--linha);border-radius:1.2rem;padding:.8rem .8rem;display:flex;flex-direction:column;gap:.5rem;min-width:0;overflow:hidden}
+.lista h3{margin:0 0 .15rem;font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--ouro);font-weight:700}
+.it{display:flex;align-items:center;gap:.55rem;padding:.5rem .6rem;border-radius:.7rem;border:1px solid transparent;font-size:.8rem;font-weight:600;line-height:1.25;color:#c9cfdd;transition:all .3s}
+.it svg{width:1.35rem;height:1.35rem;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.it span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it.atual{background:rgba(217,184,74,.14);border-color:var(--ouro);color:#fff8e4}
+.it .pt{width:.55rem;height:.55rem;border-radius:50%;background:#60a5fa;flex:none}
+.it .pt.pr-importante{background:#f59e0b}.it .pt.pr-urgente{background:#ef4444}
+.contatos{display:none;flex-wrap:wrap;gap:.6rem;align-items:center}
+.contatos .ct{display:flex;align-items:center;gap:.55rem;background:rgba(255,255,255,.05);border:1px solid var(--linha);border-radius:.8rem;padding:.4rem .9rem;font-size:.92rem;font-weight:700}
+.contatos .ct svg{width:1.2rem;height:1.2rem;stroke:var(--ouro2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.contatos .ct small{color:var(--ouro2);font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:.7rem}
+.barra{height:3px;background:rgba(217,184,74,.18);border-radius:3px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#a8862a,var(--ouro2))}
+@keyframes enche{from{width:0}to{width:100%}}
+.rodape{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:#9aa3bb;font-size:.85rem}
+.rodape b{color:var(--ouro2);font-weight:700}
+@media (orientation:portrait){
+ html{font-size:clamp(13px,1.15vh,26px)}
+ #canvas{padding:.8rem}.orn{width:6rem;height:6rem}
+ #painel{height:100%;max-width:none;padding:1.6rem 1.6rem 1.3rem;gap:1.1rem}
+ .corpo{grid-template-columns:1fr;grid-template-rows:1fr auto;min-height:0;flex:1}
+ .lista{flex-direction:row;flex-wrap:wrap;align-items:center}.lista h3{width:100%}.it{flex:1 1 14rem}
+ .aviso{gap:1rem}.cab{margin-bottom:auto}.ass{margin-top:auto}.meio{flex:0 1 auto}
+ #titulo{font-size:3rem}.meio{align-items:start}.meio.comFoto{grid-template-columns:1fr}#fotoBox{height:16rem}.mda{width:24rem;height:24rem}
+ #texto.s1{font-size:2.5rem}#texto.s2{font-size:1.95rem}#texto.s3{font-size:1.45rem}#texto.s4{font-size:1.2rem}.info{font-size:1.1rem}.cat{font-size:.95rem}.prio{font-size:.85rem}
+}
+@media (max-width:760px) and (orientation:landscape){.corpo{grid-template-columns:1fr}.lista{display:none}}
+</style>
+</head>
+<body>
+<div id="canvas">
+  <svg class="orn a" viewBox="0 0 100 100" fill="none" stroke="#d9b84a" stroke-width="1.2"><path d="M4 96V30C4 14 14 4 30 4h66"/><path d="M12 96V34c0-13 9-22 22-22h62" opacity=".5"/><circle cx="30" cy="30" r="3" fill="#d9b84a"/></svg>
+  <svg class="orn b" viewBox="0 0 100 100" fill="none" stroke="#d9b84a" stroke-width="1.2"><path d="M4 96V30C4 14 14 4 30 4h66"/><path d="M12 96V34c0-13 9-22 22-22h62" opacity=".5"/><circle cx="30" cy="30" r="3" fill="#d9b84a"/></svg>
+  <svg class="orn c" viewBox="0 0 100 100" fill="none" stroke="#d9b84a" stroke-width="1.2"><path d="M4 96V30C4 14 14 4 30 4h66"/><path d="M12 96V34c0-13 9-22 22-22h62" opacity=".5"/><circle cx="30" cy="30" r="3" fill="#d9b84a"/></svg>
+  <svg class="orn d" viewBox="0 0 100 100" fill="none" stroke="#d9b84a" stroke-width="1.2"><path d="M4 96V30C4 14 14 4 30 4h66"/><path d="M12 96V34c0-13 9-22 22-22h62" opacity=".5"/><circle cx="30" cy="30" r="3" fill="#d9b84a"/></svg>
+
+  <div id="painel">
+    <div class="header">
+      <div class="marcaWrap">
+        <div class="logoBox sem" id="logoBox"></div>
+        <div><div class="marca" id="sub">Comunicados</div><h1 id="quadro">Quadro de Avisos</h1></div>
+      </div>
+      <div class="relogio"><div id="hora">--:--</div><div id="data">--</div></div>
+    </div>
+    <div class="filete"></div>
+    <div class="corpo">
+      <article class="aviso" id="aviso">
+        <div class="faixa"></div><div class="mda" id="mda"></div>
+        <div class="cab"><div class="cat"><span id="catIc"></span><span id="catNome">Aviso geral</span></div><div class="prio" id="prio">Informativo</div></div>
+        <h2 id="titulo">Carregando...</h2>
+        <div class="meio" id="meio"><p id="texto" class="s2"></p><div id="fotoBox"></div></div>
+        <div class="infos" id="infos"></div>
+        <div class="ass"><span id="ass"></span><span id="valido"></span></div>
+      </article>
+      <aside class="lista"><h3>Neste quadro</h3><div id="lista"></div></aside>
+    </div>
+    <div class="contatos" id="contatos"></div>
+    <div class="barra"><div id="fill"></div></div>
+    <div class="rodape"><div id="rodE">Quadro de avisos</div><div><b id="atual">1</b> / <span id="total">1</span></div></div>
+  </div>
+</div>
+
+<script>
+/* Quadro de Avisos (condomínios, elevadores, recepções). Lê tudo do cadastro do Mídia Indoor (aba 📋 Avisos e configurações do PDV).
+   ?pdv=ID  PDV que exibe  |  &t=segundos da tela  |  &aviso=ID  mostra só um aviso (pré-visualização). */
+const $=s=>document.querySelector(s);
+const IC={
+ geral:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/>',
+ manutencao:'<path d="M21 7.5a5 5 0 0 1-6.6 4.7L6 20.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 16.5 3L13.5 6l1.5 3 3-1.5z"/>',
+ elevador:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M8 11V8m0 0-1.5 1.5M8 8l1.5 1.5M16 13v3m0 0-1.5-1.5M16 16l1.5-1.5"/>',
+ assembleia:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.5 6 5.5"/>',
+ seguranca:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ limpeza:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+ obras:'<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 6v5M9 8l1.5 2M15 8l-1.5 2"/>',
+ utilidades:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M10 14a2.5 2.5 0 0 0 2.5 2.5"/>',
+ financeiro:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2A2.7 2.2 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/>',
+ eventos:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+ achados:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+ regras:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>'};
+const CAT={geral:"Aviso geral",manutencao:"Manutenção",elevador:"Elevador",assembleia:"Assembleia e reuniões",seguranca:"Segurança",limpeza:"Limpeza e coleta",obras:"Obras e reformas",utilidades:"Água, luz e gás",financeiro:"Financeiro",eventos:"Eventos",achados:"Achados e perdidos",regras:"Regras e convivência"};
+const PRIO={info:"Informativo",importante:"Importante",urgente:"Urgente"};
+const ico=(k,extra)=>'<svg viewBox="0 0 24 24"'+(extra||"")+'>'+(IC[k]||IC.geral)+'</svg>';
+const SV={cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',rel:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',loc:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',tel:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',pred:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18M8.5 7.5h3M8.5 11h3M8.5 14.5h3"/></svg>'};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const p=String(s||"").split("-");return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null};
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const peso=a=>a.prio==="urgente"?0:a.fixo?1:a.prio==="importante"?2:3;
+const vigente=(a,pid)=>{const h=iso(new Date());return a.on!==false&&(!(a.pdvs||[]).length||a.pdvs.includes(pid))&&(!a.limitar||((!a.de||a.de<=h)&&(!a.ate||a.ate>=h)))};
+const hora=()=>new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+
+function lerDados(){let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ const q=new URLSearchParams(location.search),pdv=D&&(D.pdvs||[]).find(p=>p.id===q.get("pdv"))||null;return{D,pdv,q}}
+
+/* lote desta exibição: urgentes sempre entram; os demais giram a cada exibição */
+function lote(L,porVez,chave){
+ const U=L.filter(a=>a.prio==="urgente"),N=L.filter(a=>a.prio!=="urgente");
+ const gira=(arr,k,ch)=>{if(!arr.length||k<=0)return[];k=Math.min(k,arr.length);let i=0;try{i=(+localStorage.getItem(ch)||0)%arr.length;localStorage.setItem(ch,String((i+k)%arr.length))}catch(e){}return Array.from({length:k},(_,j)=>arr[(i+j)%arr.length])};
+ return U.length>=porVez?gira(U,porVez,chave+"u"):U.concat(gira(N,porVez-U.length,chave))}
+
+function pinta(a,i,n,L,pdv,D,seg,anima){
+ const p=a.prio||"info",el=$("#aviso");el.className="aviso pr-"+p;
+ $("#catIc").innerHTML=ico(a.cat);$("#mda").innerHTML=ico(a.cat);$("#catNome").textContent=CAT[a.cat]||CAT.geral;$("#prio").textContent=PRIO[p]||PRIO.info;
+ $("#titulo").textContent=a.nome||"Aviso";
+ const tx=String(a.texto||"");$("#texto").textContent=tx;$("#texto").className=tx.length<=110?"s1":tx.length<=260?"s2":tx.length<=520?"s3":"s4";
+ const fb=$("#fotoBox"),fs=a.comFoto?srcImg(D,a.foto):"";fb.innerHTML="";fb.style.display="none";$("#meio").classList.remove("comFoto");
+ if(fs){const im=new Image();im.alt="";im.onload=()=>{fb.style.display="block";$("#meio").classList.add("comFoto")};im.src=fs;fb.append(im)}
+ const inf=$("#infos");inf.innerHTML="";
+ if(a.evento){
+  const d=parse(a.quando);if(d){const h=new Date();h.setHours(0,0,0,0);const dif=Math.round((d-h)/864e5);const c=document.createElement("div");c.className="info";const t=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});c.innerHTML=SV.cal;const s=document.createElement("span");s.textContent=t.charAt(0).toUpperCase()+t.slice(1);c.append(s);if(dif===0||dif===1){const e=document.createElement("em");e.textContent=dif===0?"hoje":"amanhã";c.append(e)}inf.append(c)}
+  if(a.hora){const c=document.createElement("div");c.className="info";c.innerHTML=SV.rel;const s=document.createElement("span");s.textContent=a.hora;c.append(s);inf.append(c)}
+  if(a.local){const c=document.createElement("div");c.className="info";c.innerHTML=SV.loc;const s=document.createElement("span");s.textContent=a.local;c.append(s);inf.append(c)}}
+ $("#ass").innerHTML="";const ass=a.assinatura||pdv.avAdm||"";if(ass){const b=document.createElement("b");b.textContent=ass;$("#ass").append(b)}
+ const at=a.limitar&&a.ate?parse(a.ate):null;$("#valido").textContent=at?"Válido até "+at.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"";
+ $("#atual").textContent=i+1;$("#total").textContent=n;
+ document.querySelectorAll(".it").forEach((e,k)=>e.classList.toggle("atual",k===i));
+ if(anima){el.classList.remove("nova");void el.offsetWidth;el.classList.add("nova");const f=$("#fill");f.style.animation="none";void f.offsetWidth;f.style.animation="enche "+seg+"s linear forwards"}}
+
+function aviso(t,s){$("#quadro").textContent=t;$("#titulo").textContent=s;$("#texto").textContent="";$("#catNome").textContent="";$("#prio").style.display="none";$("#lista").innerHTML="";$("#hora").textContent=hora()}
+
+(function iniciar(){
+ const tick=()=>{$("#hora").textContent=hora();$("#data").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"}).toUpperCase()};tick();setInterval(tick,15000);
+ const{D,pdv,q}=lerDados();
+ if(!D||!pdv)return aviso("Quadro de Avisos","Abra esta tela pelo aplicativo Mídia Indoor ou use ?pdv=ID na URL.");
+ /* identidade do condomínio */
+ $("#quadro").textContent=pdv.avTitulo||"Quadro de Avisos";$("#sub").textContent=pdv.avSub||pdv.nome||"Comunicados";$("#rodE").textContent=pdv.avAdm||"Quadro de avisos";document.title=(pdv.avTitulo||"Quadro de Avisos")+" · "+(pdv.avSub||pdv.nome||"");
+ const lb=$("#logoBox"),lg=srcImg(D,pdv.avLogo);
+ if(lg){const im=new Image();im.alt="Logo";im.onerror=()=>{lb.className="logoBox sem";lb.innerHTML=SV.pred};im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else lb.innerHTML=SV.pred;
+ /* contatos úteis */
+ const ct=$("#contatos");[1,2,3].forEach(n=>{const nome=pdv["avC"+n+"n"],tel=pdv["avC"+n+"t"];if(tel){const c=document.createElement("div");c.className="ct";c.innerHTML=SV.tel;const s=document.createElement("span");if(nome){const sm=document.createElement("small");sm.textContent=nome+" ";s.append(sm)}s.append(document.createTextNode(tel));c.append(s);ct.append(c)}});if(ct.children.length)ct.style.display="flex";
+ /* avisos desta exibição */
+ const so=q.get("aviso"),todos=(D.avisos||[]);
+ let L=so?todos.filter(a=>a.id===so):todos.filter(a=>vigente(a,pdv.id));
+ if(!L.length)return aviso(pdv.avTitulo||"Quadro de Avisos","Nenhum aviso no momento.");
+ L.sort((a,b)=>peso(a)-peso(b));
+ const porVez=+pdv.avPorVez>0?+pdv.avPorVez:4,seg=+pdv.avSeg>0?+pdv.avSeg:10;
+ const B=so?L:lote(L,porVez,"mi_av_i_"+pdv.id);
+ const lista=$("#lista");B.forEach(a=>{const e=document.createElement("div");e.className="it";e.innerHTML=ico(a.cat);const s=document.createElement("span");s.textContent=a.nome||"Aviso";const pt=document.createElement("i");pt.className="pt pr-"+(a.prio||"info");e.append(s,pt);lista.append(e)});
+ let c=0;(function passo(){const k=c%B.length;pinta(B[k],k,B.length,L,pdv,D,seg,true);c++;setTimeout(passo,seg*1000)})();
+ setInterval(()=>{const k=(c-1+B.length)%B.length;pinta(B[k],k,B.length,L,pdv,D,seg,false)},30000)
+})();
+</script>
+</body>
+</html>
