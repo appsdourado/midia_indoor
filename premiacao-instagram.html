@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07090f">
+<title>Mídia Indoor · Premiação · Missão Instagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07090f;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+:root{--ig:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%)}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2rem;overflow:hidden;
+ background:radial-gradient(circle at 18% 18%,rgba(251,191,36,.16),transparent 45%),radial-gradient(circle at 82% 82%,rgba(188,24,136,.14),transparent 45%),linear-gradient(160deg,#07090f 0%,#04050a 100%)}
+.deco{position:absolute;pointer-events:none}
+.raio-bg{opacity:.07}
+.confete{animation:cai 9s linear infinite}
+@keyframes cai{0%{transform:translateY(-8vh) rotate(0)}100%{transform:translateY(112vh) rotate(360deg)}}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#painel{position:relative;z-index:2;width:100%;max-width:68rem;background:linear-gradient(135deg,rgba(17,24,39,.96) 0%,rgba(7,10,18,.99) 100%);border:1px solid rgba(251,191,36,.4);padding:1.4rem 2rem 1.1rem;border-radius:1.6rem;box-shadow:0 30px 90px rgba(0,0,0,.95),0 0 55px rgba(251,191,36,.14)}
+.header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.marcaWrap{display:flex;align-items:center;gap:1rem;min-width:0}
+.logoBox{flex:none;width:5rem;height:5rem;background:#fff;border:2px solid #fbbf24;border-radius:1.1rem;padding:.4rem;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 8px 26px rgba(251,191,36,.28)}
+.logoBox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logoBox.sem{background:linear-gradient(145deg,#fbbf24,#f59e0b);padding:.7rem}
+.marca{font-size:.8rem;color:#fbbf24;text-transform:uppercase;letter-spacing:3.5px;font-weight:800;margin-bottom:.2rem}
+.tituloLinha{display:flex;align-items:center;gap:.6rem}
+.igLogo{width:2.1rem;height:2.1rem;flex:none;border-radius:.6rem;background:var(--ig);display:flex;align-items:center;justify-content:center;animation:pulsa 1.6s ease-in-out infinite}
+.igLogo svg{width:62%;height:62%;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+h1{font-size:1.8rem;font-weight:900;color:#fff;margin:0;letter-spacing:1px;text-transform:uppercase;line-height:1.1}
+.pill{background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.42);color:#fde68a;padding:.6rem 1.1rem;border-radius:.9rem;font-size:.95rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;text-align:center;max-width:20rem}
+.grid{display:grid;grid-template-columns:1.45fr .55fr;gap:1.1rem;align-items:stretch;margin-bottom:.8rem}
+.palco{background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.22);border-radius:1.25rem;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.status{font-size:.76rem;font-weight:800;color:#4ade80;text-transform:uppercase;letter-spacing:2px}
+.premioBadge{background:linear-gradient(90deg,rgba(251,191,36,.22),rgba(245,158,11,.36));border:1px solid rgba(251,191,36,.68);color:#fef08a;padding:.35rem .9rem;border-radius:999px;font-size:.82rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;max-width:100%;word-break:break-word}
+.topo{display:flex;gap:.9rem;align-items:center}
+.premioFoto{position:relative;flex:none;width:8.6rem;height:7.4rem;border-radius:1rem;border:2px solid rgba(251,191,36,.75);background:radial-gradient(circle at 50% 35%,rgba(251,191,36,.28),rgba(15,23,42,.9) 70%);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 26px rgba(251,191,36,.22)}
+.premioFoto img{width:100%;height:100%;object-fit:cover;display:block}
+.premioFoto svg{width:76%;height:76%}
+.fita{position:absolute;top:.5rem;left:-1.9rem;transform:rotate(-35deg);background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#1a1100;font-size:.6rem;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;padding:.16rem 2.2rem;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#sub{font-size:1.02rem;font-weight:800;color:#fff;line-height:1.3;margin:0}
+.passos{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.passo{display:flex;align-items:center;gap:.7rem;background:rgba(30,41,59,.72);border:2px solid rgba(148,163,184,.25);border-radius:.9rem;padding:.55rem .75rem;min-width:0;transition:background .25s,border-color .25s}
+.passo.aberta{background:rgba(34,197,94,.2);border-color:#4ade80}
+.passo .ic{flex:none;width:2.3rem;height:2.3rem;border-radius:.7rem;background:var(--ig);display:flex;align-items:center;justify-content:center}
+.passo .ic svg{width:60%;height:60%;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.passo .tx{min-width:0}
+.passo .tg{font-size:.64rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#fde68a}
+.passo.aberta .tg{color:#86efac}
+.passo .vl{font-size:.88rem;font-weight:800;line-height:1.2;color:#fff;word-break:break-word}
+.sorteio{display:none;align-items:center;gap:.6rem;flex-wrap:wrap;background:rgba(251,191,36,.1);border:1px dashed rgba(251,191,36,.6);border-radius:.9rem;padding:.5rem .8rem}
+.sorteio .sl{font-size:.68rem;font-weight:900;color:#fde68a;letter-spacing:2px;text-transform:uppercase}
+.sorteio .ch{display:flex;align-items:center;gap:.4rem;font-size:.84rem;font-weight:800;color:#fff}
+.sorteio .ch svg{width:1.05rem;height:1.05rem;stroke:#fbbf24;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.regra{display:none;font-size:.74rem;font-weight:600;color:#94a3b8;line-height:1.35;margin:0}
+.qrCard{background:rgba(15,23,42,.88);border:2px solid transparent;border-radius:1.25rem;padding:.9rem .8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;background-image:linear-gradient(rgba(15,23,42,.96),rgba(15,23,42,.96)),var(--ig);background-origin:border-box;background-clip:padding-box,border-box}
+.qrTit{display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:800;color:#f9a8d4;text-transform:uppercase;letter-spacing:1.6px;margin-bottom:.55rem}
+.qrTit .igLogo{width:1.5rem;height:1.5rem;border-radius:.45rem;animation:none}
+#qrBox{background:#fff;padding:.5rem;border-radius:.95rem;margin-bottom:.55rem;line-height:0;box-shadow:0 0 26px rgba(220,39,67,.35);width:11rem;height:11rem;display:flex;align-items:center;justify-content:center}
+#qrBox canvas{display:none}
+#qrBox img{display:block}
+#instr{font-size:.82rem;font-weight:700;color:#fff;line-height:1.3;margin-bottom:.5rem}
+#codBox{width:100%;background:rgba(251,191,36,.14);border:1px dashed rgba(251,191,36,.7);border-radius:.65rem;padding:.4rem .6rem}
+.codL{font-size:.62rem;font-weight:800;color:#fde68a;text-transform:uppercase;letter-spacing:1.4px}
+#cod{font-size:1.05rem;font-weight:900;color:#fbbf24;letter-spacing:1.8px;margin-top:.1rem;word-break:break-all}
+.footer{border-top:1px solid rgba(148,163,184,.2);padding-top:.7rem;color:#94a3b8;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.footer span{color:#fff;font-weight:700}
+#status{color:#fbbf24;font-weight:800;white-space:nowrap}
+@media (orientation:portrait){
+ html{font-size:clamp(13px,1.15vh,26px)}
+ #painel{max-width:none;height:100%;display:flex;flex-direction:column;justify-content:center}
+ .grid{grid-template-columns:1fr}.passos{grid-template-columns:1fr}
+ #qrBox{width:13rem;height:13rem}
+}
+@media (max-width:900px) and (orientation:landscape){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="canvas">
+  <svg class="deco raio-bg" style="left:2%;top:8%;width:11rem" viewBox="0 0 64 64"><polygon points="36,2 12,36 28,36 22,62 52,24 34,24" fill="#fbbf24"/></svg>
+  <svg class="deco raio-bg" style="right:3%;bottom:6%;width:13rem;transform:rotate(14deg)" viewBox="0 0 64 64"><polygon points="36,2 12,36 28,36 22,62 52,24 34,24" fill="#fbbf24"/></svg>
+  <div id="confetes"></div>
+
+  <div id="painel">
+    <div class="header">
+      <div class="marcaWrap">
+        <div class="logoBox sem" id="logoBox"></div>
+        <div>
+          <div class="marca">Premiação &bull; <span id="data">--</span></div>
+          <div class="tituloLinha"><div class="igLogo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#fff"/></svg></div><h1 id="titulo">Missão Instagram Premiada</h1></div>
+        </div>
+      </div>
+      <div class="pill" id="cliente">--</div>
+    </div>
+
+    <div class="grid">
+      <div class="palco">
+        <div class="meta"><div class="status">Missão ativa &bull; Participe agora</div><div class="premioBadge" id="premioBadge">Prêmio</div></div>
+        <div class="topo"><div class="premioFoto" id="premioFoto"></div><p id="sub"></p></div>
+        <div class="passos" id="passos"></div>
+        <div class="sorteio" id="sorteio"></div>
+        <p class="regra" id="regra"></p>
+      </div>
+      <div class="qrCard">
+        <div class="qrTit"><div class="igLogo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#fff"/></svg></div><span id="qrTitulo">Abra o post no Instagram</span></div>
+        <div id="qrBox"></div>
+        <div id="instr">Escaneie o QR Code e cumpra todas as tarefas</div>
+        <div id="codBox"><div class="codL">Palavra para comentar</div><div id="cod">SORTE</div></div>
+      </div>
+    </div>
+
+    <div class="footer"><div>Perfil: <span id="perfil">@perfil</span></div><div id="status">MISSÃO ATIVA NO INSTAGRAM</div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Premiação fixa: Missão Instagram Premiada. Serve ao anunciante (?ad=ID) e ao administrador (?own=adm).
+   Lê tudo do cadastro do Mídia Indoor. QR Code abre a postagem da promoção (ou o perfil, se não houver link). */
+const $=s=>document.querySelector(s);
+const PADRAO={titulo:"Missão Instagram Premiada",premio:"Vale-compras",chave:"SORTE",
+ sub:"Aponte a câmera para o QR Code, abra a postagem no Instagram e conclua todas as tarefas para concorrer!"};
+const TROFEU='<svg viewBox="0 0 64 64" fill="none"><path d="M18 8h28v14c0 8-6 14-14 14S18 30 18 22V8z" fill="#fbbf24"/><path d="M18 12H8c0 9 4 14 11 15M46 12h10c0 9-4 14-11 15" stroke="#fbbf24" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="28" y="36" width="8" height="10" fill="#f59e0b"/><rect x="20" y="46" width="24" height="7" rx="2" fill="#fbbf24"/><polygon points="32,12 34.2,18 40,18.4 35.5,22 37,27.5 32,24.5 27,27.5 28.5,22 24,18.4 29.8,18" fill="#fff7d6"/></svg>';
+const GIFT='<svg viewBox="0 0 100 100" fill="none"><rect x="14" y="40" width="72" height="46" rx="6" fill="#f59e0b"/><rect x="10" y="30" width="80" height="16" rx="5" fill="#fbbf24"/><rect x="44" y="30" width="12" height="56" fill="#ef4444"/><path d="M50 30C40 12 22 12 26 24c3 8 18 6 24 6zM50 30c10-18 28-18 24-6-3 8-18 6-24 6z" fill="#ef4444"/><g fill="#fde68a"><polygon points="86,14 88.5,20 95,22 88.5,24 86,30 83.5,24 77,22 83.5,20"/></g></svg>';
+const IC={
+ seguir:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5S15.5 16.4 15.5 20M19 8v6M16 11h6"/></svg>',
+ curtir:'<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg>',
+ comentar:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
+ marcar:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2"/></svg>',
+ parceiros:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.5 6 5.5"/></svg>',
+ story:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.4"/><path d="M12 8v8M8 12h8"/></svg>',
+ extra:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ live:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/></svg>'};
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const handle=u=>String(u||"").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").split(/[/?#\s]/)[0].replace(/^@/,"");
+const urlFull=u=>{u=String(u||"").trim();return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
+const fmtData=iso=>{const p=String(iso||"").split("-");if(p.length!==3)return"";const d=new Date(+p[0],+p[1]-1,+p[2]),t=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});return t.charAt(0).toUpperCase()+t.slice(1)};
+
+function confetes(){const cores=["#fbbf24","#22c55e","#38bdf8","#f472b6","#fde68a"],b=$("#confetes");
+ for(let i=0;i<16;i++){const e=document.createElement("div");e.className="deco confete";const w=6+Math.random()*8;e.style.cssText="left:"+Math.random()*100+"%;top:-6vh;width:"+w+"px;height:"+w*1.6+"px;background:"+cores[i%5]+";opacity:"+(.25+Math.random()*.35)+";border-radius:2px;animation-duration:"+(7+Math.random()*7)+"s;animation-delay:-"+Math.random()*10+"s";b.append(e)}}
+
+function aviso(t,s){$("#titulo").textContent=t;$("#sub").textContent=s;$("#cliente").textContent="Mídia Indoor";$("#status").textContent="";$("#passos").innerHTML="";$("#qrBox").textContent="";$("#instr").textContent="";$("#codBox").style.display="none";$("#premioBadge").textContent="Missão indisponível"}
+
+(function iniciar(){
+ confetes();
+ $("#data").textContent=new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+ let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ const q=new URLSearchParams(location.search),adId=q.get("ad"),adm=q.get("own")==="adm";
+ if(!D)return aviso("Dados não encontrados","Abra esta tela pelo aplicativo Mídia Indoor.");
+ const A=D.adm||{};let cfg,nome,logo,perfilBase;
+ if(adId){const a=(D.ads||[]).find(x=>x.id===adId);if(!a)return aviso("Anunciante não encontrado","Use ?ad=ID na URL.");
+  cfg=(a.pmod&&a.pmod.instagram)||{};nome=a.nome;logo=a.logo;perfilBase=a.insta}
+ else if(adm){const r=(D.prem||[]).find(p=>p.mod==="instagram");cfg=(r&&r.cfg)||{};nome=A.nome||"Mídia Indoor";logo=A.logo;perfilBase=A.insta}
+ else return aviso("Falta o dono da premiação","Use ?ad=ID ou ?own=adm na URL.");
+ const perfil=handle(cfg.perfil)||handle(perfilBase);
+ if(!perfil)return aviso("Falta o perfil do Instagram",adId?"Cadastre o Instagram do anunciante ou o perfil na missão.":"Informe o perfil do Instagram na missão do administrador.");
+ const titulo=cfg.titulo||PADRAO.titulo,premio=cfg.premio||PADRAO.premio,chave=String(cfg.chave||PADRAO.chave).trim().toUpperCase();
+ const post=urlFull(cfg.urlPost),destino=post||("https://www.instagram.com/"+encodeURIComponent(perfil)+"/");
+ document.title=titulo+" · "+nome;
+ $("#titulo").textContent=titulo;$("#cliente").textContent=nome;$("#premioBadge").textContent="Prêmio: "+premio;
+ $("#sub").textContent=cfg.subtitulo||PADRAO.sub;$("#cod").textContent=chave;$("#perfil").textContent="@"+perfil;
+ $("#qrTitulo").textContent=post?"Abra o post no Instagram":"Abra o perfil no Instagram";
+ $("#instr").textContent=post?"Escaneie, abra a postagem e cumpra todas as tarefas":"Escaneie, abra o perfil e siga a missão";
+
+ /* logo de quem oferece a promoção (ou troféu) */
+ const lb=$("#logoBox"),lg=srcImg(D,logo),trofeu=()=>{lb.className="logoBox sem";lb.innerHTML=TROFEU};
+ if(lg){const im=new Image();im.alt="Logo "+nome;im.onerror=trofeu;im.src=lg;lb.append(im)}else trofeu();
+ /* foto do prêmio (ou presente) */
+ const pf=$("#premioFoto"),fp=srcImg(D,cfg.foto),fita=document.createElement("div");fita.className="fita";fita.textContent="Prêmio";
+ const presente=()=>{pf.innerHTML=GIFT;pf.append(fita)};
+ if(fp){const im=new Image();im.alt="Prêmio: "+premio;im.onerror=presente;im.src=fp;pf.append(im,fita)}else presente();
+
+ /* tarefas da missão */
+ const P=[];
+ if(cfg.tSeguir!==false)P.push(["seguir","Seguir o perfil","@"+perfil]);
+ if(cfg.tCurtir!==false)P.push(["curtir","Curtir","a postagem da promoção"]);
+ if(cfg.tComentar!==false)P.push(["comentar","Comentar",'"'+chave+'" na postagem']);
+ if(cfg.tMarcar){const n=Math.max(1,Math.floor(+cfg.nAmigos||3));P.push(["marcar","Marcar amigos","Marcar "+n+" amigo"+(n>1?"s":"")+" no comentário"])}
+ if(cfg.tParceiros){const L=String(cfg.parceiros||"").split(/[\s,;]+/).map(handle).filter(Boolean);if(L.length)P.push(["parceiros","Seguir parceiros",L.slice(0,3).map(x=>"@"+x).join(", ")+(L.length>3?" +"+(L.length-3):"")])}
+ if(cfg.tStory)P.push(["story","Compartilhar","nos Stories marcando @"+perfil]);
+ if(cfg.tExtra&&String(cfg.extra||"").trim())P.push(["extra","Tarefa extra",String(cfg.extra).trim()]);
+ if(!P.length)P.push(["curtir","Abrir","a postagem da promoção"]);
+ const box=$("#passos");P.slice(0,8).forEach(([ic,tag,vl],i)=>{
+  const e=document.createElement("div");e.className="passo";
+  const c=document.createElement("div");c.className="ic";c.innerHTML=IC[ic];
+  const t=document.createElement("div");t.className="tx";
+  const g=document.createElement("div");g.className="tg";g.textContent="Passo "+String(i+1).padStart(2,"0")+" • "+tag;
+  const v=document.createElement("div");v.className="vl";v.textContent=vl;
+  t.append(g,v);e.append(c,t);box.append(e)});
+ let etapa=0;const els=[...box.children];
+ setInterval(()=>{els.forEach((e,i)=>e.classList.toggle("aberta",i===etapa));etapa=(etapa+1)%els.length},1400);
+
+ /* como será o sorteio */
+ const so=$("#sorteio");
+ if(cfg.sorteioOn){
+  const forma=String(cfg.sorteioForma||"Sorteio ao vivo no Instagram").trim();
+  const mk=(ic,txt)=>{const c=document.createElement("div");c.className="ch";c.innerHTML=IC[ic];const s=document.createElement("span");s.textContent=txt;c.append(s);so.append(c)};
+  const l=document.createElement("div");l.className="sl";l.textContent="Sorteio";so.append(l);
+  mk("live",forma);
+  const dt=fmtData(cfg.sorteioData);if(dt)mk("cal",dt+(cfg.sorteioHora?" • "+cfg.sorteioHora:""));else if(cfg.sorteioHora)mk("cal",cfg.sorteioHora);
+  so.style.display="flex"}
+ const regras=[];if(cfg.ate){const f=fmtData(cfg.ate);if(f)regras.push("Participe até "+f.toLowerCase()+".")}
+ if(String(cfg.regras||"").trim())regras.push(String(cfg.regras).trim());
+ if(regras.length){const r=$("#regra");r.textContent=regras.join(" ");r.style.display="block"}
+
+ /* QR Code da postagem */
+ const z=Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*10);
+ if(window.QRCode)new QRCode($("#qrBox"),{text:destino,width:z,height:z,correctLevel:QRCode.CorrectLevel.L})
+})();
+</script>
+</body>
+</html>
