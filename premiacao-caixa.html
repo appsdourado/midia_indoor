@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07090f">
+<title>Mídia Indoor · Premiação · Caixa Surpresa</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07090f;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2rem;overflow:hidden;
+ background:radial-gradient(circle at 18% 18%,rgba(251,191,36,.16),transparent 45%),radial-gradient(circle at 82% 82%,rgba(34,197,94,.12),transparent 45%),linear-gradient(160deg,#07090f 0%,#04050a 100%)}
+.deco{position:absolute;pointer-events:none}
+.raio-bg{opacity:.07}
+.confete{animation:cai 9s linear infinite}
+@keyframes cai{0%{transform:translateY(-8vh) rotate(0)}100%{transform:translateY(112vh) rotate(360deg)}}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes pula{0%,100%{transform:translateY(0)}50%{transform:translateY(-.35rem)}}
+@keyframes pop{0%{transform:translate(-50%,0) scale(.2);opacity:0}70%{transform:translate(-50%,-.6rem) scale(1.12);opacity:1}100%{transform:translate(-50%,-.3rem) scale(1)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+#painel{position:relative;z-index:2;width:100%;max-width:67rem;background:linear-gradient(135deg,rgba(17,24,39,.96) 0%,rgba(7,10,18,.99) 100%);border:1px solid rgba(251,191,36,.4);padding:1.4rem 2rem 1.1rem;border-radius:1.6rem;box-shadow:0 30px 90px rgba(0,0,0,.95),0 0 55px rgba(251,191,36,.14)}
+.header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.marcaWrap{display:flex;align-items:center;gap:1rem;min-width:0}
+.logoBox{flex:none;width:5rem;height:5rem;background:#fff;border:2px solid #fbbf24;border-radius:1.1rem;padding:.4rem;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 8px 26px rgba(251,191,36,.28)}
+.logoBox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logoBox.sem{background:linear-gradient(145deg,#fbbf24,#f59e0b);padding:.7rem}
+.marca{font-size:.8rem;color:#fbbf24;text-transform:uppercase;letter-spacing:3.5px;font-weight:800;margin-bottom:.2rem}
+.tituloLinha{display:flex;align-items:center;gap:.6rem}
+.tituloLinha svg{width:2.1rem;height:2.1rem;flex:none;filter:drop-shadow(0 0 8px rgba(251,191,36,.8));animation:pulsa 1.4s ease-in-out infinite}
+h1{font-size:1.8rem;font-weight:900;color:#fff;margin:0;letter-spacing:1px;text-transform:uppercase;line-height:1.1}
+.pill{background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.42);color:#fde68a;padding:.6rem 1.1rem;border-radius:.9rem;font-size:.95rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;text-align:center;max-width:20rem}
+.grid{display:grid;grid-template-columns:1.4fr .6fr;gap:1.1rem;align-items:stretch;margin-bottom:.8rem}
+.palco{background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.22);border-radius:1.25rem;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.status{font-size:.76rem;font-weight:800;color:#4ade80;text-transform:uppercase;letter-spacing:2px}
+.premioBadge{background:linear-gradient(90deg,rgba(251,191,36,.22),rgba(245,158,11,.36));border:1px solid rgba(251,191,36,.68);color:#fef08a;padding:.35rem .9rem;border-radius:999px;font-size:.82rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;max-width:100%;word-break:break-word}
+#sub{font-size:1.02rem;font-weight:800;color:#fff;line-height:1.3;margin:0}
+.caixas{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.cx{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:rgba(30,41,59,.72);border:2px solid rgba(148,163,184,.25);border-radius:1rem;padding:.5rem .5rem .6rem;min-height:9.6rem;text-align:center;overflow:hidden;transition:background .25s,border-color .25s}
+.cx.ativo{background:rgba(251,191,36,.2);border-color:#fbbf24}
+.cx.ativo svg.cxs{animation:pula .35s ease-in-out}
+.cx.aberta{background:rgba(34,197,94,.2);border-color:#4ade80}
+.cx.apagada{opacity:.45}
+.cx .raios{position:absolute;left:50%;top:38%;width:11rem;height:11rem;margin:-5.5rem 0 0 -5.5rem;background:conic-gradient(from 0deg,rgba(253,224,71,.0),rgba(253,224,71,.5),rgba(253,224,71,0) 12%,rgba(253,224,71,.5) 25%,rgba(253,224,71,0) 37%,rgba(253,224,71,.5) 50%,rgba(253,224,71,0) 62%,rgba(253,224,71,.5) 75%,rgba(253,224,71,0) 87%);border-radius:50%;opacity:0;animation:gira 6s linear infinite;pointer-events:none}
+.cx.aberta .raios{opacity:.9}
+svg.cxs{width:5.6rem;height:5.6rem;overflow:visible;position:relative;z-index:1}
+.cxs .tampa{transform-origin:12px 50px;transition:transform .55s cubic-bezier(.2,1.4,.4,1)}
+.cx.aberta .tampa{transform:translate(-4px,-20px) rotate(-24deg)}
+.cx.aberta .interrog{opacity:0}
+.premioPop{position:absolute;left:50%;top:.55rem;width:3.6rem;height:3.6rem;border-radius:.9rem;border:2px solid #fde68a;background:radial-gradient(circle,#fde68a,#f59e0b);display:none;align-items:center;justify-content:center;overflow:hidden;z-index:2;transform:translate(-50%,-.3rem);box-shadow:0 0 22px rgba(253,224,71,.8)}
+.cx.aberta .premioPop{display:flex;animation:pop .6s ease-out}
+.premioPop img{width:100%;height:100%;object-fit:cover}
+.premioPop svg{width:78%;height:78%}
+.cxTag{font-size:.68rem;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#fde68a;margin-top:.15rem;position:relative;z-index:1}
+.cxVal{font-size:.92rem;font-weight:900;text-transform:uppercase;color:#fff;line-height:1.15;position:relative;z-index:1;word-break:break-word}
+.cx.aberta .cxVal{color:#86efac}
+.regra{display:none;font-size:.74rem;font-weight:600;color:#94a3b8;line-height:1.35;margin:0}
+.qrCard{background:rgba(15,23,42,.84);border:1px solid rgba(34,197,94,.45);border-radius:1.25rem;padding:.9rem .8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0}
+.qrTit{display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:800;color:#4ade80;text-transform:uppercase;letter-spacing:1.6px;margin-bottom:.55rem}
+.qrTit svg{width:1.5rem;height:1.5rem}
+#qrBox{background:#fff;padding:.5rem;border-radius:.95rem;margin-bottom:.55rem;line-height:0;box-shadow:0 0 26px rgba(34,197,94,.3);width:11rem;height:11rem;display:flex;align-items:center;justify-content:center}
+#qrBox canvas{display:none}#qrBox img{display:block}
+#qrBox.espera{background:rgba(255,255,255,.08);box-shadow:none;border:2px dashed rgba(251,191,36,.45);color:#fde68a;font-size:.8rem;font-weight:800;line-height:1.3;text-transform:uppercase;letter-spacing:1px;padding:.8rem;text-align:center}
+#instr{font-size:.82rem;font-weight:700;color:#fff;line-height:1.3;margin-bottom:.5rem}
+#codBox{width:100%;background:rgba(251,191,36,.14);border:1px dashed rgba(251,191,36,.7);border-radius:.65rem;padding:.4rem .6rem}
+.codL{font-size:.62rem;font-weight:800;color:#fde68a;text-transform:uppercase;letter-spacing:1.4px}
+#cod{font-size:1.05rem;font-weight:900;color:#fbbf24;letter-spacing:1.8px;margin-top:.1rem;word-break:break-all}
+#foneTxt{margin-top:.5rem;font-size:.78rem;font-weight:700;color:#cbd5e1;white-space:pre-line;text-align:center;line-height:1.3}
+.footer{border-top:1px solid rgba(148,163,184,.2);padding-top:.7rem;color:#94a3b8;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.footer span{color:#fff;font-weight:700}
+#status{color:#fbbf24;font-weight:800;white-space:nowrap}
+@media (orientation:portrait){
+ html{font-size:clamp(13px,1.15vh,26px)}
+ #painel{max-width:none;height:100%;display:flex;flex-direction:column;justify-content:center}
+ .grid{grid-template-columns:1fr}#qrBox{width:13rem;height:13rem}.cx{min-height:11rem}svg.cxs{width:6.6rem;height:6.6rem}
+}
+@media (max-width:900px) and (orientation:landscape){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="canvas">
+  <svg class="deco raio-bg" style="left:2%;top:8%;width:11rem" viewBox="0 0 64 64"><polygon points="36,2 12,36 28,36 22,62 52,24 34,24" fill="#fbbf24"/></svg>
+  <svg class="deco raio-bg" style="right:3%;bottom:6%;width:13rem;transform:rotate(14deg)" viewBox="0 0 64 64"><polygon points="36,2 12,36 28,36 22,62 52,24 34,24" fill="#fbbf24"/></svg>
+  <div id="confetes"></div>
+
+  <div id="painel">
+    <div class="header">
+      <div class="marcaWrap">
+        <div class="logoBox sem" id="logoBox"></div>
+        <div>
+          <div class="marca">Premiação &bull; <span id="data">--</span></div>
+          <div class="tituloLinha">
+            <svg viewBox="0 0 100 100" fill="none"><rect x="14" y="48" width="72" height="44" rx="5" fill="#f59e0b"/><rect x="44" y="48" width="12" height="44" fill="#fde68a"/><rect x="8" y="34" width="84" height="18" rx="4" fill="#fbbf24"/><rect x="44" y="34" width="12" height="18" fill="#fde68a"/><ellipse cx="38" cy="28" rx="13" ry="9" fill="#ef4444"/><ellipse cx="62" cy="28" rx="13" ry="9" fill="#ef4444"/></svg>
+            <h1 id="titulo">Caixas Misteriosas ao Vivo</h1>
+          </div>
+        </div>
+      </div>
+      <div class="pill" id="cliente">--</div>
+    </div>
+
+    <div class="grid">
+      <div class="palco">
+        <div class="meta"><div class="status" id="etapa">Abrindo caixa...</div><div class="premioBadge" id="premioBadge">Prêmio: surpresa</div></div>
+        <h2 id="sub"></h2>
+        <div class="caixas" id="caixas"></div>
+        <p class="regra" id="regra"></p>
+      </div>
+      <div class="qrCard">
+        <div class="qrTit"><svg viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M8.4 7.3c.3-.5.8-.5 1.1-.5l.7 1.6c.1.3 0 .6-.2.8l-.6.7c.7 1.3 1.8 2.3 3.1 3l.7-.8c.2-.2.5-.3.8-.1l1.5.7c.3.2.3.6.1 1-.4 1.1-1.8 1.7-3 1.3-3-.8-5.3-3.2-5.9-5.8-.1-.7.1-1.3.7-1.9z"/></svg>Resgate no WhatsApp</div>
+        <div id="qrBox" class="espera">Aguardando a abertura da caixa...</div>
+        <div id="instr">A caixa sorteada libera o QR Code</div>
+        <div id="codBox"><div class="codL">Palavra-chave do prêmio</div><div id="cod">AGUARDE...</div></div>
+        <div id="foneTxt"></div>
+      </div>
+    </div>
+
+    <div class="footer"><div>Campanha: <span>Caixas misteriosas premiadas</span></div><div id="status">ABRINDO CAIXA...</div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Premiação fixa: Caixa Surpresa. Serve ao anunciante (?ad=ID) e ao administrador (?own=adm).
+   Lê tudo do cadastro do Mídia Indoor. A cada exibição as caixas giram, uma abre e revela um prêmio sorteado. Opcional: &pdv=ID. */
+const $=s=>document.querySelector(s),dig=s=>String(s||"").replace(/\D/g,"");
+const PADRAO={titulo:"Caixas Misteriosas ao Vivo",sub:"Aponte a câmera, envie a palavra-chave no WhatsApp e resgate o prêmio!",chave:"CAIXA"};
+const CORES=[["#ef4444","#fca5a5"],["#3b82f6","#93c5fd"],["#22c55e","#86efac"],["#a855f7","#d8b4fe"],["#f97316","#fdba74"],["#06b6d4","#67e8f9"]];
+const fone55=n=>{let d=dig(n).replace(/^0+/,"");return d.length<=11?"55"+d:d};
+const fmtFone=n=>{const d=fone55(n),x=d.slice(0,2)==="55"?d.slice(2):d;return x.length===11?"("+x.slice(0,2)+") "+x.slice(2,7)+"-"+x.slice(7):x.length===10?"("+x.slice(0,2)+") "+x.slice(2,6)+"-"+x.slice(6):x};
+const TROFEU='<svg viewBox="0 0 64 64" fill="none"><path d="M18 8h28v14c0 8-6 14-14 14S18 30 18 22V8z" fill="#fbbf24"/><path d="M18 12H8c0 9 4 14 11 15M46 12h10c0 9-4 14-11 15" stroke="#fbbf24" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="28" y="36" width="8" height="10" fill="#f59e0b"/><rect x="20" y="46" width="24" height="7" rx="2" fill="#fbbf24"/><polygon points="32,12 34.2,18 40,18.4 35.5,22 37,27.5 32,24.5 27,27.5 28.5,22 24,18.4 29.8,18" fill="#fff7d6"/></svg>';
+const GIFT='<svg viewBox="0 0 100 100" fill="none"><rect x="14" y="40" width="72" height="46" rx="6" fill="#f59e0b"/><rect x="10" y="30" width="80" height="16" rx="5" fill="#fbbf24"/><rect x="44" y="30" width="12" height="56" fill="#ef4444"/><path d="M50 30C40 12 22 12 26 24c3 8 18 6 24 6zM50 30c10-18 28-18 24-6-3 8-18 6-24 6z" fill="#ef4444"/></svg>';
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const fmtData=iso=>{const p=String(iso||"").split("-");if(p.length!==3)return"";const t=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});return t.toLowerCase()};
+
+function caixaSvg(i){const[c,cl]=CORES[i%CORES.length];
+ return '<svg class="cxs" viewBox="0 0 100 100"><rect x="14" y="48" width="72" height="44" rx="5" fill="'+c+'"/><rect x="44" y="48" width="12" height="44" fill="#fde68a"/><text class="interrog" x="29" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" fill-opacity=".92" font-family="Arial,sans-serif">?</text><text class="interrog" x="71" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" fill-opacity=".92" font-family="Arial,sans-serif">?</text>'+
+ '<g class="tampa"><rect x="8" y="32" width="84" height="18" rx="4" fill="'+cl+'"/><rect x="44" y="32" width="12" height="18" fill="#fde68a"/><ellipse cx="38" cy="27" rx="13" ry="9" fill="#fde68a"/><ellipse cx="62" cy="27" rx="13" ry="9" fill="#fde68a"/><circle cx="50" cy="29" r="5" fill="#f59e0b"/></g></svg>'}
+
+function confetes(n,rapido){const cores=["#fbbf24","#22c55e","#38bdf8","#f472b6","#fde68a"],b=$("#confetes");
+ for(let i=0;i<n;i++){const e=document.createElement("div");e.className="deco confete";const w=6+Math.random()*8;e.style.cssText="left:"+Math.random()*100+"%;top:-6vh;width:"+w+"px;height:"+w*1.6+"px;background:"+cores[i%5]+";opacity:"+(.25+Math.random()*.4)+";border-radius:2px;animation-duration:"+(rapido?3+Math.random()*3:7+Math.random()*7)+"s;animation-delay:-"+(rapido?0:Math.random()*10)+"s"+(rapido?";animation-iteration-count:2":"");b.append(e)}}
+
+function aviso(t,s){$("#titulo").textContent=t;$("#sub").textContent=s;$("#cliente").textContent="Mídia Indoor";$("#caixas").innerHTML="";$("#status").textContent="";$("#etapa").textContent="";$("#qrBox").textContent="";$("#instr").textContent="";$("#cod").textContent="--";$("#premioBadge").textContent="Caixas indisponíveis"}
+
+(function iniciar(){
+ confetes(16,false);
+ $("#data").textContent=new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+ let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ const q=new URLSearchParams(location.search),adId=q.get("ad"),adm=q.get("own")==="adm";
+ if(!D)return aviso("Dados não encontrados","Abra esta tela pelo aplicativo Mídia Indoor.");
+ const A=D.adm||{};let cfg,nome,logo,fone,dono;
+ if(adId){const a=(D.ads||[]).find(x=>x.id===adId);if(!a)return aviso("Anunciante não encontrado","Use ?ad=ID na URL.");
+  cfg=(a.pmod&&a.pmod.caixa)||{};nome=a.nome;logo=a.logo;fone=a.zapDiv;dono="ad"+adId}
+ else if(adm){const r=(D.prem||[]).find(p=>p.mod==="caixa");cfg=(r&&r.cfg)||{};nome=A.nome||"Mídia Indoor";logo=A.logo;fone=A.zap;dono="adm"}
+ else return aviso("Falta o dono da premiação","Use ?ad=ID ou ?own=adm na URL.");
+ if(!dig(fone))return aviso("Falta o WhatsApp",adId?"Cadastre o WhatsApp de divulgação do anunciante.":"Cadastre o WhatsApp da administração.");
+ const P=(cfg.p||[]).map(x=>x&&String(x.nome||"").trim()?{nome:String(x.nome).trim(),foto:x.foto}:null).filter(Boolean);
+ if(!P.length)return aviso("Falta cadastrar os prêmios","Cadastre ao menos um prêmio das caixas.");
+ const pdv=(D.pdvs||[]).find(p=>p.id===q.get("pdv")),titulo=cfg.titulo||PADRAO.titulo,chaveBase=String(cfg.chave||PADRAO.chave).trim().toUpperCase(),n=cfg.seis?6:3;
+ document.title=titulo+" · "+nome;
+ $("#titulo").textContent=titulo;$("#cliente").textContent=nome;$("#sub").textContent=cfg.subtitulo||PADRAO.sub;
+ $("#foneTxt").textContent="Ou chame no WhatsApp:\n"+fmtFone(fone);
+ const lb=$("#logoBox"),lg=srcImg(D,logo),trofeu=()=>{lb.className="logoBox sem";lb.innerHTML=TROFEU};
+ if(lg){const im=new Image();im.alt="Logo "+nome;im.onerror=trofeu;im.src=lg;lb.append(im)}else trofeu();
+
+ /* caixas */
+ const box=$("#caixas"),els=[];
+ for(let i=0;i<n;i++){const e=document.createElement("div");e.className="cx";
+  e.innerHTML='<div class="raios"></div><div class="premioPop"></div>'+caixaSvg(i);
+  const t=document.createElement("div");t.className="cxTag";t.textContent="Caixa "+(i+1);const v=document.createElement("div");v.className="cxVal";v.textContent="?";e.append(t,v);box.append(e);els.push(e)}
+
+ /* sorteio: prêmio (evita repetir o último) e caixa */
+ const ch="mi_cx_"+dono;let ult=-1;try{const v=localStorage.getItem(ch);if(v!==null&&!isNaN(+v))ult=+v}catch(e){}
+ let pi=Math.floor(Math.random()*P.length);if(P.length>1&&pi===ult)pi=(pi+1+Math.floor(Math.random()*(P.length-1)))%P.length;
+ try{localStorage.setItem(ch,String(pi))}catch(e){}
+ const ci=Math.floor(Math.random()*n),premio=P[pi],chave=chaveBase+(ci+1);
+
+ let foco=0;const giro=setInterval(()=>{els.forEach((e,i)=>e.className="cx"+(i===foco?" ativo":""));foco=(foco+1)%n},350);
+ setTimeout(()=>{clearInterval(giro);
+  els.forEach((e,i)=>{e.className="cx"+(i===ci?" aberta":" apagada")});
+  const e=els[ci];e.querySelector(".cxVal").textContent=premio.nome;
+  const pop=e.querySelector(".premioPop"),fp=srcImg(D,premio.foto),icone=()=>{pop.innerHTML=GIFT};
+  pop.innerHTML="";if(fp){const im=new Image();im.alt="";im.onerror=icone;im.src=fp;pop.append(im)}else icone();
+  $("#etapa").textContent="Caixa "+(ci+1)+" aberta!";$("#premioBadge").textContent="Prêmio: "+premio.nome;
+  $("#instr").textContent="Escaneie o QR Code e envie a palavra-chave para resgatar!";$("#cod").textContent=chave;$("#status").textContent="CAIXA REVELADA • RESGATE ATIVO";
+  /* mensagem curta de propósito: texto longo deixa o QR denso e o celular não lê */
+  const msg="Quero resgatar a Caixa "+(ci+1)+": "+premio.nome.slice(0,30)+". Palavra-chave: "+chave+(pdv?" (PDV "+String(pdv.nome).slice(0,16)+")":"");
+  const qb=$("#qrBox");qb.className="";qb.innerHTML="";const z=Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*10);
+  if(window.QRCode)new QRCode(qb,{text:"https://wa.me/"+fone55(fone)+"?text="+encodeURIComponent(msg),width:z,height:z,correctLevel:QRCode.CorrectLevel.L});
+  const regras=[];if(cfg.ate){const f=fmtData(cfg.ate);if(f)regras.push("Resgate até "+f+".")}if(String(cfg.regras||"").trim())regras.push(String(cfg.regras).trim());
+  if(regras.length){const r=$("#regra");r.textContent=regras.join(" ");r.style.display="block"}
+  confetes(30,true)},3300);
+})();
+</script>
+</body>
+</html>
