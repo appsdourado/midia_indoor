@@ -22,14 +22,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101316;col
 .logoBox svg{width:100%;height:100%;stroke:#14171a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #titulo{margin:0;font-size:1.8rem;font-weight:900;color:var(--am);text-transform:uppercase;letter-spacing:1px;line-height:1.1}
 #sub{font-size:.88rem;color:#d1d5db;font-weight:600;margin-top:.15rem}
-.dir{display:flex;align-items:center;gap:.9rem;flex:none}
-#horario{display:none;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;color:#e5e7eb;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:.8rem;padding:.4rem .8rem;max-width:15rem;line-height:1.25}
+#horario{display:none;align-items:center;gap:.4rem;font-size:.8rem;font-weight:700;color:#e5e7eb;margin-top:.3rem;line-height:1.25}
 #horario svg{width:1.1rem;height:1.1rem;flex:none;stroke:var(--am);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#qrWrap{display:none;align-items:center;gap:.6rem}
-#qrBox{background:#fff;padding:.3rem;border-radius:.7rem;line-height:0}
-#qrBox canvas{display:none}#qrBox img{display:block}
-#qrTxt{font-size:.74rem;font-weight:800;color:var(--am);text-transform:uppercase;letter-spacing:1px;line-height:1.25;max-width:7rem}
-#conteudo{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem;transition:opacity .35s ease}
+.qrI{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.qrB{background:#fff;padding:.3rem;border-radius:.7rem;line-height:0}
+.qrB canvas{display:none}.qrB img{display:block}
+.qrT{font-size:.74rem;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;line-height:1.25;text-align:center;max-width:11rem}
+.corpo{flex:1;min-height:0;display:flex;gap:.9rem}
+#conteudo{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.5rem;transition:opacity .35s ease}
+#rail{display:none;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;background:rgba(255,255,255,.04);border:1px solid var(--lin);border-radius:1.1rem;padding:.8rem .6rem}
+.railT{font-size:.78rem;font-weight:900;color:var(--am);text-transform:uppercase;letter-spacing:2px;text-align:center}
 .secao{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:800;color:var(--am);text-transform:uppercase;letter-spacing:2px;flex:none}
 .secao svg{width:1.5rem;height:1.5rem;stroke:var(--am);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .secao small{color:#9ca3af;font-weight:700;letter-spacing:1px}
@@ -68,7 +70,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101316;col
 @media (orientation:portrait){
  html{font-size:clamp(13px,1.1vh,26px)}
  #painel{max-height:none}
- .dir{flex-direction:column;align-items:flex-end;gap:.4rem}
+ .corpo{flex-direction:column}#rail{flex-direction:row;flex-wrap:wrap;gap:1.4rem;padding:.6rem}.railT{width:100%}
  .combo{flex-direction:column;text-align:center}.combo .foto{width:100%;max-height:none;height:55%}.combo .info{text-align:center;align-items:center}.combo .preco{align-self:center}
 }
 </style>
@@ -76,10 +78,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101316;col
 <body>
 <div id="canvas"><div id="painel">
   <div class="topo">
-    <div class="marcaWrap"><div class="logoBox sem" id="logoBox"></div><div><h1 id="titulo">Cardápio</h1><div id="sub"></div></div></div>
-    <div class="dir"><div id="horario"></div><div id="qrWrap"><div id="qrBox"></div><div id="qrTxt">Peça pelo WhatsApp</div></div></div>
+    <div class="marcaWrap"><div class="logoBox sem" id="logoBox"></div><div><h1 id="titulo">Cardápio</h1><div id="sub"></div><div id="horario"></div></div></div>
   </div>
-  <div id="conteudo"></div>
+  <div class="corpo"><div id="conteudo"></div><div id="rail"><div class="railT">Faça seu pedido</div></div></div>
   <div class="barra"><div id="fill"></div></div>
   <div class="rodape"><div id="rod">Peça no balcão ou pelo WhatsApp</div><div>Tela <span id="atual">1</span> / <span id="total">1</span></div></div>
 </div></div>
@@ -106,6 +107,8 @@ const svg=k=>'<svg viewBox="0 0 24 24">'+(I[k]||I.geral)+'</svg>';
 const RELOGIO='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
 const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dig=s=>String(s||"").replace(/\D/g,"");
+const fone55=n=>{let d=dig(n).replace(/^0+/,"");return d.length<=11?"55"+d:d};
 const urlFull=u=>{u=String(u||"").trim();return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 
 /* ---- páginas: mesma regra do index.html (cardPag). Seção em grade: até "capP" itens por tela; combos: 4 por tela ---- */
@@ -153,7 +156,16 @@ function pagina(P,i,seg,D,anima){
  $("#titulo").textContent=card.nome||"Cardápio";$("#sub").textContent=card.loja||"";document.title=(card.nome||"Cardápio")+" · "+(card.loja||"");
  $("#rod").textContent=card.rodape||"Peça no balcão ou pelo WhatsApp";
  if(card.horario){const h=$("#horario");h.innerHTML=RELOGIO;const sp=document.createElement("span");sp.textContent=card.horario;h.append(sp);h.style.display="flex"}
- const link=urlFull(card.linkPedido);if(link){$("#qrWrap").style.display="flex";$("#qrTxt").textContent=card.linkTxt||"Peça pelo WhatsApp";if(window.QRCode)new QRCode($("#qrBox"),{text:link,width:Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*4.6),height:Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*4.6),correctLevel:QRCode.CorrectLevel.L})}
+ /* QR Codes de pedido: WhatsApp do PDV com mensagem pronta (padrão) e/ou link online (iFood, cardápio online) */
+ const QR=[],zap=dig(pdv.cardapioZap||pdv.zapAt);
+ if(card.pedidoZap!==false&&zap){const m=(String(card.msgPedido||"").trim()||"Olá! Quero fazer um pedido pelo cardápio da TV.").replace(/\{pdv\}/gi,pdv.nome||"").replace(/\{loja\}/gi,card.loja||card.nome||"").slice(0,160);
+  QR.push({link:"https://wa.me/"+fone55(zap)+"?text="+encodeURIComponent(m),txt:card.zapTxt||"Peça pelo WhatsApp"})}
+ const lk=urlFull(card.linkPedido);if(lk)QR.push({link:lk,txt:card.linkTxt||"Peça online"});
+ if(QR.length)$("#rail").style.display="flex";
+ const rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+ QR.forEach(q=>{const it=document.createElement("div");it.className="qrI";const bx=document.createElement("div");bx.className="qrB";const tx=document.createElement("div");tx.className="qrT";tx.textContent=q.txt;it.append(bx,tx);$("#rail").append(it);
+  /* QR mais denso (link longo) ganha mais espaço para continuar legível */
+  const z=Math.round(rem*(q.link.length<=110?8.4:q.link.length<=150?9.6:10.6));if(window.QRCode)new QRCode(bx,{text:q.link,width:z,height:z,correctLevel:QRCode.CorrectLevel.L})})
  const lb=$("#logoBox"),lg=srcImg(D,card.logo);
  if(lg){const im=new Image();im.alt="Logo";im.onerror=()=>{lb.className="logoBox sem";lb.innerHTML=svg("prato")};im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else lb.innerHTML=svg("prato");
  const P=cardPag(card,pdv,capP);if(!P.length)return aviso(card.nome||"Cardápio","Nenhum item com preço cadastrado para este PDV.");
