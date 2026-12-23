@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c101b">
+<title>Mídia Indoor · Resultados das loterias</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c101b;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+:root{--c1:#209869;--c2:#0f5f40;--lin:rgba(255,255,255,.14)}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem;overflow:hidden;transition:background .6s ease;
+ background:radial-gradient(circle at 15% 12%,color-mix(in srgb,var(--c1) 24%,transparent),transparent 46%),radial-gradient(circle at 88% 90%,color-mix(in srgb,var(--c2) 30%,transparent),transparent 48%),linear-gradient(165deg,#141a2b 0%,#080b14 100%)}
+#painel{width:100%;max-width:84rem;height:100%;max-height:60rem;background:linear-gradient(150deg,rgba(24,30,48,.94),rgba(10,13,22,.97));border:1px solid var(--lin);border-radius:1.5rem;padding:1rem 1.6rem .8rem;box-shadow:0 30px 90px rgba(0,0,0,.9);display:flex;flex-direction:column;gap:.7rem;overflow:hidden}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:.55rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.marcaWrap{display:flex;align-items:center;gap:1rem;min-width:0}
+.logoBox{flex:none;height:5.6rem;width:auto;min-width:0;max-width:14rem;background:none;border:2px solid var(--c1);border-radius:1.1rem;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:border-color .6s}
+.logoBox img{height:100%;width:auto;max-width:100%;object-fit:cover;display:block}
+.logoBox.sem{width:5.6rem;background:linear-gradient(145deg,var(--c1),var(--c2));padding:.8rem}
+.logoBox svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sup{font-size:.78rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:3px;font-weight:700;margin-bottom:.15rem}
+#titulo{margin:0;font-size:1.85rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.1}
+.relogio{text-align:right;flex:none}
+#hora{font-size:2.3rem;font-weight:900;line-height:1}
+#data{font-size:.78rem;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:1.5px;margin-top:.25rem}
+#cartao{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;border:2px solid var(--c1);border-radius:1.3rem;background:rgba(8,11,20,.6);overflow:hidden;transition:opacity .35s ease,border-color .6s}
+.faixa{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1.3rem;background:linear-gradient(100deg,var(--c1),var(--c2))}
+.jogo{display:flex;align-items:center;gap:.9rem;min-width:0}
+.selo{flex:none;width:3.4rem;height:3.4rem;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900}
+#nomeJogo{margin:0;font-size:2.3rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1;text-shadow:0 3px 14px rgba(0,0,0,.35)}
+.conc{text-align:right;line-height:1.2}
+#conc{font-size:1.15rem;font-weight:800}
+#dataConc{font-size:.85rem;font-weight:600;color:rgba(255,255,255,.85)}
+.acum{display:none;position:absolute;top:5.1rem;right:-3.2rem;transform:rotate(35deg);background:#ef4444;color:#fff;font-size:.95rem;font-weight:900;letter-spacing:2px;padding:.35rem 4rem;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:3}
+.centro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:.8rem 1.2rem}
+#bolas{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:.9rem;max-width:100%}
+.bola{flex:none;width:var(--b,6.5rem);height:var(--b,6.5rem);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:calc(var(--b,6.5rem)*.46);background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.55),transparent 38%),linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 -6px 12px rgba(0,0,0,.25);text-shadow:0 2px 6px rgba(0,0,0,.35)}
+#bolas.grade{display:grid;gap:.7rem}
+.rotulo{font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.75);text-align:center;margin-bottom:.35rem}
+.linhaSort{display:flex;flex-direction:column;align-items:center}
+.sort2{display:flex;flex-direction:column;gap:.9rem;align-items:center}
+.colSuper{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.colSuper small{font-size:.66rem;font-weight:800;letter-spacing:1.4px;color:rgba(255,255,255,.7);text-transform:uppercase}
+.federal{display:flex;flex-direction:column;gap:.55rem;width:min(40rem,100%)}
+.bilhete{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:rgba(255,255,255,.07);border:1px solid var(--lin);border-radius:.9rem;padding:.55rem 1.2rem}
+.bilhete.p1{background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 45%,transparent),rgba(255,255,255,.06));border-color:var(--c1)}
+.bilhete span{font-size:.95rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.bilhete b{font-size:2.1rem;font-weight:900;letter-spacing:6px;font-variant-numeric:tabular-nums}
+.extra{display:none;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:.55rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.45rem 1.2rem;font-size:1.1rem;font-weight:800}
+.chip small{font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:700}
+.chip svg{width:1.5rem;height:1.5rem;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trevo{position:relative;width:4.4rem;height:4.4rem;display:flex;align-items:center;justify-content:center}
+.trevo svg{position:absolute;inset:0;width:100%;height:100%}
+.trevo b{position:relative;font-size:1.5rem;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.prox{flex:none;display:grid;grid-template-columns:1fr 1.5fr;gap:.9rem;padding:.8rem 1.2rem 1rem}
+.box{background:rgba(255,255,255,.06);border:1px solid var(--lin);border-radius:1rem;padding:.55rem 1rem;text-align:center}
+.box small{display:block;font-size:.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.7)}
+#proxData{font-size:1.4rem;font-weight:900;line-height:1.2}
+#proxDia{font-size:.8rem;font-weight:600;color:rgba(255,255,255,.75);text-transform:capitalize}
+.box.v{background:linear-gradient(100deg,color-mix(in srgb,var(--c1) 38%,transparent),rgba(255,255,255,.05));border-color:var(--c1)}
+#proxValor{font-size:2.6rem;font-weight:900;line-height:1.1;color:#fde68a;text-shadow:0 3px 14px rgba(0,0,0,.4)}
+.aviso{margin:auto;text-align:center;font-size:1.15rem;font-weight:700;color:#cbd5e1;max-width:34rem;line-height:1.4}
+.abas{flex:none;display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+.aba{font-size:.68rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--lin);color:rgba(255,255,255,.55);background:rgba(255,255,255,.04);transition:all .3s}
+.aba.ativa{color:#fff;border-color:transparent;background:linear-gradient(100deg,var(--c1),var(--c2));box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.barra{height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;flex:none}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2))}
+@keyframes enche{from{width:0}to{width:100%}}
+.rodape{flex:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.7rem;color:#8b93a7;line-height:1.3}
+#atualiz.velho{color:#fbbf24}
+@media (orientation:portrait){
+ html{font-size:clamp(13px,1.1vh,26px)}
+ #painel{max-height:none}.prox{grid-template-columns:1fr}.centro{gap:1.4rem}
+ #nomeJogo{font-size:1.9rem}.faixa{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="canvas"><div id="painel">
+  <div class="topo">
+    <div class="marcaWrap"><div class="logoBox sem" id="logoBox"></div><div><div class="sup" id="loja">Casa Lotérica</div><h1 id="titulo">Resultados das Loterias</h1></div></div>
+    <div class="relogio"><div id="hora">--:--</div><div id="data">--</div></div>
+  </div>
+  <div id="cartao">
+    <div class="faixa"><div class="jogo"><div class="selo" id="selo">★</div><h2 id="nomeJogo">Mega-Sena</h2></div><div class="conc"><div id="conc">Concurso --</div><div id="dataConc"></div></div></div>
+    <div class="acum" id="acum">ACUMULOU!</div>
+    <div class="centro"><div id="bolas"></div><div class="extra" id="extra"></div></div>
+    <div class="prox"><div class="box"><small>Próximo sorteio</small><div id="proxData">--/--/----</div><div id="proxDia"></div></div><div class="box v"><small>Prêmio estimado</small><div id="proxValor">--</div></div></div>
+  </div>
+  <div class="abas" id="abas"></div>
+  <div class="barra"><div id="fill"></div></div>
+  <div class="rodape"><div>Resultados oficiais da CAIXA. Em caso de divergência, prevalece o resultado divulgado pela CAIXA. Aposte com responsabilidade. Proibido para menores de 18 anos.</div><div id="atualiz"></div></div>
+</div></div>
+
+<script>
+/* Resultados das loterias para casas lotéricas. Lê o cadastro do Mídia Indoor (?pdv=ID) e busca os resultados em uma API pública (padrão: a mesma
+   usada nos seus modelos do Blogger), com cache no aparelho: sem internet mostra o último resultado guardado.
+   ?jogo=ID mostra só um jogo (pré-visualização). &t= tempo total da tela. */
+const $=s=>document.querySelector(s);
+const JOGOS=[
+ {id:"megasena",nome:"Mega-Sena",sel:"M",c1:"#209869",c2:"#0f5f40"},
+ {id:"lotofacil",nome:"Lotofácil",sel:"L",c1:"#930089",c2:"#d41bc8"},
+ {id:"quina",nome:"Quina",sel:"Q",c1:"#4a21c4",c2:"#260085"},
+ {id:"maismilionaria",nome:"+Milionária",sel:"+",c1:"#1d4ed8",c2:"#0b2a7a"},
+ {id:"lotomania",nome:"Lotomania",sel:"L",c1:"#f78100",c2:"#b45309"},
+ {id:"duplasena",nome:"Dupla Sena",sel:"D",c1:"#c81c34",c2:"#7f0f1f"},
+ {id:"timemania",nome:"Timemania",sel:"T",c1:"#12a84a",c2:"#0a6b2f"},
+ {id:"diadesorte",nome:"Dia de Sorte",sel:"D",c1:"#cb852b",c2:"#8a5513"},
+ {id:"supersete",nome:"Super Sete",sel:"7",c1:"#8fb832",c2:"#587a14"},
+ {id:"federal",nome:"Federal",sel:"F",c1:"#1e40af",c2:"#0f2468"}];
+const API_PADRAO="https://loteriascaixa-api.herokuapp.com/api";
+const FRESCO=20*60*1000;
+const ICO={cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',time:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',lot:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M12 6V3M7 14h3"/></svg>'};
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---- normaliza as respostas das APIs (formato da API usada nos modelos e formato oficial da CAIXA) ---- */
+function norm(id,i){
+ if(!i||typeof i!=="object")return null;
+ const lista=a=>(Array.isArray(a)?a:[]).map(x=>String(x));
+ let dz=lista(i.dezenas||i.listaDezenas||i.resultadoOrdenado||i.dezenasSorteadasOrdemSorteio);
+ const o={concurso:i.concurso||i.numero||"",data:i.data||i.dataApuracao||"",dz,acumulou:i.acumulado===true||i.acumulou===true};
+ if(id==="duplasena"){if(dz.length>=12){o.dz=dz.slice(0,6);o.dz2=dz.slice(6,12)}else{o.dz=dz.slice(0,6);o.dz2=lista(i.dezenasSegundoSorteio||i.listaDezenasSegundoSorteio)}}
+ if(id==="federal"){let b=[];if(Array.isArray(i.premios)&&i.premios.length)b=i.premios.map(x=>String(x&&(x.bilhete||x.numero)||x));else b=dz;o.bilhetes=b.slice(0,5)}
+ if(id==="maismilionaria")o.trevos=lista(i.trevos||i.trevosSorteados);
+ if(id==="timemania")o.time=String(i.timeCoracao||i.nomeTimeCoracaoMesSorte||"");
+ if(id==="diadesorte")o.mes=String(i.mesSorte||i.nomeTimeCoracaoMesSorte||"");
+ const pc=i.proximoConcurso;
+ o.proxData=(pc&&pc.data)||i.dataProximoConcurso||"";
+ const v=(pc&&pc.valorEstimado)||i.valorEstimadoProximoConcurso||(o.acumulou&&i.valorAcumuladoProximoConcurso)||0;
+ o.proxValor=+v>0?+v:0;
+ return(o.concurso||o.dz.length||(o.bilhetes||[]).length)?o:null}
+
+/* ---- busca: tenta as APIs em ordem (a do Administrador, a reserva, a padrão e uma alternativa), com limite de tempo ---- */
+function urls(D,id){const A=D.adm||{},L=[A.loteriasApi,A.loteriasApi2,API_PADRAO].map(x=>String(x||"").trim()).filter(Boolean);
+ const r=L.map(b=>b.indexOf("{jogo}")>=0?b.replace(/\{jogo\}/g,id):b.replace(/\/$/,"")+"/"+id+"/latest");
+ r.push("https://api.guidi.dev.br/loteria/"+id+"/ultimo");return[...new Set(r)]}
+async function buscar(D,id){
+ for(const u of urls(D,id)){
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)continue;const n=norm(id,await r.json());if(n)return n}catch(e){}}
+ return null}
+
+/* ---- desenho de cada jogo ---- */
+function bola(t,b,cls){const e=document.createElement("div");e.className="bola"+(cls?" "+cls:"");e.style.setProperty("--b",b);e.textContent=t;return e}
+function trevoSvg(){return'<svg viewBox="0 0 64 64"><g fill="#22c55e" stroke="#bbf7d0" stroke-width="2"><circle cx="22" cy="22" r="14"/><circle cx="42" cy="22" r="14"/><circle cx="22" cy="42" r="14"/><circle cx="42" cy="42" r="14"/></g></svg>'}
+function desenha(j,d){
+ const B=$("#bolas"),X=$("#extra");B.innerHTML="";B.className="";X.innerHTML="";X.style.display="none";
+ const dz=d.dz||[];
+ if(j.id==="federal"){const f=document.createElement("div");f.className="federal";(d.bilhetes||[]).forEach((b,k)=>{const l=document.createElement("div");l.className="bilhete"+(k===0?" p1":"");const s=document.createElement("span");s.textContent=(k+1)+"º Prêmio";const n=document.createElement("b");n.textContent=b;l.append(s,n);f.append(l)});B.append(f);return}
+ if(j.id==="duplasena"){const w=document.createElement("div");w.className="sort2";[[dz,"1º Sorteio"],[d.dz2||[],"2º Sorteio"]].forEach(([L,t])=>{const c=document.createElement("div");c.className="linhaSort";const r=document.createElement("div");r.className="rotulo";r.textContent=t;const g=document.createElement("div");g.style.cssText="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center";L.forEach(x=>g.append(bola(x,"5.6rem")));if(!L.length){const p=document.createElement("div");p.className="aviso";p.textContent="Aguardando...";g.append(p)}c.append(r,g);w.append(c)});B.append(w);return}
+ if(j.id==="supersete"){B.style.gap="1rem";dz.forEach((x,k)=>{const c=document.createElement("div");c.className="colSuper";const s=document.createElement("small");s.textContent="Coluna "+(k+1);c.append(bola(x,"6.2rem"),s);B.append(c)});return}
+ const n=dz.length;
+ if(j.id==="lotofacil"){B.className="grade";B.style.gridTemplateColumns="repeat(5,auto)";dz.forEach(x=>B.append(bola(x,"5.8rem")));return}
+ if(j.id==="lotomania"){B.className="grade";B.style.gridTemplateColumns="repeat(10,auto)";dz.forEach(x=>B.append(bola(x,"4.8rem")));return}
+ const b=n<=5?"8.4rem":n<=6?"7.8rem":"6.8rem";dz.forEach(x=>B.append(bola(x,b)));
+ if(j.id==="maismilionaria"&&(d.trevos||[]).length){X.style.display="flex";const l=document.createElement("div");l.className="rotulo";l.style.margin="0";l.textContent="Trevos";X.append(l);d.trevos.forEach(t=>{const e=document.createElement("div");e.className="trevo";e.innerHTML=trevoSvg();const bn=document.createElement("b");bn.textContent=t;e.append(bn);X.append(e)})}
+ if(j.id==="timemania"&&d.time){X.style.display="flex";const c=document.createElement("div");c.className="chip";c.innerHTML=ICO.time;const s=document.createElement("span");const sm=document.createElement("small");sm.textContent="Time do Coração ";s.append(sm,document.createTextNode(d.time));c.append(s);X.append(c)}
+ if(j.id==="diadesorte"&&d.mes){X.style.display="flex";const c=document.createElement("div");c.className="chip";c.innerHTML=ICO.cal;const s=document.createElement("span");const sm=document.createElement("small");sm.textContent="Mês de Sorte ";s.append(sm,document.createTextNode(d.mes));c.append(s);X.append(c)}}
+
+function tema(j){const r=document.documentElement.style;r.setProperty("--c1",j.c1);r.setProperty("--c2",j.c2)}
+function diaSemana(dm){const p=String(dm||"").split("/");if(p.length!==3)return"";const d=new Date(+p[2],+p[1]-1,+p[0]);return isNaN(d)?"":d.toLocaleDateString("pt-BR",{weekday:"long"})}
+function mostra(j,cache){
+ tema(j);$("#nomeJogo").textContent=j.nome;$("#selo").textContent=j.sel;
+ const e=cache[j.id],d=e&&e.d,cart=$("#cartao");
+ document.querySelectorAll(".aba").forEach(a=>a.classList.toggle("ativa",a.dataset.id===j.id));
+ if(!d){$("#conc").textContent="Resultado indisponível";$("#dataConc").textContent="";$("#bolas").innerHTML='<div class="aviso">Não foi possível carregar o resultado agora.<br>Confira no site ou no aplicativo da CAIXA.</div>';$("#extra").style.display="none";$("#proxData").textContent="--/--/----";$("#proxDia").textContent="";$("#proxValor").textContent="--";$("#acum").style.display="none";return}
+ $("#conc").textContent="Concurso "+d.concurso;$("#dataConc").textContent=d.data?"Sorteio de "+d.data:"";
+ desenha(j,d);
+ $("#proxData").textContent=d.proxData||"--/--/----";$("#proxDia").textContent=diaSemana(d.proxData);
+ $("#proxValor").textContent=d.proxValor>0?brl(d.proxValor):"Acumulado!";
+ $("#acum").style.display=d.acumulou&&j.id!=="federal"?"block":"none";
+ const idade=Date.now()-e.t,u=$("#atualiz");u.textContent="Atualizado às "+new Date(e.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});u.className=idade>6*36e5?"velho":""}
+
+function aviso(t,s){$("#titulo").textContent=t;$("#bolas").innerHTML='<div class="aviso">'+s+'</div>';$("#nomeJogo").textContent="";$("#conc").textContent=""}
+
+(function iniciar(){
+ const tick=()=>{const n=new Date();$("#hora").textContent=n.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("#data").textContent=n.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"}).toUpperCase()};tick();setInterval(tick,15000);
+ let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+ if(!D)return aviso("Resultados das Loterias","Abra esta tela pelo aplicativo Mídia Indoor.");
+ const q=new URLSearchParams(location.search),pdv=(D.pdvs||[]).find(p=>p.id===q.get("pdv"))||{};
+ let sel=q.get("jogo")?[q.get("jogo")]:(pdv.loteriasJogos&&pdv.loteriasJogos.length?pdv.loteriasJogos:JOGOS.map(j=>j.id));
+ const L=JOGOS.filter(j=>sel.includes(j.id));if(!L.length)return aviso("Resultados das Loterias","Nenhum jogo escolhido para este PDV.");
+ const seg=+pdv.loteriasSeg>0?+pdv.loteriasSeg:12;
+ $("#loja").textContent=pdv.nome?"Casa Lotérica · "+pdv.nome:"Casa Lotérica";document.title="Resultados das loterias · "+(pdv.nome||"");
+ const lb=$("#logoBox"),lg=srcImg(D,pdv.loteriaLogo||pdv.avLogo);const casa=()=>{lb.className="logoBox sem";lb.innerHTML=ICO.lot};
+ if(lg){const im=new Image();im.alt="Logo";im.onerror=casa;im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else casa();
+ L.forEach(j=>{const a=document.createElement("div");a.className="aba";a.dataset.id=j.id;a.textContent=j.nome;$("#abas").append(a)});
+ /* cache: mostra o que já foi guardado e atualiza em segundo plano (os resultados só mudam nos dias de sorteio) */
+ let cache=lsGet("mi_lot"),atual=0;
+ L.forEach(j=>{const e=cache[j.id];if(e&&Date.now()-e.t<FRESCO)return;buscar(D,j.id).then(n=>{if(!n)return;cache=lsGet("mi_lot");cache[j.id]={t:Date.now(),d:n};lsSet("mi_lot",cache);if(L[atual]&&L[atual].id===j.id)mostra(j,cache)})});
+ let c=0;(function passo(){atual=c%L.length;const cart=$("#cartao");cart.style.opacity="0";setTimeout(()=>{cache=lsGet("mi_lot");mostra(L[atual],cache);cart.style.opacity="1";const f=$("#fill");f.style.animation="none";void f.offsetWidth;f.style.animation="enche "+seg+"s linear forwards"},280);c++;setTimeout(passo,seg*1000)})()
+})();
+</script>
+</body>
+</html>
