@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .btn{display:block;width:100%;min-height:56px;border-radius:14px;background:#2563eb;color:#fff;font-weight:800;font-size:18px;margin-top:16px}
 .erro{background:#3a1d12;border:1px solid #b45309;color:#fed7aa;padding:14px;border-radius:14px;margin-top:16px;font-weight:600;text-align:center}
 .btn2{display:block;width:100%;min-height:48px;border-radius:14px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-weight:700;font-size:16px;margin-top:12px}
+.mant{background:#422006;border:1px solid #f59e0b;color:#fde68a;border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:700;text-align:center;line-height:1.35}
 .atual{margin-top:14px;text-align:center;color:#cbd5e1;font-size:15px}
 .atual b{color:#fff}
 </style>
@@ -75,7 +76,7 @@ async function iniciar(){
   if(salvo){const s=await get("/senha/"+salvo.id);if(s.j.ok&&s.j.diaAtual&&["espera","chamada"].includes(s.j.senha.estado)){minha=s.j.senha;tela(s.j);acompanhar();return}try{localStorage.removeItem(TK)}catch(e){}}
   escolha(r.j)}catch(e){erro("Sem conexão. Tente novamente.")}}
 function escolha(e){
- $("#titulo").textContent="Retire sua senha";$("#sub").textContent="Escolha o tipo de atendimento";
+ $("#titulo").textContent="Retire sua senha";$("#sub").textContent="Escolha o tipo de atendimento. Depois de retirar a senha, mantenha esta tela aberta para acompanhá-la.";
  $("#app").innerHTML=cfg.tipos.map(t=>`<button class="tipo" style="--c:${t.cor}" onclick="gerar('${E(t.id)}')"><div class="cd">${E(t.codigo)}</div><div><b>${E(t.nome)}</b><span>${(e&&e.espera&&e.espera[t.id])?e.espera[t.id]+" aguardando":"Sem fila agora"}</span></div></button>`).join("");
 }
 async function gerar(tipo){desbloquear();document.querySelectorAll(".tipo").forEach(b=>b.disabled=true);
@@ -90,7 +91,7 @@ function tela(j){
  else if(s.estado==="atendida"){corpo='<div class="big">Atendimento finalizado</div>'}
  else{corpo='<div class="big">Senha encerrada</div><p class="nota">Esta senha foi marcada como ausente. Gere uma nova senha se ainda precisar de atendimento.</p>'}
  const at=j.atual;
- $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${cfg.guiches>1?" · guichê "+at.guiche:""}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':`${s.estado==="chamada"?'<button class="btn" onclick="pararAviso();this.remove()">Estou indo</button>':""}<button class="btn2" onclick="desbloquear();this.textContent=\'🔔 Aviso sonoro ligado\'">${audioOk?"🔔 Aviso sonoro ligado":"🔔 Ativar aviso sonoro e manter a tela acesa"}</button><p class="nota" style="text-align:center;margin-top:14px">Esta página se atualiza sozinha. Mantenha-a aberta: o celular vai tocar, falar e vibrar quando for a sua vez.</p>`}`;
+ $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${cfg.guiches>1?" · guichê "+at.guiche:""}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':`${s.estado==="chamada"?'<button class="btn" onclick="pararAviso();this.remove()">Estou indo</button>':""}<button class="btn2" onclick="desbloquear();this.textContent=\'🔔 Aviso sonoro ligado\'">${audioOk?"🔔 Aviso sonoro ligado":"🔔 Ativar aviso sonoro e manter a tela acesa"}</button><div class="mant">⚠ Mantenha esta tela aberta para acompanhar a sua senha.<br><span style="font-weight:600">Ela se atualiza sozinha e o celular avisa quando for a sua vez. Se fechar a página ou bloquear o celular, você não será avisado(a).</span></div>`}`;
  if(s.estado==="chamada"&&!avisouVez){avisouVez=true;document.title="É a sua vez! "+fmt(s.codigo);alertarVez(s);repet=0;pararAviso();tAviso=setInterval(()=>{if(repet++<2)alertarVez(s);else pararAviso()},9000)}
  if(s.estado==="espera"){if(ultFrente!==null&&ultFrente>0&&pos.aFrente===0){sinal(true);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}ultFrente=pos.aFrente}
  if(s.estado!=="chamada")pararAviso()
