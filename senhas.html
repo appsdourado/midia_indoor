@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Mídia Indoor · Painel de senhas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.7vh,30px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+:root{--cs:#2563eb;--lin:rgba(255,255,255,.14)}
+#canvas{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem;overflow:hidden;background:radial-gradient(circle at 15% 12%,rgba(37,99,235,.2),transparent 46%),radial-gradient(circle at 88% 90%,rgba(124,58,237,.16),transparent 48%),linear-gradient(165deg,#121a33 0%,#070a14 100%)}
+#painel{width:100%;max-width:86rem;height:100%;max-height:60rem;background:linear-gradient(150deg,rgba(22,29,52,.94),rgba(8,11,22,.97));border:1px solid var(--lin);border-radius:1.5rem;padding:1rem 1.6rem .8rem;box-shadow:0 30px 90px rgba(0,0,0,.9);display:flex;flex-direction:column;gap:.7rem;overflow:hidden}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:.5rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.marcaWrap{display:flex;align-items:center;gap:1rem;min-width:0}
+.logoBox{flex:none;height:5.2rem;width:auto;max-width:13rem;background:none;border:2px solid #3b82f6;border-radius:1.1rem;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logoBox img{height:100%;width:auto;max-width:100%;object-fit:cover;display:block}
+.logoBox.sem{width:5.2rem;background:linear-gradient(145deg,#2563eb,#7c3aed);padding:.8rem}
+.logoBox svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sup{font-size:.78rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:3px;font-weight:700;margin-bottom:.15rem}
+#titulo{margin:0;font-size:1.8rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.1}
+.relogio{text-align:right;flex:none}#hora{font-size:2.3rem;font-weight:900;line-height:1}#data{font-size:.78rem;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:1.5px;margin-top:.25rem}
+.corpo{flex:1;min-height:0;display:grid;grid-template-columns:1.9fr 1fr;gap:1rem}
+#atual{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;border-radius:1.4rem;padding:1rem 1.4rem;text-align:center;overflow:hidden;border:2px solid var(--cs);background:linear-gradient(150deg,color-mix(in srgb,var(--cs) 55%,#0b1020),color-mix(in srgb,var(--cs) 18%,#0b1020));transition:background .5s,border-color .5s}
+#atual.nova{animation:pisca 1s ease-in-out 6}
+@keyframes pisca{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 1rem rgba(255,255,255,.22),0 0 5rem rgba(255,255,255,.28)}}
+.rot{font-size:1rem;font-weight:800;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,.8)}
+#codigo{font-size:min(12rem,24vw);font-weight:900;line-height:1;letter-spacing:.03em;text-shadow:0 6px 30px rgba(0,0,0,.4);font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%}
+#tipo{display:inline-block;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:.4rem 1.6rem;font-size:1.5rem;font-weight:900;text-transform:uppercase;letter-spacing:2px}
+#guiche{display:none;align-items:center;gap:1.2rem;margin-top:.4rem;background:rgba(0,0,0,.28);border-radius:1.2rem;padding:.4rem 2rem}
+#guiche small{font-size:1.2rem;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,.85)}
+#guiche b{font-size:6rem;line-height:1;font-weight:900}
+.lado{display:flex;flex-direction:column;gap:1rem;min-height:0}
+.ant{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.3rem;border-radius:1.2rem;padding:.6rem 1rem;background:rgba(255,255,255,.06);border:2px solid var(--lin)}
+.ant .rot{font-size:.78rem;letter-spacing:4px}
+.ant .cod{font-size:4.4rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.ant .tp{font-size:.95rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;padding:.2rem 1rem;border-radius:999px;border:2px solid currentColor}
+.ant .gu{font-size:1.5rem;font-weight:800;color:#e5e7eb}
+.ant.vazio{opacity:.35}
+.pie{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+#esperas{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{display:flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:800;border-radius:999px;padding:.3rem .9rem;background:rgba(255,255,255,.08);border:1px solid var(--lin)}
+.chip i{width:.8rem;height:.8rem;border-radius:50%;display:block}
+.chip b{font-size:1rem}
+#qrWrap{display:none;align-items:center;gap:.7rem;flex:none}
+#qrBox{background:#fff;padding:.3rem;border-radius:.6rem;line-height:0}
+#qrBox canvas{display:none}#qrBox img{display:block}
+#qrTxt{font-size:.78rem;font-weight:800;line-height:1.25;max-width:9rem;text-transform:uppercase;letter-spacing:1px;color:#cbd5e1}
+#som{display:none;position:absolute;left:50%;top:.8rem;transform:translateX(-50%);background:#f59e0b;color:#1c1100;font-weight:800;font-size:.9rem;padding:.4rem 1.2rem;border-radius:999px;z-index:5}
+#aviso{margin:auto;text-align:center;font-size:1.3rem;font-weight:700;color:#cbd5e1;max-width:36rem;line-height:1.4}
+@media (orientation:portrait){
+ html{font-size:clamp(13px,1.1vh,26px)}
+ #painel{max-height:none}.corpo{grid-template-columns:1fr;grid-template-rows:2fr 1fr}.lado{flex-direction:row}
+ #codigo{font-size:min(11rem,24vw)}#guiche b{font-size:5rem}.ant .cod{font-size:3.4rem}
+}
+</style>
+</head>
+<body>
+<div id="canvas"><div id="painel">
+  <div class="topo">
+    <div class="marcaWrap"><div class="logoBox sem" id="logoBox"></div><div><div class="sup" id="loja">Atendimento</div><h1 id="titulo">Painel de senhas</h1></div></div>
+    <div class="relogio"><div id="hora">--:--</div><div id="data">--</div></div>
+  </div>
+  <div class="corpo" id="corpo">
+    <div id="atual"><div class="rot">Senha</div><div id="codigo">---</div><div id="tipo">Aguardando chamadas</div><div id="guiche"><small>Guichê</small><b id="gnum">-</b></div></div>
+    <div class="lado"><div class="ant vazio" id="a1"></div><div class="ant vazio" id="a2"></div></div>
+  </div>
+  <div class="pie"><div id="esperas"></div><div id="qrWrap"><div id="qrBox"></div><div id="qrTxt">Retire sua senha pelo celular</div></div></div>
+  <div id="som">🔊 Toque na tela ou aperte OK para ativar o som</div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Painel de senhas (TV do PDV). Lê o cadastro do Mídia Indoor (?pdv=ID) e o servidor de senhas (endereço em Administrador, ou &s=).
+   Toca um sinal e fala a senha e o guichê a cada nova chamada. &modo=chamada é usado na janela que aparece sobre a programação. */
+const $=s=>document.querySelector(s);
+const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
+const ICO='<svg viewBox="0 0 24 24"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M12 7v12" stroke-dasharray="2 2"/></svg>';
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
+let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+const pdv=D&&(D.pdvs||[]).find(p=>p.id===ID)||{};
+const S=baseUrl(Q.get("s")||(D&&D.adm&&D.adm.senhasUrl));
+let ultimoSeq=0,primeira=true,tiposMap={};
+
+/* ---- som e voz ---- */
+let ctx=null,liberado=false;
+function ctxAudio(){if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ctx}
+function liberar(){const c=ctxAudio();if(c&&c.state==="suspended")c.resume();liberado=true;$("#som").style.display="none"}
+["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,liberar,{passive:true}));
+function sinal(){const c=ctxAudio();if(!c)return;if(c.state==="suspended")c.resume();[[880,0],[1175,.28],[880,.56]].forEach(([f,t])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(c.destination);const a=c.currentTime+t;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.35,a+.03);g.gain.exponentialRampToValueAtTime(.001,a+.26);o.start(a);o.stop(a+.28)});
+ if(c.state==="suspended"&&!liberado)$("#som").style.display="block"}
+function falar(txt){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function textoVoz(a,g){const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=(m[1]||"").split("").join(" "),num=m[2]?parseInt(m[2],10):"";return"Senha "+letras+" "+num+(g>1?", guichê "+a.guiche:"")}
+/* fila de anúncios: se duas chamadas chegarem juntas (guichês diferentes), as duas são faladas, uma depois da outra */
+let filaVoz=[],falando=false;
+function anunciar(a,g){filaVoz.push([a,g]);if(!falando)proximaVoz()}
+function proximaVoz(){const it=filaVoz.shift();if(!it){falando=false;return}falando=true;const[a,g]=it;setTimeout(()=>{sinal();setTimeout(()=>falar(textoVoz(a,g)),1100)},150);setTimeout(proximaVoz,5200)}
+
+/* ---- desenho ---- */
+function corTipo(id){return(tiposMap[id]||{}).cor||"#2563eb"}
+function nomeTipo(id){return(tiposMap[id]||{}).nome||""}
+function fmtCod(c){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:(c||"---")}
+function desenha(e){
+ const g=e.cfg.guiches,A=$("#atual");
+ tiposMap={};e.cfg.tipos.forEach(t=>tiposMap[t.id]=t);
+ if(e.atual){const cor=corTipo(e.atual.tipo);document.documentElement.style.setProperty("--cs",cor);$("#codigo").textContent=fmtCod(e.atual.codigo);ajusta();$("#tipo").textContent=nomeTipo(e.atual.tipo);
+  $("#guiche").style.display=g>1?"flex":"none";$("#gnum").textContent=e.atual.guiche}
+ else{$("#codigo").textContent="---";$("#tipo").textContent="Aguardando chamadas";$("#guiche").style.display="none"}
+ [["#a1",0],["#a2",1]].forEach(([s,i])=>{const el=$(s),a=e.anteriores[i];if(!a){el.className="ant vazio";el.innerHTML='<div class="rot">Anterior</div><div class="cod">---</div>';return}
+  el.className="ant";el.innerHTML="";const r=document.createElement("div");r.className="rot";r.textContent="Anterior";const c=document.createElement("div");c.className="cod";c.textContent=fmtCod(a.codigo);
+  const t=document.createElement("div");t.className="tp";t.textContent=nomeTipo(a.tipo);t.style.color=corTipo(a.tipo);el.append(r,c,t);if(g>1){const gu=document.createElement("div");gu.className="gu";gu.textContent="Guichê "+a.guiche;el.append(gu)}});
+ const ES=$("#esperas");ES.innerHTML="";e.cfg.tipos.forEach(t=>{const c=document.createElement("div");c.className="chip";const i=document.createElement("i");i.style.background=t.cor;const n=document.createElement("span");n.textContent=t.nome;const b=document.createElement("b");b.textContent=e.espera[t.id]||0;c.append(i,n,b);ES.append(c)});
+}
+/* a senha cabe sempre numa linha: reduz a fonte se o código for longo */
+function ajusta(){const c=$("#codigo"),box=$("#atual");if(!c||!box)return;c.style.fontSize="";const max=box.clientWidth-48;if(c.scrollWidth>max){const f=parseFloat(getComputedStyle(c).fontSize);c.style.fontSize=Math.floor(f*max/c.scrollWidth)+"px"}}
+addEventListener("resize",ajusta);
+function aviso(t){$("#corpo").innerHTML='<div id="aviso">'+t+'</div>';$("#esperas").innerHTML=""}
+
+async function ciclo(){
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);const r=await fetch(S+"/fila/"+encodeURIComponent(ID)+"/estado",{signal:c.signal,cache:"no-store"});clearTimeout(tm);const e=await r.json();
+  if(!r.ok||!e.ok){erroCiclo(e&&e.erro||"Painel de senhas indisponível");return}
+  if(!e.cfg.ativo){aviso("Painel de senhas indisponível no momento.");return}
+  if(!$("#atual")){location.reload();return}
+  desenha(e);
+  if(e.atual){const ann=+localStorage.getItem("mi_sn_ann_"+ID)||0;
+   if(e.atual.seq!==ultimoSeq){ultimoSeq=e.atual.seq;
+    /* anuncia uma vez por aparelho (as chamadas novas, da mais antiga para a mais recente); ao abrir a tela só anuncia chamadas recentes */
+    const novas=[e.atual,...e.anteriores].filter(c=>c.seq>ann&&(!primeira||e.agora-c.ts<45000)).sort((x,y)=>x.seq-y.seq);
+    if(e.atual.seq>ann){try{localStorage.setItem("mi_sn_ann_"+ID,String(e.atual.seq))}catch(x){}}
+    if(novas.length){novas.forEach(c=>anunciar(c,e.cfg.guiches));const A=$("#atual");A.classList.remove("nova");void A.offsetWidth;A.classList.add("nova")}}}
+  primeira=false}catch(e){erroCiclo("Sem conexão com o servidor de senhas")}}
+function erroCiclo(m){if(primeira)aviso(m)}
+
+(function iniciar(){
+ const tick=()=>{const n=new Date();$("#hora").textContent=n.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("#data").textContent=n.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"}).toUpperCase()};tick();setInterval(tick,15000);
+ if(!ID)return aviso("Falta o PDV na tela (use ?pdv=ID).");
+ if(!S)return aviso("Configure o endereço do servidor de senhas na aba Administrador.");
+ $("#loja").textContent=pdv.nome||"Atendimento";document.title="Painel de senhas · "+(pdv.nome||"");
+ const lb=$("#logoBox"),lg=srcImg(D||{},pdv.snLogo||pdv.avLogo||pdv.loteriaLogo),sem=()=>{lb.className="logoBox sem";lb.innerHTML=ICO};
+ if(lg){const im=new Image();im.alt="Logo";im.onerror=sem;im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else sem();
+ /* QR para o cliente retirar a senha pelo celular */
+ const u=new URL("senha.html",location.href).href.split("?")[0]+"?pdv="+encodeURIComponent(ID)+"&s="+encodeURIComponent(S.replace(/^https?:\/\//,""));
+ $("#qrWrap").style.display="flex";if(window.QRCode){const z=Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*6.2);new QRCode($("#qrBox"),{text:u,width:z,height:z,correctLevel:QRCode.CorrectLevel.L})}
+ if(window.speechSynthesis)speechSynthesis.getVoices();
+ setTimeout(()=>{if(!liberado&&ctxAudio()&&ctx.state==="suspended")$("#som").style.display="block"},2500);
+ ciclo();setInterval(ciclo,2500)})();
+</script>
+</body>
+</html>

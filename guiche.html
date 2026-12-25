@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Guichê · Chamada de senhas</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0b1020;color:#f1f5f9;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:40px}
+.f{width:min(100% - 28px,640px);margin:auto}
+header{padding:20px 0 12px;border-bottom:1px solid #1e293b}
+h1{font-size:22px}header small{color:#94a3b8;display:block;margin-top:2px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;font-weight:800}
+.card{background:#141c33;border:1px solid #243052;border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:#94a3b8;margin-bottom:10px}
+input{width:100%;background:#0b1020;border:1px solid #334155;border-radius:12px;padding:14px;font-size:20px;text-align:center;letter-spacing:6px}
+.gb{display:flex;flex-wrap:wrap;gap:8px}
+.gb button{min-width:54px;height:54px;background:#0b1020;border:2px solid #334155;font-size:20px}
+.gb button.on{background:#2563eb;border-color:#60a5fa}
+#atual{text-align:center}
+#cod{font-size:64px;font-weight:900;line-height:1.1;letter-spacing:2px}
+#tp{display:inline-block;margin-top:4px;padding:3px 14px;border-radius:999px;border:2px solid currentColor;font-weight:800;text-transform:uppercase;font-size:13px}
+.grande{width:100%;min-height:76px;font-size:24px;background:#16a34a;color:#fff;margin-top:12px}
+.grande[disabled]{opacity:.5}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sec{min-height:56px;background:#1e293b;border:1px solid #334155;font-size:16px}
+.sec.v{background:#14532d;border-color:#16a34a}.sec.r{background:#7f1d1d;border-color:#dc2626}
+.sec[disabled]{opacity:.45}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+.fila button{background:#0b1020;border:2px solid var(--c,#334155);padding:10px 14px;font-size:16px;color:#fff}
+.tt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px;font-weight:800}
+.tt i{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px}
+.msg{min-height:22px;margin-top:10px;text-align:center;font-weight:700;color:#fbbf24}
+.link{background:none;color:#94a3b8;text-decoration:underline;font-weight:600;font-size:14px;margin-top:18px;display:block;width:100%}
+.vazio{color:#94a3b8;font-size:14px}
+</style>
+</head>
+<body>
+<div class="f">
+  <header><h1 id="titulo">Chamada de senhas</h1><small id="sub"></small></header>
+  <div id="app"></div>
+</div>
+<script>
+/* Guichê: chama as senhas deste PDV. Abra pelo link do painel administrativo (?pdv=ID&s=servidor) no celular ou no computador. */
+const $=s=>document.querySelector(s);
+const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
+const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
+const S=baseUrl(Q.get("s"));
+const K="mi_gui_"+ID;let pin=localStorage.getItem(K+"_pin")||"",guiche=+localStorage.getItem(K+"_g")||1,cfg=null,dados=null,ocupado=false;
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function fmt(c){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:c}
+function msg(t){const m=$("#msg");if(m){m.textContent=t||"";if(t)setTimeout(()=>{if(m.textContent===t)m.textContent=""},5000)}}
+async function api(acao,corpo){const r=await fetch(S+"/fila/"+encodeURIComponent(ID)+"/"+acao,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pin,guiche},corpo||{}))});let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}}
+
+function telaPin(erro){$("#app").innerHTML=`<div class="card"><h2>Acesso do guichê</h2><p class="vazio" style="margin-bottom:10px">Digite o PIN do guichê, que está no painel administrativo.</p><input id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="msg" id="msg">${E(erro||"")}</div><button class="grande" style="background:#2563eb" onclick="entrar()">Entrar</button></div>`;$("#pin").focus();$("#pin").onkeydown=e=>{if(e.key==="Enter")entrar()}}
+async function entrar(){pin=$("#pin").value.replace(/\D/g,"");if(!pin)return msg("Digite o PIN");const r=await api("fila");if(r.s===200&&r.j.ok){localStorage.setItem(K+"_pin",pin);aplicar(r.j);monta();ciclo()}else{pin="";telaPin(r.j.erro||"Não foi possível entrar")}}
+function sair(){localStorage.removeItem(K+"_pin");pin="";telaPin()}
+function aplicar(j){dados=j;cfg=j.cfg;if(guiche>cfg.guiches)guiche=1;$("#sub").textContent=(Q.get("n")?Q.get("n")+" · ":"")+cfg.guiches+(cfg.guiches>1?" guichês":" guichê")}
+function minha(){return(dados.emAtendimento||[]).find(x=>x.guiche===guiche)}
+function monta(){
+ const g=[];for(let i=1;i<=cfg.guiches;i++)g.push(`<button class="${i===guiche?"on":""}" onclick="escolhe(${i})">${i}</button>`);
+ $("#app").innerHTML=`${cfg.guiches>1?`<div class="card"><h2>Seu guichê</h2><div class="gb">${g.join("")}</div></div>`:""}
+ <div class="card" id="atual"><h2>Em atendimento${cfg.guiches>1?" no guichê "+guiche:""}</h2><div id="cod">---</div><div id="tp"></div></div>
+ <button class="grande" id="bchamar" onclick="chamar()">📢 Chamar próxima senha</button>
+ <div class="dois"><button class="sec" id="brep" onclick="rechamar()">🔁 Chamar de novo</button><button class="sec v" id="bat" onclick="finalizar('atendida')">✅ Atendida</button></div>
+ <div class="dois" style="grid-template-columns:1fr"><button class="sec r" id="baus" onclick="finalizar('ausente')">🚫 Não compareceu</button></div>
+ <div class="msg" id="msg"></div>
+ <div class="card"><h2>Na fila agora</h2><div id="fila"></div></div>
+ <button class="link" onclick="sair()">Sair deste guichê</button>`;desenha()}
+function tp(id){return cfg.tipos.find(t=>t.id===id)||{nome:"",cor:"#2563eb",codigo:""}}
+function desenha(){
+ if(!$("#cod"))return;const m=minha();$("#cod").textContent=m?fmt(m.codigo):"---";const t=m?tp(m.tipo):null;const e=$("#tp");e.textContent=t?t.nome:"Nenhuma senha";e.style.color=t?t.cor:"#94a3b8";e.style.borderColor=t?t.cor:"#334155";
+ $("#brep").disabled=!m;$("#bat").disabled=!m;$("#baus").disabled=!m;
+ const esp=dados.espera||[];const porTipo={};esp.forEach(s=>(porTipo[s.tipo]=porTipo[s.tipo]||[]).push(s));
+ $("#fila").innerHTML=cfg.tipos.map(t=>{const l=porTipo[t.id]||[];return`<div class="tt"><span><i style="background:${t.cor}"></i>${E(t.nome)}</span><span>${l.length}</span></div>${l.length?`<div class="fila">${l.slice(0,24).map(s=>`<button style="--c:${t.cor}" onclick="chamarEsp(${s.id})">${E(fmt(s.codigo))}</button>`).join("")}</div>`:'<div class="vazio">Ninguém aguardando</div>'}`}).join("")+(esp.length?'<p class="vazio" style="margin-top:10px">Toque em uma senha para chamá-la agora, fora da ordem.</p>':"")}
+function escolhe(i){guiche=i;localStorage.setItem(K+"_g",i);monta()}
+async function acao(nome,corpo,ok){if(ocupado)return;ocupado=true;document.querySelectorAll("button").forEach(b=>b.disabled=true);
+ try{const r=await api(nome,corpo);if(r.s===401){sair();return}if(!r.j.ok&&r.j.erro)msg(r.j.erro);else if(ok)msg(ok(r.j))}catch(e){msg("Sem conexão com o servidor de senhas")}
+ ocupado=false;await ciclo(true);document.querySelectorAll("button").forEach(b=>{if(!["brep","bat","baus"].includes(b.id))b.disabled=false});desenha()}
+function chamar(){acao("chamar",null,j=>j.vazio?"Não há ninguém na fila.":"Chamando "+fmt(j.senha.codigo))}
+function rechamar(){acao("rechamar",null,j=>"Chamando de novo "+fmt(j.senha.codigo))}
+function finalizar(r){acao("finalizar",{resultado:r},j=>j.finalizada?(r==="ausente"?"Senha marcada como ausente":"Atendimento finalizado"):"")}
+function chamarEsp(id){acao("chamar-especifica",{senha:id},j=>"Chamando "+fmt(j.senha.codigo))}
+async function ciclo(forca){if(!pin||(ocupado&&!forca))return;try{const r=await api("fila");if(r.s===200&&r.j.ok){aplicar(r.j);desenha()}else if(r.s===401)sair()}catch(e){}}
+(async function(){
+ if(!ID||!S){$("#app").innerHTML='<div class="card"><p>Link incompleto. Peça o link do guichê no painel administrativo.</p></div>';return}
+ if(pin){const r=await api("fila");if(r.s===200&&r.j.ok){aplicar(r.j);monta();setInterval(()=>ciclo(),3000);return}pin=""}
+ telaPin();
+ window.addEventListener("storage",()=>{});
+ setInterval(()=>{if(pin&&dados)ciclo()},3000)})();
+</script>
+</body>
+</html>
