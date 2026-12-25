@@ -30,6 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .fim{opacity:.85}
 .btn{display:block;width:100%;min-height:56px;border-radius:14px;background:#2563eb;color:#fff;font-weight:800;font-size:18px;margin-top:16px}
 .erro{background:#3a1d12;border:1px solid #b45309;color:#fed7aa;padding:14px;border-radius:14px;margin-top:16px;font-weight:600;text-align:center}
+.btn2{display:block;width:100%;min-height:48px;border-radius:14px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-weight:700;font-size:16px;margin-top:12px}
 .atual{margin-top:14px;text-align:center;color:#cbd5e1;font-size:15px}
 .atual b{color:#fff}
 </style>
@@ -47,7 +48,18 @@ const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/
 const S=baseUrl(Q.get("s"));
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const TK="mi_sn_t_"+ID;let DEV=localStorage.getItem("mi_sn_dev");if(!DEV){DEV=Math.random().toString(36).slice(2,12);try{localStorage.setItem("mi_sn_dev",DEV)}catch(e){}}
-let cfg=null,minha=null,timer=null,avisouVez=false;
+let cfg=null,minha=null,timer=null,avisouVez=false,audioOk=false,ctxA=null,wl=null,repet=0,tAviso=null,ultFrente=null;
+function ctxAudio(){if(!ctxA){try{ctxA=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ctxA}
+/* o toque do cliente (gerar a senha ou ligar o aviso) libera som, voz e mantém a tela acesa */
+function desbloquear(){const c=ctxAudio();if(c&&c.state==="suspended")c.resume();audioOk=true;
+ try{if(window.speechSynthesis&&window.SpeechSynthesisUtterance){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+ try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(l=>{wl=l;l.addEventListener("release",()=>{wl=null})}).catch(()=>{})}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&audioOk)desbloquear()});
+function sinal(curto){const c=ctxAudio();if(!c)return;if(c.state==="suspended")c.resume();(curto?[[880,0]]:[[880,0],[1175,.28],[880,.56]]).forEach(([f,t])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(c.destination);const a=c.currentTime+t;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.4,a+.03);g.gain.exponentialRampToValueAtTime(.001,a+.26);o.start(a);o.stop(a+.28)})}
+function falarTxt(t){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function vozSenha(s){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(s.codigo)||[];return"Senha "+(m[1]||"").split("").join(" ")+" "+(m[2]?parseInt(m[2],10):"")+". É a sua vez."+(cfg.guiches>1?" Guichê "+s.guiche+".":" Dirija-se ao atendimento.")}
+function alertarVez(s){sinal();setTimeout(()=>falarTxt(vozSenha(s)),1100);try{navigator.vibrate&&navigator.vibrate([400,200,400,200,800])}catch(e){}}
+function pararAviso(){clearInterval(tAviso);tAviso=null}
 const fmt=c=>{const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:c};
 const tp=id=>(cfg&&cfg.tipos.find(t=>t.id===id))||{nome:"",cor:"#2563eb",codigo:""};
 async function get(p){const r=await fetch(S+"/fila/"+encodeURIComponent(ID)+p,{cache:"no-store"});let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}}
@@ -66,7 +78,7 @@ function escolha(e){
  $("#titulo").textContent="Retire sua senha";$("#sub").textContent="Escolha o tipo de atendimento";
  $("#app").innerHTML=cfg.tipos.map(t=>`<button class="tipo" style="--c:${t.cor}" onclick="gerar('${E(t.id)}')"><div class="cd">${E(t.codigo)}</div><div><b>${E(t.nome)}</b><span>${(e&&e.espera&&e.espera[t.id])?e.espera[t.id]+" aguardando":"Sem fila agora"}</span></div></button>`).join("");
 }
-async function gerar(tipo){document.querySelectorAll(".tipo").forEach(b=>b.disabled=true);
+async function gerar(tipo){desbloquear();document.querySelectorAll(".tipo").forEach(b=>b.disabled=true);
  try{const r=await post("/gerar",{tipo,dev:DEV});if(!r.j.ok){erro(r.j.erro||"Não foi possível gerar a senha.");return}minha=r.j.senha;try{localStorage.setItem(TK,JSON.stringify({id:minha.id}))}catch(e){}
   tela({senha:r.j.senha,pos:r.j.pos,atual:null});acompanhar()}catch(e){erro("Sem conexão. Tente novamente.")}}
 function tela(j){
@@ -78,11 +90,13 @@ function tela(j){
  else if(s.estado==="atendida"){corpo='<div class="big">Atendimento finalizado</div>'}
  else{corpo='<div class="big">Senha encerrada</div><p class="nota">Esta senha foi marcada como ausente. Gere uma nova senha se ainda precisar de atendimento.</p>'}
  const at=j.atual;
- $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${cfg.guiches>1?" · guichê "+at.guiche:""}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':'<p class="nota" style="text-align:center;margin-top:14px">Esta página se atualiza sozinha. Mantenha-a aberta.</p>'}`;
- if(s.estado==="chamada"&&!avisouVez){avisouVez=true;try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}document.title="É a sua vez! "+fmt(s.codigo)}
+ $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${cfg.guiches>1?" · guichê "+at.guiche:""}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':`${s.estado==="chamada"?'<button class="btn" onclick="pararAviso();this.remove()">Estou indo</button>':""}<button class="btn2" onclick="desbloquear();this.textContent=\'🔔 Aviso sonoro ligado\'">${audioOk?"🔔 Aviso sonoro ligado":"🔔 Ativar aviso sonoro e manter a tela acesa"}</button><p class="nota" style="text-align:center;margin-top:14px">Esta página se atualiza sozinha. Mantenha-a aberta: o celular vai tocar, falar e vibrar quando for a sua vez.</p>`}`;
+ if(s.estado==="chamada"&&!avisouVez){avisouVez=true;document.title="É a sua vez! "+fmt(s.codigo);alertarVez(s);repet=0;pararAviso();tAviso=setInterval(()=>{if(repet++<2)alertarVez(s);else pararAviso()},9000)}
+ if(s.estado==="espera"){if(ultFrente!==null&&ultFrente>0&&pos.aFrente===0){sinal(true);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}ultFrente=pos.aFrente}
+ if(s.estado!=="chamada")pararAviso()
 }
 function nova(){try{localStorage.removeItem(TK)}catch(e){}minha=null;avisouVez=false;clearInterval(timer);iniciar()}
-function acompanhar(){clearInterval(timer);timer=setInterval(async()=>{try{const s=await get("/senha/"+minha.id);if(!s.j.ok)return;if(!s.j.diaAtual){nova();return}minha=s.j.senha;tela(s.j)}catch(e){}},4000)}
+function acompanhar(){clearInterval(timer);timer=setInterval(async()=>{try{const s=await get("/senha/"+minha.id);if(!s.j.ok)return;if(!s.j.diaAtual){nova();return}minha=s.j.senha;tela(s.j)}catch(e){}},3000)}
 iniciar();
 </script>
 </body>

@@ -92,7 +92,16 @@ function liberar(){const c=ctxAudio();if(c&&c.state==="suspended")c.resume();lib
 ["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,liberar,{passive:true}));
 function sinal(){const c=ctxAudio();if(!c)return;if(c.state==="suspended")c.resume();[[880,0],[1175,.28],[880,.56]].forEach(([f,t])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(c.destination);const a=c.currentTime+t;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.35,a+.03);g.gain.exponentialRampToValueAtTime(.001,a+.26);o.start(a);o.stop(a+.28)});
  if(c.state==="suspended"&&!liberado)$("#som").style.display="block"}
-function falar(txt){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* Voz: 1) voz do Android pelo app Kodular (se o app tiver os blocos), 2) voz do navegador, 3) voz pela internet (reserva).
+   O WebView do TV Box costuma não ter a voz do navegador; por isso as saídas 1 e 3. */
+function vozInternet(txt){try{const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q="+encodeURIComponent(txt));const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function falar(txt){
+ try{const A=window.AppInventor||(window.parent&&window.parent.AppInventor)||(window.top&&window.top.AppInventor);
+  if(A&&typeof A.setWebViewString==="function"){A.setWebViewString(txt+"|"+Date.now());return}}catch(e){}
+ try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){vozInternet(txt);return}
+  const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;let iniciou=false;u.onstart=()=>{iniciou=true};
+  const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);
+  setTimeout(()=>{if(!iniciou)vozInternet(txt)},1500)}catch(e){vozInternet(txt)}}
 function textoVoz(a,g){const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=(m[1]||"").split("").join(" "),num=m[2]?parseInt(m[2],10):"";return"Senha "+letras+" "+num+(g>1?", guichê "+a.guiche:"")}
 /* fila de anúncios: se duas chamadas chegarem juntas (guichês diferentes), as duas são faladas, uma depois da outra */
 let filaVoz=[],falando=false;
