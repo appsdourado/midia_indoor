@@ -33,7 +33,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c101b;col
 .conc{text-align:right;line-height:1.2}
 #conc{font-size:1.15rem;font-weight:800}
 #dataConc{font-size:.85rem;font-weight:600;color:rgba(255,255,255,.85)}
-.acum{display:none;position:absolute;top:5.1rem;right:-3.2rem;transform:rotate(35deg);background:#ef4444;color:#fff;font-size:.95rem;font-weight:900;letter-spacing:2px;padding:.35rem 4rem;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:3}
+.acum{display:none;background:#ef4444;color:#fff;font-size:1.05rem;font-weight:900;letter-spacing:3px;padding:.4rem 1.8rem;border-radius:999px;box-shadow:0 4px 18px rgba(239,68,68,.45);animation:pulsa 1.4s ease-in-out infinite}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .centro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:.8rem 1.2rem}
 #bolas{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:.9rem;max-width:100%}
 .bola{flex:none;width:var(--b,6.5rem);height:var(--b,6.5rem);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:calc(var(--b,6.5rem)*.46);background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.55),transparent 38%),linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 -6px 12px rgba(0,0,0,.25);text-shadow:0 2px 6px rgba(0,0,0,.35)}
@@ -86,8 +87,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c101b;col
   </div>
   <div id="cartao">
     <div class="faixa"><div class="jogo"><div class="selo" id="selo">★</div><h2 id="nomeJogo">Mega-Sena</h2></div><div class="conc"><div id="conc">Concurso --</div><div id="dataConc"></div></div></div>
-    <div class="acum" id="acum">ACUMULOU!</div>
-    <div class="centro"><div id="bolas"></div><div class="extra" id="extra"></div></div>
+    <div class="centro"><div class="acum" id="acum">ACUMULOU!</div><div id="bolas"></div><div class="extra" id="extra"></div></div>
     <div class="prox"><div class="box"><small>Próximo sorteio</small><div id="proxData">--/--/----</div><div id="proxDia"></div></div><div class="box v"><small>Prêmio estimado</small><div id="proxValor">--</div></div></div>
   </div>
   <div class="abas" id="abas"></div>
@@ -156,8 +156,8 @@ function desenha(j,d){
  if(j.id==="supersete"){B.style.gap="1rem";dz.forEach((x,k)=>{const c=document.createElement("div");c.className="colSuper";const s=document.createElement("small");s.textContent="Coluna "+(k+1);c.append(bola(x,"6.2rem"),s);B.append(c)});return}
  const n=dz.length;
  if(j.id==="lotofacil"){B.className="grade";B.style.gridTemplateColumns="repeat(5,auto)";dz.forEach(x=>B.append(bola(x,"5.8rem")));return}
- if(j.id==="lotomania"){B.className="grade";B.style.gridTemplateColumns="repeat(10,auto)";dz.forEach(x=>B.append(bola(x,"4.8rem")));return}
- const b=n<=5?"8.4rem":n<=6?"7.8rem":"6.8rem";dz.forEach(x=>B.append(bola(x,b)));
+ if(j.id==="lotomania"){const v=matchMedia("(orientation:portrait)").matches;B.className="grade";B.style.gridTemplateColumns="repeat("+(v?5:10)+",auto)";dz.forEach(x=>B.append(bola(x,v?"5.6rem":"4.8rem")));return}
+ const cap=Math.floor(90/(n+.6)),b="min("+(n<=5?"10.4rem":n<=6?"9.6rem":"8.4rem")+","+cap+"vw)";dz.forEach(x=>B.append(bola(x,b)));
  if(j.id==="maismilionaria"&&(d.trevos||[]).length){X.style.display="flex";const l=document.createElement("div");l.className="rotulo";l.style.margin="0";l.textContent="Trevos";X.append(l);d.trevos.forEach(t=>{const e=document.createElement("div");e.className="trevo";e.innerHTML=trevoSvg();const bn=document.createElement("b");bn.textContent=t;e.append(bn);X.append(e)})}
  if(j.id==="timemania"&&d.time){X.style.display="flex";const c=document.createElement("div");c.className="chip";c.innerHTML=ICO.time;const s=document.createElement("span");const sm=document.createElement("small");sm.textContent="Time do Coração ";s.append(sm,document.createTextNode(d.time));c.append(s);X.append(c)}
  if(j.id==="diadesorte"&&d.mes){X.style.display="flex";const c=document.createElement("div");c.className="chip";c.innerHTML=ICO.cal;const s=document.createElement("span");const sm=document.createElement("small");sm.textContent="Mês de Sorte ";s.append(sm,document.createTextNode(d.mes));c.append(s);X.append(c)}}
