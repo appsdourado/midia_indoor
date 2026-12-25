@@ -1,55 +1,168 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dito`s Lanches | Cardápio</title><meta name="description" content="Faça Seu Pedido Aqui, Aguardamos Ele Via Whatsapp"><meta name="theme-color" content="#a30505"><link rel="icon" href="logo.jpg"><link id="fonte" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@800&amp;family=Figtree:wght@400;600;700&amp;display=swap"><style>
-:root{--cor:#a30505;--sobre:#ffffff;--fundo:#141210;--placa:#211e1a;--texto:#f7f2ea;--apoio:#bdb3a7;--linha:#3b352e;--forte:#ca6e6e}
-*{box-sizing:border-box;margin:0}body{background:var(--fundo);color:var(--texto);font:400 17px/1.45 Figtree,system-ui,sans-serif;padding-bottom:150px;overflow-wrap:anywhere}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--forte);outline-offset:2px}
-.f{width:min(100% - 36px,760px);margin:auto}header{background:var(--cor);color:var(--sobre);padding:34px 0 30px}h1{font:800 clamp(34px,9vw,56px)/1.04 "Sora",system-ui,sans-serif;text-wrap:balance}.capa{display:block;width:100%;height:clamp(150px,40vw,300px);object-fit:cover}.tem{padding-top:0}.tem .f{padding-top:22px}.logo{display:block;width:auto;height:92px;max-width:230px;object-fit:contain;border-radius:14px;margin-bottom:16px;}.tem .logo{position:relative;margin-top:-76px}header p{margin-top:10px;max-width:44ch}header small{display:block;font-size:15px;margin-top:12px;white-space:pre-line}
-nav{position:sticky;top:0;background:var(--fundo);border-bottom:1px solid var(--linha);z-index:3}nav .f{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}nav a{color:var(--texto);font-weight:600;text-decoration:none;white-space:nowrap;padding:14px 0}
-h2{font:800 28px/1.1 "Sora",system-ui,sans-serif;padding:30px 0 8px;scroll-margin-top:50px}
-.item{display:grid;grid-template-columns:1fr auto;gap:2px 16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:15px 0}.item b{font-size:18px}.item span{grid-column:1;color:var(--apoio);font-size:16px}.item em{grid-area:1/2;font-style:normal;font-weight:700;color:var(--forte);white-space:nowrap}
-.bt{width:100%;min-height:54px;border:0;border-radius:10px;background:var(--cor);color:var(--sobre);font-weight:700;font-size:18px;padding:12px 18px}.bt[disabled]{opacity:.55;cursor:not-allowed}.bt2{width:100%;min-height:48px;background:none;border:1px solid var(--linha);border-radius:10px;font-weight:600;margin-top:10px}
-#barra{position:fixed;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;display:flex;justify-content:space-between;gap:12px;box-shadow:0 8px 28px #0006;z-index:4}#barra[hidden]{display:none}.pub #barra{bottom:66px}
-dialog{border:0;background:var(--placa);color:var(--texto);width:min(100%,560px);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:22px 20px 26px;border-radius:18px 18px 0 0;overflow:auto}dialog::backdrop{background:#000a}@media(min-width:620px){dialog{margin:auto;border-radius:16px}}
-dialog h3{font-size:24px;line-height:1.15;padding-right:50px}dialog h4{font-size:17px;margin:20px 0 4px}dialog .ap,.erro{color:var(--apoio);font-size:16px}.erro{color:var(--texto);font-weight:600;min-height:1.5em;margin:10px 0}
-.fecha{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1}
-.op{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--linha);cursor:pointer}.op input{width:22px;height:22px;accent-color:var(--forte);flex:none}.op b{margin-left:auto;font-weight:600;white-space:nowrap}
-.qt{display:flex;align-items:center;gap:16px;margin:20px 0}.qt button,.li button{width:46px;height:46px;border:1px solid var(--linha);border-radius:10px;background:none;font-size:22px}.qt b{font-size:20px;min-width:24px;text-align:center}
-.cx{width:100%;min-height:50px;background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:12px;margin-top:6px}.ro{display:block;font-weight:600;margin-top:14px}
-.li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--linha)}.li span{color:var(--apoio);font-size:15px}.li button{grid-column:2;font-size:15px;width:auto;height:44px;padding:0 12px}.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;padding:16px 0}
-footer{color:var(--apoio);font-size:15px;padding:36px 0 0}</style></head><body class="pub"><script>window.cardapio=(function appCard(C){
- const E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),R=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),$=s=>document.querySelector(s);
- const q0=new URLSearchParams(location.search).get("mesa"),M=q0===null?null:q0.replace(/[^\p{L}\d -]/gu,"").trim().slice(0,12);
- let ped=[],at=null,f={modo:M===null?"entrega":"mesa",pag:"Pix",mesa:M||""};
- const menor=i=>{const v=i.p.filter(x=>x!==null);return v.length?(i.p.length>1?"desde ":"")+R(Math.min(...v)):"Consulte"};
- function base(){document.body.innerHTML=`<header class="${C.capa?"tem":""}">${C.capa?`<img class="capa" src="${E(C.capa)}" alt="">`:""}<div class="f">${C.logo?`<img class="logo" src="${E(C.logo)}" alt="">`:""}<h1>${E(C.nome)}</h1><p>${E(C.sobre)}</p>${M?`<small><b>Mesa ${E(M)}</b></small>`:""}${C.horario?`<small>${E(C.horario)}</small>`:""}</div></header>
- <nav aria-label="Categorias"><div class="f">${C.cats.map((c,i)=>`<a href="#c${i}">${E(c.nome)}</a>`).join("")}</div></nav>
- <main class="f">${C.cats.map((c,i)=>`<section><h2 id="c${i}">${E(c.nome)}</h2>${c.itens.map((x,j)=>`<button class="item" data-i="${i},${j}"><b>${E(x.n)}</b><em>${menor(x)}</em>${x.d?`<span>${E(x.d)}</span>`:""}</button>`).join("")}</section>`).join("")}</main>
- <footer><div class="f">${E(C.nome)}${C.endereco?" · "+E(C.endereco):""}</div></footer><button class="bt" id="barra" hidden></button><dialog id="folha" aria-label="Pedido"></dialog>`;barra()}
- const preco=a=>{const c=C.cats[a.c],v=[c.itens[a.i].p[a.t]];if(a.m!=="")v.push(c.itens[a.m].p[a.t]);if(v.includes(null))return null;let p=Math.max(...v);if(c.um)a.x.forEach(i=>p+=c.extras[i].p);else a.x.map(i=>c.extras[i].p).sort((x,y)=>x-y).slice(0,Math.max(0,a.x.length-c.gratis)).forEach(x=>p+=x);return p};
- const nome=a=>{const c=C.cats[a.c],i=c.itens[a.i].n;return a.m!==""?"Meio "+i+", meio "+c.itens[a.m].n:i};
- const det=a=>{const c=C.cats[a.c];return[c.tam[a.t],a.x.length?c.ex+": "+a.x.map(i=>c.extras[i].n).join(", "):"",a.o?"Obs.: "+a.o:""].filter(Boolean).join(" · ")};
- const soma=()=>ped.reduce((s,a)=>s+(preco(a)||0)*a.q,0),conf=()=>ped.some(a=>preco(a)===null);
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141210">
+<title>Cardápio</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cor:#FFDB15;--sobre:#14171a;--fundo:#141210;--placa:#211e1a;--texto:#f7f2ea;--apoio:#bdb3a7;--linha:#3b352e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fundo);color:var(--texto);font:400 16px/1.45 Montserrat,system-ui,sans-serif;padding-bottom:140px;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.f{width:min(100% - 32px,760px);margin:auto}
+header{background:var(--cor);color:var(--sobre);padding:26px 0 22px}
+header.tem{padding-top:0}
+.capa{display:block;width:100%;height:clamp(130px,38vw,280px);object-fit:cover}
+.logo{display:block;height:84px;width:auto;max-width:210px;object-fit:cover;border-radius:14px;margin-bottom:12px;border:2px solid rgba(0,0,0,.15)}
+header.tem .logo{position:relative;margin-top:-58px}
+h1{font:800 clamp(26px,7vw,40px)/1.1 Montserrat,system-ui,sans-serif}
+header p{margin-top:8px;max-width:46ch;font-weight:600}
+header small{display:block;font-size:14px;margin-top:10px;white-space:pre-line;font-weight:600}
+.selo{display:inline-block;margin-top:10px;background:rgba(0,0,0,.2);padding:4px 12px;border-radius:999px;font-weight:800;font-size:14px}
+.aviso{background:#3a1d12;border:1px solid #b45309;color:#fed7aa;padding:14px 16px;border-radius:12px;margin:16px 0;font-weight:600}
+nav{position:sticky;top:0;background:var(--fundo);border-bottom:1px solid var(--linha);z-index:3}
+nav .f{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+nav a{color:var(--texto);font-weight:700;text-decoration:none;white-space:nowrap;padding:14px 0;font-size:15px}
+h2{font:800 22px/1.15 Montserrat,system-ui,sans-serif;padding:26px 0 6px;scroll-margin-top:52px;color:var(--ct,var(--cor))}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:14px 0;align-items:center}
+.item .tx{grid-column:1;min-width:0}
+.item b{font-size:17px;display:block}
+.item .ds{color:var(--apoio);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.item .pr{display:block;margin-top:6px;font-weight:800;color:var(--ct,var(--cor))}
+.item .pr s{color:var(--apoio);font-weight:600;font-size:13px;margin-right:6px}
+.item .sl{display:inline-block;background:var(--cor);color:var(--sobre);font-size:11px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+.item img{grid-column:2;grid-row:1/3;width:84px;height:84px;object-fit:cover;border-radius:12px;background:#000}
+.item[disabled]{opacity:.5;cursor:not-allowed}
+.bt{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--cor);color:var(--sobre);font-weight:800;font-size:17px;padding:12px 18px}
+.bt[disabled]{opacity:.55;cursor:not-allowed}
+.bt2{width:100%;min-height:48px;background:none;border:1px solid var(--linha);border-radius:12px;font-weight:700;margin-top:10px}
+#barra{position:fixed;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;display:flex;justify-content:space-between;gap:12px;box-shadow:0 8px 28px #0008;z-index:4}
+#barra[hidden]{display:none}
+dialog{border:0;background:var(--placa);color:var(--texto);width:min(100%,560px);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:0 0 24px;border-radius:20px 20px 0 0;overflow:auto}
+dialog::backdrop{background:#000a}
+@media(min-width:620px){dialog{margin:auto;border-radius:18px}}
+.cor{padding:20px 20px 0}
+.hero{display:block;width:100%;height:210px;object-fit:cover;background:#000}
+dialog h3{font-size:22px;line-height:1.2;padding-right:44px}
+dialog h4{font-size:16px;margin:18px 0 4px}
+.ap{color:var(--apoio);font-size:14px}
+.erro{color:#fecaca;font-weight:700;min-height:1.4em;margin:10px 0}
+.fecha{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;z-index:2}
+.op{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--linha);cursor:pointer}
+.op input{width:22px;height:22px;accent-color:var(--cor);flex:none}
+.op b{margin-left:auto;font-weight:700;white-space:nowrap}
+.qt{display:flex;align-items:center;gap:16px;margin:18px 0}
+.qt button{width:46px;height:46px;border:1px solid var(--linha);border-radius:12px;background:none;font-size:22px}
+.qt b{font-size:20px;min-width:24px;text-align:center}
+.cx{width:100%;min-height:48px;background:var(--fundo);border:1px solid var(--linha);border-radius:12px;padding:12px;margin-top:6px}
+.ro{display:block;font-weight:700;margin-top:14px}
+.li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--linha)}
+.li span{color:var(--apoio);font-size:14px;grid-column:1/3}
+.li button{border:1px solid var(--linha);background:none;border-radius:10px;height:38px;padding:0 12px;font-size:14px}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:16px 0}
+footer{color:var(--apoio);font-size:14px;padding:32px 0 0}
+</style>
+</head>
+<body>
+<div id="app"><div class="f" style="padding-top:40vh;text-align:center;color:#bdb3a7">Carregando cardápio...</div></div>
+
+<script>
+/* Cardápio inteligente: pedido pelo celular do cliente. Lê o cadastro do Mídia Indoor (cardápio e PDV), monta o pedido e envia pelo WhatsApp do PDV.
+   ?pdv=ID (obrigatório)  &mesa=N (QR de mesa)  &tipo=retirada (QR de retirada)  &origem=tela (QR da TV)  &previa=1 (pré-visualização do painel)  &w=endereço do Worker */
+const WORKER_URL="https://midia-indoor.apps-dourado.workers.dev";
+const $=s=>document.querySelector(s),E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const R=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dig=s=>String(s||"").replace(/\D/g,"");
+const fone55=n=>{let d=dig(n).replace(/^0+/,"");return d.length<=11?"55"+d:d};
+const left=(i,d)=>Math.ceil((new Date(i+"T00:00:00").getTime()+d*864e5-Date.now())/864e5);
+const Q=new URLSearchParams(location.search),ID=Q.get("pdv"),PREVIA=Q.get("previa")==="1";
+const q0=Q.get("mesa"),MESA=q0===null?null:q0.replace(/[^\p{L}\d -]/gu,"").trim().slice(0,12);
+const W=(Q.get("w")||WORKER_URL).replace(/\/$/,"");
+const ceVal=i=>Array.isArray(i.precos)?i.precos.some(x=>+x>0):+i.preco>0;
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const ativo=p=>p.ciOn!==false&&(!p.ciCobrar||(!!p.ciInicio&&left(p.ciInicio,+p.ciDias>0?+p.ciDias:30)>0));
+
+/* ---- dados: resposta enxuta do Worker (/cardapio) ou a configuração completa (/config); guarda a última cópia boa no aparelho ---- */
+function mini(j){const pdv=(j.pdvs||[]).find(p=>p.id===ID);if(!pdv)return null;const c=(j.cardapios||[]).find(x=>x.id===pdv.cardapioTab&&x.on!==false);
+ const P={};["id","nome","zapAt","cardapioZap","cardapioTab","cardapioEsc","cardapioSel","ciOn","ciCobrar","ciInicio","ciDias"].forEach(k=>{if(pdv[k]!==undefined)P[k]=pdv[k]});
+ return{adm:{pasta:(j.adm||{}).pasta,nome:(j.adm||{}).nome},pdvs:[P],cardapios:c?[c]:[]}}
+async function obter(){
+ if(PREVIA){try{const m=mini(JSON.parse(localStorage.mi_data));if(m)return m}catch(e){}}
+ for(const u of [W+"/cardapio?pdv="+encodeURIComponent(ID),W+"/config"]){
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);const r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)continue;const m=mini(await r.json());if(m){try{localStorage.setItem("mi_ped_"+ID,JSON.stringify(m))}catch(e){}return m}}catch(e){}}
+ try{return JSON.parse(localStorage.getItem("mi_ped_"+ID))}catch(e){return null}}
+
+(async function iniciar(){
+ if(!ID)return erroTela("Link inválido","Escaneie novamente o QR Code do cardápio.");
+ const D=await obter();
+ if(!D||!D.pdvs.length)return erroTela("Cardápio indisponível","Não foi possível carregar o cardápio agora. Tente novamente em instantes.");
+ if(!D.cardapios.length)return erroTela("Cardápio indisponível","Este estabelecimento ainda não publicou o cardápio.");
+ app(D)})();
+function erroTela(t,s){$("#app").innerHTML='<div class="f" style="padding-top:30vh;text-align:center"><h1 style="font-size:26px;color:#FFDB15">'+E(t)+'</h1><p style="margin-top:10px;color:#bdb3a7">'+E(s)+"</p></div>"}
+
+function app(D){
+ const pdv=D.pdvs[0],card=D.cardapios[0],ok=ativo(pdv),zap=dig(pdv.cardapioZap||pdv.zapAt);
+ const cor=/^#[0-9a-f]{6}$/i.test(String(card.cor||"").trim())?card.cor.trim():"#FFDB15";
+ const lum=(h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return(.299*r+.587*g+.114*b)/255})(cor);
+ const clara=(h,k)=>{const n=parseInt(h.slice(1),16),m=v=>Math.round(v+(255-v)*k).toString(16).padStart(2,"0");return"#"+m(n>>16)+m((n>>8)&255)+m(n&255)};
+ document.documentElement.style.setProperty("--ct",lum>.45?cor:clara(cor,.55));document.documentElement.style.setProperty("--cor",cor);document.documentElement.style.setProperty("--sobre",lum>.58?"#14171a":"#ffffff");
+ document.title=(card.loja||card.nome||"Cardápio")+" | Cardápio";
+ /* seções que aparecem (as mesmas escolhidas para a tela do PDV) */
+ const cats=(card.secoes||[]).filter(s=>s.on!==false&&(!pdv.cardapioEsc||(pdv.cardapioSel||[]).includes(s.id))).map(s=>Object.assign({},s,{tam:s.tam||[],extras:s.extras||[],itens:(s.itens||[]).filter(i=>i.on!==false&&String(i.nome||"").trim()&&ceVal(i))})).filter(s=>s.itens.length);
+ if(!cats.length)return erroTela(card.loja||card.nome,"O cardápio está sendo atualizado. Volte em instantes.");
+ const ent=card.entrega===true,taxa=ent&&card.taxaEntrega!==undefined&&card.taxaEntrega!==""&&card.taxaEntrega!==null&&!isNaN(+card.taxaEntrega)?+card.taxaEntrega:null;
+ const tipo0=Q.get("tipo");let ped=[],at=null,f={modo:MESA!==null||Q.get("origem")==="mesa"?"mesa":(tipo0==="retirada"||Q.get("origem")==="tela"?"retirada":(ent?"entrega":"retirada")),pag:"Pix",mesa:MESA||"",nome:"",end:"",troco:""};
+
+ /* preço de um item no pedido: tamanho, meio a meio (vale o mais caro), extras (os mais caros dentro da quantidade incluída ficam grátis) */
+ const base=(it,t)=>{if(Array.isArray(it.precos))return it.precos[t]==null?null:+it.precos[t];return it.promo>0&&it.promo<it.preco?+it.promo:+it.preco};
+ const preco=a=>{const c=cats[a.c],v=[base(c.itens[a.i],a.t)];if(a.m!=="")v.push(base(c.itens[a.m],a.t));if(v.includes(null))return null;let p=Math.max(...v);
+  const ex=a.x.map(i=>+c.extras[i].p||0);if(c.exUm)ex.forEach(x=>p+=x);else ex.sort((x,y)=>x-y).slice(0,Math.max(0,ex.length-(c.exGratis||0))).forEach(x=>p+=x);return p};
+ const nomeIt=a=>{const c=cats[a.c],n=c.itens[a.i].nome;return a.m!==""?"Meio "+n+", meio "+c.itens[a.m].nome:n};
+ const det=a=>{const c=cats[a.c];return[c.tam.length?c.tam[a.t]:"",a.x.length?(c.exNome||"Adicionais")+": "+a.x.map(i=>c.extras[i].n).join(", "):"",a.o?"Obs.: "+a.o:""].filter(Boolean).join(" · ")};
+ const menor=it=>{const v=(Array.isArray(it.precos)?it.precos:[it.promo>0&&it.promo<it.preco?it.promo:it.preco]).filter(x=>+x>0).map(Number);return v.length?(v.length>1?"a partir de ":"")+R(Math.min(...v)):"Consulte"};
+ const soma=()=>ped.reduce((s,a)=>s+(preco(a)||0)*a.q,0);
+
+ function base_(){$("#app").innerHTML=`<header class="${card.capa?"tem":""}">${card.capa?`<img class="capa" src="${E(srcImg(D,card.capa))}" alt="" onerror="this.remove()">`:""}<div class="f">${card.logo?`<img class="logo" src="${E(srcImg(D,card.logo))}" alt="" onerror="this.remove()">`:""}<h1>${E(card.loja||card.nome)}</h1>${card.loja&&card.nome&&card.nome!==card.loja?`<p>${E(card.nome)}</p>`:""}${MESA!==null?`<span class="selo">Mesa ${E(MESA)}</span>`:(tipo0==="retirada"?'<span class="selo">Retirada no local</span>':"")}${card.horario?`<small>${E(card.horario)}</small>`:""}</div></header>
+  <nav aria-label="Categorias"><div class="f">${cats.map((c,i)=>`<a href="#c${i}">${E(c.nome)}</a>`).join("")}</div></nav>
+  <main class="f">${ok?"":'<div class="aviso">Pedidos pelo celular indisponíveis no momento. Faça o seu pedido no balcão.</div>'}${cats.map((c,i)=>`<section><h2 id="c${i}">${E(c.nome)}</h2>${c.itens.map((x,j)=>{const im=srcImg(D,x.img),falta=x.falta||!ok;return`<button class="item" data-i="${i},${j}" ${falta?"disabled":""}><div class="tx">${x.selo?`<span class="sl">${E(x.selo)}</span>`:""}<b>${E(x.nome)}</b>${x.desc?`<span class="ds">${E(x.desc)}</span>`:""}<span class="pr">${x.falta?"Esgotado":(!Array.isArray(x.precos)&&x.promo>0&&x.promo<x.preco?`<s>${R(x.preco)}</s>`:"")+menor(x)}</span></div>${im?`<img src="${E(im)}" alt="" loading="lazy" onerror="this.remove()">`:""}</button>`}).join("")}</section>`).join("")}</main>
+  <footer><div class="f">${E(card.loja||card.nome)}${card.endereco?" · "+E(card.endereco):""}${card.rodape?"<br>"+E(card.rodape):""}</div></footer>
+  <button class="bt" id="barra" hidden></button><dialog id="folha" aria-label="Pedido"></dialog>`;barra()}
  function barra(){const b=$("#barra"),n=ped.reduce((s,a)=>s+a.q,0);b.hidden=!n;b.innerHTML=`<span>Ver pedido (${n})</span><span>${R(soma())}</span>`}
  const X='<button class="fecha" data-f aria-label="Fechar">×</button>';
  function mostra(h){const d=$("#folha"),y=d.open?d.scrollTop:0;d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=y}
- function item(){const c=C.cats[at.c],i=c.itens[at.i],p=preco(at),op=(tp,n,v,on,t,pr)=>`<label class="op"><input type="${tp}" name="${n}" value="${v}" ${on?"checked":""}><span>${E(t)}</span>${pr?`<b>${pr}</b>`:""}</label>`;
-  mostra(X+`<h3>${E(i.n)}</h3>${i.d?`<p class="ap">${E(i.d)}</p>`:""}${c.tam.length?`<h4>Tamanho</h4>${c.tam.map((t,k)=>op("radio","t",k,at.t===k,t,i.p[k]===null?"Consulte":R(i.p[k]))).join("")}`:""}
-  ${c.meio?`<h4>Meio a meio</h4><p class="ap">Vale o preço do sabor mais caro.</p><select class="cx" name="m" aria-label="Segundo sabor"><option value="">Inteira de ${E(i.n)}</option>${c.itens.map((x,k)=>k===at.i?"":`<option value="${k}" ${at.m===k?"selected":""}>Metade ${E(x.n)}</option>`).join("")}</select>`:""}
-  ${c.extras.length?`<h4>${E(c.ex)}</h4>${c.gratis&&!c.um?`<p class="ap">${c.gratis} ${c.gratis>1?"inclusos":"incluso"}. Os outros são cobrados.</p>`:""}${c.um?op("radio","x","",!at.x.length,"Sem "+c.ex.toLowerCase()):""}${c.extras.map((x,k)=>op(c.um?"radio":"checkbox","x",k,at.x.includes(k),x.n,x.p?"+ "+R(x.p):"")).join("")}`:""}
+ function opc(tp,n,v,on,t,pr,off){return`<label class="op" ${off?'style="opacity:.45"':""}><input type="${tp}" name="${n}" value="${v}" ${on?"checked":""} ${off?"disabled":""}><span>${E(t)}</span>${pr?`<b>${pr}</b>`:""}</label>`}
+ function item(){const c=cats[at.c],i=c.itens[at.i],p=preco(at),im=srcImg(D,i.img);
+  mostra(X+(im?`<img class="hero" src="${E(im)}" alt="" onerror="this.remove()">`:"")+`<div class="cor"><h3>${E(i.nome)}</h3>${i.desc?`<p class="ap" style="margin-top:6px">${E(i.desc)}</p>`:""}
+  ${c.tam.length?`<h4>Tamanho</h4>${c.tam.map((t,k)=>opc("radio","t",k,at.t===k,t,i.precos&&i.precos[k]!=null?R(i.precos[k]):"Indisponível",!(i.precos&&i.precos[k]!=null))).join("")}`:""}
+  ${c.meio?`<h4>Meio a meio</h4><p class="ap">Vale o preço do sabor mais caro.</p><select class="cx" name="m" aria-label="Segundo sabor"><option value="">Inteira de ${E(i.nome)}</option>${c.itens.map((x,k)=>k===at.i?"":`<option value="${k}" ${at.m===k?"selected":""}>Metade ${E(x.nome)}</option>`).join("")}</select>`:""}
+  ${c.extras.length?`<h4>${E(c.exNome||"Adicionais")}</h4>${c.exGratis&&!c.exUm?`<p class="ap">${c.exGratis} ${c.exGratis>1?"inclusos":"incluso"}. Os outros são cobrados.</p>`:""}${c.exUm?opc("radio","x","",!at.x.length,"Sem "+(c.exNome||"adicionais").toLowerCase()):""}${c.extras.map((x,k)=>opc(c.exUm?"radio":"checkbox","x",k,at.x.includes(k),x.n,x.p?"+ "+R(x.p):"")).join("")}`:""}
   <label class="ro">Observação<input class="cx" name="o" maxlength="120" value="${E(at.o)}" placeholder="Ex.: sem cebola"></label>
-  <div class="qt"><button data-q="-1" aria-label="Diminuir">−</button><b>${at.q}</b><button data-q="1" aria-label="Aumentar">+</button></div><button class="bt" data-ad>Adicionar${p===null?"":" · "+R(p*at.q)}</button>`)}
- function cesta(erro){if(!ped.length){$("#folha").close();return}const ent=f.modo==="entrega",tx=ent&&C.taxa?C.taxa:0,rd=(n,v,t)=>`<label class="op"><input type="radio" name="${n}" value="${v}" ${f[n]===v?"checked":""}><span>${t}</span></label>`,cp=(n,t,p)=>`<label class="ro">${t}<input class="cx" name="${n}" maxlength="160" value="${E(f[n])}" placeholder="${p||""}"></label>`;
-  mostra(X+`<h3>Seu pedido</h3>${ped.map((a,k)=>`<div class="li"><b>${a.q}x ${E(nome(a))}</b><b>${preco(a)===null?"Consulte":R(preco(a)*a.q)}</b><span>${E(det(a))}</span><button data-r="${k}" aria-label="Remover ${E(nome(a))}">Remover</button></div>`).join("")}
-  <h4>Como receber</h4>${M===null?"":rd("modo","mesa",M?"Comer aqui, mesa "+E(M):"Comer aqui")}${rd("modo","entrega","Entrega"+(C.taxa!==null?(C.taxa?" (+ "+R(C.taxa)+")":" grátis"):""))}${rd("modo","retirada","Retirar no local")}
-  ${cp("nome","Seu nome")}${f.modo==="mesa"&&!M?cp("mesa","Número da mesa"):""}${ent?cp("end","Endereço com número e bairro"):""}<h4>Pagamento</h4>${rd("pag","Pix","Pix")}${rd("pag","Cartão","Cartão")}${rd("pag","Dinheiro","Dinheiro")}${f.pag==="Dinheiro"?cp("troco","Troco para quanto?","Opcional"):""}
-  <div class="tot"><span>Total</span><span>${R(soma()+tx)}</span></div>${conf()?'<p class="ap">Há itens com preço a confirmar.</p>':""}${ent&&C.taxa===null?'<p class="ap">A taxa de entrega é combinada no WhatsApp.</p>':""}<p class="erro" role="alert">${erro||""}</p><button class="bt" data-env>Enviar pelo WhatsApp</button><button class="bt2" data-f>Adicionar mais itens</button>`)}
- function texto(){const ent=f.modo==="entrega",tx=ent&&C.taxa?C.taxa:0;return["*Pedido pelo cardápio*","Nome: "+f.nome.trim(),"",...ped.map(a=>{const p=preco(a),d=det(a);return`${a.q}x ${nome(a)}: ${p===null?"preço a confirmar":R(p*a.q)}${d?"\n   "+d:""}`}),"",ent?"Entrega: "+(f.end||"").trim():f.modo==="mesa"?"*Mesa: "+f.mesa.trim()+"*":"Retirada no local",...(ent?["Taxa de entrega: "+(C.taxa===null?"a combinar":C.taxa?R(C.taxa):"grátis")]:[]),"Pagamento: "+f.pag+(f.pag==="Dinheiro"&&(f.troco||"").trim()?", troco para "+f.troco.trim():""),"*Total: "+R(soma()+tx)+(conf()?" + itens a confirmar":"")+"*"].join("\n")}
- document.onclick=e=>{const a=e.target.closest("a[href^='#']");if(a){e.preventDefault();const o=$(a.getAttribute("href"));if(o)o.scrollIntoView({behavior:"smooth"});return}if(e.target.id==="folha"&&e.detail){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)e.target.close();return}
-  const b=e.target.closest("button");if(!b)return;const D=b.dataset;
-  if(D.i){const[c,i]=D.i.split(",").map(Number);const p=C.cats[c].itens[i].p,t=p.findIndex(v=>v!==null);at={c,i,t:t<0?0:t,m:"",x:[],o:"",q:1};item()}
-  else if("f" in D)$("#folha").close();else if(D.q){at.q=Math.min(50,Math.max(1,at.q+ +D.q));item()}
-  else if("ad" in D){ped.push(at);at=null;$("#folha").close();barra()}
-  else if(b.id==="barra")cesta();else if(D.r){ped.splice(D.r,1);barra();cesta()}
-  else if("env" in D){if(!(f.nome||"").trim())return cesta("Preencha o seu nome.");if(f.modo==="mesa"&&!f.mesa.trim())return cesta("Preencha o número da mesa.");if(f.modo==="entrega"&&!(f.end||"").trim())return cesta("Preencha o endereço da entrega.");if(!C.zap)return cesta("O WhatsApp do comércio ainda não foi preenchido.");window.open("https://wa.me/"+C.zap+"?text="+encodeURIComponent(texto()),"_blank","noopener")}};
+  <div class="qt"><button data-q="-1" aria-label="Diminuir">−</button><b>${at.q}</b><button data-q="1" aria-label="Aumentar">+</button></div><button class="bt" data-ad ${p===null?"disabled":""}>Adicionar${p===null?"":" · "+R(p*at.q)}</button></div>`)}
+ function cesta(erro){if(!ped.length){$("#folha").close();return}const eEnt=f.modo==="entrega",tx=eEnt&&taxa?taxa:0;
+  const rd=(n,v,t)=>`<label class="op"><input type="radio" name="${n}" value="${v}" ${f[n]===v?"checked":""}><span>${t}</span></label>`,cp=(n,t,p,max)=>`<label class="ro">${t}<input class="cx" name="${n}" maxlength="${max||160}" value="${E(f[n])}" placeholder="${E(p||"")}"></label>`;
+  mostra(X+`<div class="cor"><h3>Seu pedido</h3>${ped.map((a,k)=>`<div class="li"><b>${a.q}x ${E(nomeIt(a))}</b><b>${R(preco(a)*a.q)}</b><span>${E(det(a))}</span><button data-r="${k}" aria-label="Remover">Remover</button></div>`).join("")}
+  <h4>Como receber</h4>${rd("modo","mesa",MESA!==null&&MESA?"Comer aqui, mesa "+E(MESA):"Comer aqui")}${rd("modo","retirada","Retirar no local")}${ent?rd("modo","entrega","Entrega"+(taxa===null?" (taxa combinada no WhatsApp)":(taxa?" (+ "+R(taxa)+")":" grátis"))):""}
+  ${cp("nome","Seu nome","",60)}${f.modo==="mesa"&&!MESA?cp("mesa","Número da mesa","",12):""}${eEnt?cp("end","Endereço com número e bairro"):""}
+  <h4>Pagamento</h4>${rd("pag","Pix","Pix")}${rd("pag","Cartão","Cartão")}${rd("pag","Dinheiro","Dinheiro")}${f.pag==="Dinheiro"?cp("troco","Troco para quanto?","Opcional",20):""}
+  <div class="tot"><span>Total</span><span>${R(soma()+tx)}</span></div>${eEnt&&taxa===null?'<p class="ap">A taxa de entrega é combinada no WhatsApp.</p>':""}<p class="erro" role="alert">${E(erro||"")}</p>
+  <button class="bt" data-env>Enviar pelo WhatsApp</button><button class="bt2" data-f>Adicionar mais itens</button></div>`)}
+ function texto(){const eEnt=f.modo==="entrega",tx=eEnt&&taxa?taxa:0;
+  return["*Pedido pelo cardápio"+(pdv.nome?" — "+pdv.nome:"")+"*","Nome: "+f.nome.trim(),"",...ped.map(a=>{const d=det(a);return`${a.q}x ${nomeIt(a)}: ${R(preco(a)*a.q)}${d?"\n   "+d:""}`}),"",eEnt?"Entrega: "+f.end.trim():f.modo==="mesa"?"*Mesa: "+f.mesa.trim()+"*":"Retirada no local",...(eEnt?["Taxa de entrega: "+(taxa===null?"a combinar":taxa?R(taxa):"grátis")]:[]),"Pagamento: "+f.pag+(f.pag==="Dinheiro"&&f.troco.trim()?", troco para "+f.troco.trim():""),"*Total: "+R(soma()+tx)+(eEnt&&taxa===null?" + taxa de entrega":"")+"*"].join("\n")}
+ document.onclick=e=>{const a=e.target.closest("a[href^='#']");if(a){e.preventDefault();const o=$(a.getAttribute("href"));if(o)o.scrollIntoView({behavior:"smooth"});return}
+  if(e.target.id==="folha"&&e.detail){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)e.target.close();return}
+  const b=e.target.closest("button");if(!b)return;const Dd=b.dataset;
+  if(Dd.i){if(!ok)return;const[c,i]=Dd.i.split(",").map(Number),it=cats[c].itens[i],t=Array.isArray(it.precos)?it.precos.findIndex(v=>+v>0):0;at={c,i,t:t<0?0:t,m:"",x:[],o:"",q:1};item()}
+  else if("f" in Dd)$("#folha").close();else if(Dd.q){at.q=Math.min(50,Math.max(1,at.q+ +Dd.q));item()}
+  else if("ad" in Dd){ped.push(at);at=null;$("#folha").close();barra()}
+  else if(b.id==="barra")cesta();else if(Dd.r){ped.splice(Dd.r,1);barra();cesta()}
+  else if("env" in Dd){if(!f.nome.trim())return cesta("Preencha o seu nome.");if(f.modo==="mesa"&&!f.mesa.trim())return cesta("Preencha o número da mesa.");if(f.modo==="entrega"&&!f.end.trim())return cesta("Preencha o endereço da entrega.");if(!zap)return cesta("O WhatsApp do estabelecimento ainda não foi cadastrado.");window.open("https://wa.me/"+fone55(zap)+"?text="+encodeURIComponent(texto()),"_blank","noopener")}};
  const muda=e=>{const t=e.target,n=t.name;if(!n)return;if(["nome","end","troco","mesa"].includes(n)){f[n]=t.value;return}if(n==="o"){at.o=t.value;return}if(e.type!=="change")return;
-  if(n==="modo"||n==="pag"){f[n]=t.value;cesta()}else if(n==="t"){at.t=+t.value;item()}else if(n==="m"){at.m=t.value===""?"":+t.value;item()}else if(n==="x"){const c=C.cats[at.c];if(c.um)at.x=t.value===""?[]:[+t.value];else{const v=+t.value;at.x=t.checked?[...at.x,v]:at.x.filter(y=>y!==v)}item()}const z=document.querySelector(`#folha [name="${n}"][value="${t.value}"]`);if(z)z.focus()};
- document.oninput=muda;document.onchange=muda;base();
- return{troca(n){C=n;ped=[];const y=scrollY;base();scrollTo(0,y)},texto,_:()=>({ped,f,at})}})({"logo":"logo.jpg","capa":"capa.jpg","nome":"Dito`s Lanches","art":"da","zap":"5527999205156","sobre":"Faça Seu Pedido Aqui, Aguardamos Ele Via Whatsapp","horario":"Funcionamos: QUARTA A DOMINGO DAS 17:00h ÀS 23:00h / Fechamos SEGUNDA E TERÇA-FEIRA","endereco":"RUA OCTÁVIO BOROTO 56","taxa":5,"previa":false,"cats":[{"nome":"HAMBUGUERS","tam":[],"meio":false,"itens":[{"n":"X-TUDO TRADICIONAL","d":"Pão, Bife Industrializado, Queijo, Presunto, Ovo, Bacon, Salada, Milho e Bata Palha","p":[25]},{"n":"HAMBURGUER TRADICIONAL","d":"Pão, Bife Industrializado, Salada, Milho Verde e Batata Palha","p":[14]}],"ex":"Adicionais","um":false,"gratis":0,"extras":[{"n":"Bacon Extra","p":5},{"n":"Ovo Extra","p":5},{"n":"Queijo Extra","p":2},{"n":"Presunto Extra","p":2},{"n":"Maionese Caseira Extra","p":2}]},{"nome":"BEBIDAS","tam":[],"meio":false,"itens":[{"n":"Coca Cola 600 Ml","d":"","p":[8]},{"n":"Guaraná Kuat 600 Ml","d":"","p":[8]}],"ex":"Adicionais","um":false,"gratis":0,"extras":[]}]})</script></body></html>
+  if(n==="modo"||n==="pag"){f[n]=t.value;cesta()}else if(n==="t"){at.t=+t.value;item()}else if(n==="m"){at.m=t.value===""?"":+t.value;item()}
+  else if(n==="x"){const c=cats[at.c];if(c.exUm)at.x=t.value===""?[]:[+t.value];else{const v=+t.value;at.x=t.checked?[...at.x,v]:at.x.filter(y=>y!==v)}item()}};
+ document.oninput=muda;document.onchange=muda;base_()}
+</script>
+</body>
+</html>

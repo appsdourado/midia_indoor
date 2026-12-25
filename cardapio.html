@@ -112,8 +112,10 @@ const fone55=n=>{let d=dig(n).replace(/^0+/,"");return d.length<=11?"55"+d:d};
 const urlFull=u=>{u=String(u||"").trim();return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 
 /* ---- páginas: mesma regra do index.html (cardPag). Seção em grade: até "capP" itens por tela; combos: 4 por tela ---- */
+const ceVal=i=>Array.isArray(i.precos)?i.precos.some(x=>+x>0):+i.preco>0;
+const ceMin=i=>{const v=Array.isArray(i.precos)?i.precos.filter(x=>+x>0):(+i.preco>0?[+i.preco]:[]);return v.length?Math.min(...v):0};
 function cardPag(c,p,capP){
- const S=(c.secoes||[]).filter(s=>s.on!==false&&(!p.cardapioEsc||(p.cardapioSel||[]).includes(s.id))).map(s=>Object.assign({},s,{itens:(s.itens||[]).filter(i=>i.on!==false&&String(i.nome||"").trim()&&+i.preco>0)})).filter(s=>s.itens.length);
+ const S=(c.secoes||[]).filter(s=>s.on!==false&&(!p.cardapioEsc||(p.cardapioSel||[]).includes(s.id))).map(s=>Object.assign({},s,{itens:(s.itens||[]).filter(i=>i.on!==false&&String(i.nome||"").trim()&&ceVal(i))})).filter(s=>s.itens.length);
  const P=[];S.forEach(s=>{const cap=s.tipo==="combos"?4:capP,n=Math.ceil(s.itens.length/cap);for(let k=0;k<n;k++)P.push({s,itens:s.itens.slice(k*cap,(k+1)*cap),parte:k,partes:n})});return P}
 
 function aviso(t,s){$("#titulo").textContent=t;$("#conteudo").innerHTML='<div style="margin:auto;text-align:center;font-size:1.1rem;font-weight:700;color:#cbd5e1;max-width:36rem">'+s+'</div>';$("#total").textContent="0";$("#atual").textContent="0"}
@@ -124,12 +126,12 @@ function fotoEl(D,it,ico){const f=document.createElement("div");f.className="fot
  return f}
 
 function cartao(D,s,it,combo){
- const promo=it.promo>0&&it.promo<it.preco&&!it.falta,c=document.createElement("div");c.className=(combo?"combo":"item")+(promo?" promo":"")+(it.falta?" falta":"");
+ const tamanhos=Array.isArray(it.precos),promo=!tamanhos&&it.promo>0&&it.promo<it.preco&&!it.falta,c=document.createElement("div");c.className=(combo?"combo":"item")+(promo?" promo":"")+(it.falta?" falta":"");
  const f=fotoEl(D,it,s.ico&&I[s.ico]?s.ico:(combo?"combo":"geral"));
  const selo=it.falta?"Esgotado":(String(it.selo||"").trim()||(promo?"Oferta":""));if(selo){const sl=document.createElement("span");sl.className="selo"+((promo||it.falta)&&!it.selo?" of":"");sl.textContent=selo;(combo?c:f).append(sl)}
  const nm=document.createElement("h2");nm.className="nome";nm.textContent=it.nome;
  const ds=document.createElement("p");ds.className="desc";ds.textContent=it.desc||"";
- const pr=document.createElement("div");pr.className="preco";if(promo){const o=document.createElement("s");o.textContent=brl(it.preco);pr.append(o)}const b=document.createElement("b");b.textContent=brl(promo?it.promo:it.preco);pr.append(b);
+ const pr=document.createElement("div");pr.className="preco";if(promo){const o=document.createElement("s");o.textContent=brl(it.preco);pr.append(o)}if(tamanhos&&it.precos.filter(x=>+x>0).length>1){const o=document.createElement("s");o.textContent="a partir de";pr.append(o)}const b=document.createElement("b");b.textContent=brl(tamanhos?ceMin(it):(promo?it.promo:it.preco));pr.append(b);
  if(combo){const info=document.createElement("div");info.className="info";info.append(nm);if(it.desc)info.append(ds);info.append(pr);c.append(f,info)}
  else{c.append(f,nm,ds,pr)}
  return c}
@@ -158,7 +160,10 @@ function pagina(P,i,seg,D,anima){
  if(card.horario){const h=$("#horario");h.innerHTML=RELOGIO;const sp=document.createElement("span");sp.textContent=card.horario;h.append(sp);h.style.display="flex"}
  /* QR Codes de pedido: WhatsApp do PDV com mensagem pronta (padrão) e/ou link online (iFood, cardápio online) */
  const QR=[],zap=dig(pdv.cardapioZap||pdv.zapAt);
- if(card.pedidoZap!==false&&zap){const m=(String(card.msgPedido||"").trim()||"Olá! Quero fazer um pedido pelo cardápio da TV.").replace(/\{pdv\}/gi,pdv.nome||"").replace(/\{loja\}/gi,card.loja||card.nome||"").slice(0,160);
+ /* cardápio inteligente (pedido pelo celular): ativo por padrão; bloqueado se a mensalidade vencer */
+ const ci=pdv.id&&pdv.ciOn!==false&&(!pdv.ciCobrar||(!!pdv.ciInicio&&Math.ceil((new Date(pdv.ciInicio+"T00:00:00").getTime()+(+pdv.ciDias>0?+pdv.ciDias:30)*864e5-Date.now())/864e5)>0));
+ if(ci)QR.push({link:new URL("pedido.html",location.href).href.split("?")[0]+"?pdv="+encodeURIComponent(pdv.id)+"&origem=tela",txt:card.ciTxt||"Peça pelo celular"});
+ if(!ci&&card.pedidoZap!==false&&zap){const m=(String(card.msgPedido||"").trim()||"Olá! Quero fazer um pedido pelo cardápio da TV.").replace(/\{pdv\}/gi,pdv.nome||"").replace(/\{loja\}/gi,card.loja||card.nome||"").slice(0,160);
   QR.push({link:"https://wa.me/"+fone55(zap)+"?text="+encodeURIComponent(m),txt:card.zapTxt||"Peça pelo WhatsApp"})}
  const lk=urlFull(card.linkPedido);if(lk)QR.push({link:lk,txt:card.linkTxt||"Peça online"});
  if(QR.length)$("#rail").style.display="flex";
