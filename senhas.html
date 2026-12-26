@@ -64,7 +64,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
     <div class="relogio"><div id="hora">--:--</div><div id="data">--</div></div>
   </div>
   <div class="corpo" id="corpo">
-    <div id="atual"><div class="rot">Senha</div><div id="codigo">---</div><div id="tipo">Aguardando chamadas</div><div id="guiche"><small>Guichê</small><b id="gnum">-</b></div></div>
+    <div id="atual"><div class="rot">Senha</div><div id="codigo">---</div><div id="tipo">Aguardando chamadas</div><div id="guiche"><small id="grot">Guichê</small><b id="gnum">-</b></div></div>
     <div class="lado"><div class="ant vazio" id="a1"></div><div class="ant vazio" id="a2"></div></div>
   </div>
   <div class="pie"><div id="esperas"></div><div id="qrWrap"><div id="qrBox"></div><div id="qrTxt">Retire sua senha pelo celular</div></div></div>
@@ -76,6 +76,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
 /* Painel de senhas (TV do PDV). Lê o cadastro do Mídia Indoor (?pdv=ID) e o servidor de senhas (endereço em Administrador, ou &s=).
    Toca um sinal e fala a senha e o guichê a cada nova chamada. &modo=chamada é usado na janela que aparece sobre a programação. */
 const $=s=>document.querySelector(s);
+const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"}};
+let RT=ROT.guiche;const setRot=c=>{RT=ROT[c&&c.rotulo]||ROT.guiche};
 const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
 const ICO='<svg viewBox="0 0 24 24"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M12 7v12" stroke-dasharray="2 2"/></svg>';
 const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
@@ -102,7 +104,7 @@ function falar(txt){
   const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;let iniciou=false;u.onstart=()=>{iniciou=true};
   const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);
   setTimeout(()=>{if(!iniciou)vozInternet(txt)},1500)}catch(e){vozInternet(txt)}}
-function textoVoz(a,g){const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=(m[1]||"").split("").join(" "),num=m[2]?parseInt(m[2],10):"";return"Senha "+letras+" "+num+(g>1?", guichê "+a.guiche:"")}
+function textoVoz(a,g){const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=(m[1]||"").split("").join(" "),num=m[2]?parseInt(m[2],10):"";return"Senha "+letras+" "+num+(g>1?", "+RT.s+" "+a.guiche:"")}
 /* fila de anúncios: se duas chamadas chegarem juntas (guichês diferentes), as duas são faladas, uma depois da outra */
 let filaVoz=[],falando=false;
 function anunciar(a,g){filaVoz.push([a,g]);if(!falando)proximaVoz()}
@@ -113,14 +115,14 @@ function corTipo(id){return(tiposMap[id]||{}).cor||"#2563eb"}
 function nomeTipo(id){return(tiposMap[id]||{}).nome||""}
 function fmtCod(c){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:(c||"---")}
 function desenha(e){
- const g=e.cfg.guiches,A=$("#atual");
+ setRot(e.cfg);$("#grot").textContent=RT.S;const g=e.cfg.guiches,A=$("#atual");
  tiposMap={};e.cfg.tipos.forEach(t=>tiposMap[t.id]=t);
  if(e.atual){const cor=corTipo(e.atual.tipo);document.documentElement.style.setProperty("--cs",cor);$("#codigo").textContent=fmtCod(e.atual.codigo);ajusta();$("#tipo").textContent=nomeTipo(e.atual.tipo);
   $("#guiche").style.display=g>1?"flex":"none";$("#gnum").textContent=e.atual.guiche}
  else{$("#codigo").textContent="---";$("#tipo").textContent="Aguardando chamadas";$("#guiche").style.display="none"}
  [["#a1",0],["#a2",1]].forEach(([s,i])=>{const el=$(s),a=e.anteriores[i];if(!a){el.className="ant vazio";el.innerHTML='<div class="rot">Anterior</div><div class="cod">---</div>';return}
   el.className="ant";el.innerHTML="";const r=document.createElement("div");r.className="rot";r.textContent="Anterior";const c=document.createElement("div");c.className="cod";c.textContent=fmtCod(a.codigo);
-  const t=document.createElement("div");t.className="tp";t.textContent=nomeTipo(a.tipo);t.style.color=corTipo(a.tipo);el.append(r,c,t);if(g>1){const gu=document.createElement("div");gu.className="gu";gu.textContent="Guichê "+a.guiche;el.append(gu)}});
+  const t=document.createElement("div");t.className="tp";t.textContent=nomeTipo(a.tipo);t.style.color=corTipo(a.tipo);el.append(r,c,t);if(g>1){const gu=document.createElement("div");gu.className="gu";gu.textContent=RT.S+" "+a.guiche;el.append(gu)}});
  const ES=$("#esperas");ES.innerHTML="";e.cfg.tipos.forEach(t=>{const c=document.createElement("div");c.className="chip";const i=document.createElement("i");i.style.background=t.cor;const n=document.createElement("span");n.textContent=t.nome;const b=document.createElement("b");b.textContent=e.espera[t.id]||0;c.append(i,n,b);ES.append(c)});
 }
 /* a senha cabe sempre numa linha: reduz a fonte se o código for longo */

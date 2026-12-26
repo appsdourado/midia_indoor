@@ -48,6 +48,9 @@ const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
 const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 const S=baseUrl(Q.get("s"));
+
+const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"}};
+let RT=ROT.guiche;const setRot=c=>{RT=ROT[c&&c.rotulo]||ROT.guiche};
 const K="mi_gui_"+ID;let pin=localStorage.getItem(K+"_pin")||"",guiche=+localStorage.getItem(K+"_g")||1,cfg=null,dados=null,ocupado=false;
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function fmt(c){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:c}
@@ -57,12 +60,12 @@ async function api(acao,corpo){const r=await fetch(S+"/fila/"+encodeURIComponent
 function telaPin(erro){$("#app").innerHTML=`<div class="card"><h2>Acesso do guichê</h2><p class="vazio" style="margin-bottom:10px">Digite o PIN do guichê, que está no painel administrativo.</p><input id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="msg" id="msg">${E(erro||"")}</div><button class="grande" style="background:#2563eb" onclick="entrar()">Entrar</button></div>`;$("#pin").focus();$("#pin").onkeydown=e=>{if(e.key==="Enter")entrar()}}
 async function entrar(){pin=$("#pin").value.replace(/\D/g,"");if(!pin)return msg("Digite o PIN");const r=await api("fila");if(r.s===200&&r.j.ok){localStorage.setItem(K+"_pin",pin);aplicar(r.j);monta();ciclo()}else{pin="";telaPin(r.j.erro||"Não foi possível entrar")}}
 function sair(){localStorage.removeItem(K+"_pin");pin="";telaPin()}
-function aplicar(j){dados=j;cfg=j.cfg;if(guiche>cfg.guiches)guiche=1;$("#sub").textContent=(Q.get("n")?Q.get("n")+" · ":"")+cfg.guiches+(cfg.guiches>1?" guichês":" guichê")}
+function aplicar(j){dados=j;cfg=j.cfg;setRot(cfg);if(guiche>cfg.guiches)guiche=1;$("#sub").textContent=(Q.get("n")?Q.get("n")+" · ":"")+cfg.guiches+" "+(cfg.guiches>1?RT.pl:RT.s)}
 function minha(){return(dados.emAtendimento||[]).find(x=>x.guiche===guiche)}
 function monta(){
  const g=[];for(let i=1;i<=cfg.guiches;i++)g.push(`<button class="${i===guiche?"on":""}" onclick="escolhe(${i})">${i}</button>`);
- $("#app").innerHTML=`${cfg.guiches>1?`<div class="card"><h2>Seu guichê</h2><div class="gb">${g.join("")}</div></div>`:""}
- <div class="card" id="atual"><h2>Em atendimento${cfg.guiches>1?" no guichê "+guiche:""}</h2><div id="cod">---</div><div id="tp"></div></div>
+ $("#app").innerHTML=`${cfg.guiches>1?`<div class="card"><h2>${RT.seu} ${RT.s}</h2><div class="gb">${g.join("")}</div></div>`:""}
+ <div class="card" id="atual"><h2>Em atendimento${cfg.guiches>1?" "+RT.no+" "+RT.s+" "+guiche:""}</h2><div id="cod">---</div><div id="tp"></div></div>
  <button class="grande" id="bchamar" onclick="chamar()">📢 Chamar próxima senha</button>
  <div class="dois"><button class="sec" id="brep" onclick="rechamar()">🔁 Chamar de novo</button><button class="sec v" id="bat" onclick="finalizar('atendida')">✅ Atendida</button></div>
  <div class="dois" style="grid-template-columns:1fr"><button class="sec r" id="baus" onclick="finalizar('ausente')">🚫 Não compareceu</button></div>
