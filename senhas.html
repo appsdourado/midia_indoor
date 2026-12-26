@@ -97,7 +97,7 @@ function sinal(){const c=ctxAudio();if(!c)return;if(c.state==="suspended")c.resu
 function vozInternet(txt){try{const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q="+encodeURIComponent(txt));const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function falar(txt){
  try{const A=window.AppInventor||(window.parent&&window.parent.AppInventor)||(window.top&&window.top.AppInventor);
-  if(A&&typeof A.setWebViewString==="function"){A.setWebViewString(txt+"|"+Date.now());return}}catch(e){}
+  if(A&&typeof A.setWebViewString==="function"){window.__vn=(window.__vn||0)+1;A.setWebViewString(txt+(window.__vn%2?".":".."));return}}catch(e){}
  try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){vozInternet(txt);return}
   const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;let iniciou=false;u.onstart=()=>{iniciou=true};
   const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);
