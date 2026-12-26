@@ -34,6 +34,8 @@ input{width:100%;background:#0b1020;border:1px solid #334155;border-radius:12px;
 .tt i{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px}
 .msg{min-height:22px;margin-top:10px;text-align:center;font-weight:700;color:#fbbf24}
 .link{background:none;color:#94a3b8;text-decoration:underline;font-weight:600;font-size:14px;margin-top:18px;display:block;width:100%}
+.rel .tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.rel .tot div{background:#0b1020;border:1px solid #243052;border-radius:12px;padding:10px;text-align:center}.rel .tot b{display:block;font-size:30px;line-height:1.1}.rel .tot span{font-size:12px;color:#94a3b8}
+.rel table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.rel td,.rel th{padding:6px 4px;text-align:right;border-bottom:1px solid #243052}.rel td:first-child,.rel th:first-child{text-align:left}.rel th{color:#94a3b8;font-weight:600;font-size:12px}.rel i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .vazio{color:#94a3b8;font-size:14px}
 </style>
 </head>
@@ -71,13 +73,23 @@ function monta(){
  <div class="dois" style="grid-template-columns:1fr"><button class="sec r" id="baus" onclick="finalizar('ausente')">🚫 Não compareceu</button></div>
  <div class="msg" id="msg"></div>
  <div class="card"><h2>Na fila agora</h2><div id="fila"></div></div>
+ <div class="card rel"><h2>Relatório do dia — ${RT.s} <span id="rg">${guiche}</span></h2><div id="rel"></div></div>
  <button class="link" onclick="sair()">Sair deste guichê</button>`;desenha()}
 function tp(id){return cfg.tipos.find(t=>t.id===id)||{nome:"",cor:"#2563eb",codigo:""}}
 function desenha(){
  if(!$("#cod"))return;const m=minha();$("#cod").textContent=m?fmt(m.codigo):"---";const t=m?tp(m.tipo):null;const e=$("#tp");e.textContent=t?t.nome:"Nenhuma senha";e.style.color=t?t.cor:"#94a3b8";e.style.borderColor=t?t.cor:"#334155";
  $("#brep").disabled=!m;$("#bat").disabled=!m;$("#baus").disabled=!m;
  const esp=dados.espera||[];const porTipo={};esp.forEach(s=>(porTipo[s.tipo]=porTipo[s.tipo]||[]).push(s));
- $("#fila").innerHTML=cfg.tipos.map(t=>{const l=porTipo[t.id]||[];return`<div class="tt"><span><i style="background:${t.cor}"></i>${E(t.nome)}</span><span>${l.length}</span></div>${l.length?`<div class="fila">${l.slice(0,24).map(s=>`<button style="--c:${t.cor}" onclick="chamarEsp(${s.id})">${E(fmt(s.codigo))}</button>`).join("")}</div>`:'<div class="vazio">Ninguém aguardando</div>'}`}).join("")+(esp.length?'<p class="vazio" style="margin-top:10px">Toque em uma senha para chamá-la agora, fora da ordem.</p>':"")}
+ relatorio();$("#fila").innerHTML=cfg.tipos.map(t=>{const l=porTipo[t.id]||[];return`<div class="tt"><span><i style="background:${t.cor}"></i>${E(t.nome)}</span><span>${l.length}</span></div>${l.length?`<div class="fila">${l.slice(0,24).map(s=>`<button style="--c:${t.cor}" onclick="chamarEsp(${s.id})">${E(fmt(s.codigo))}</button>`).join("")}</div>`:'<div class="vazio">Ninguém aguardando</div>'}`}).join("")+(esp.length?'<p class="vazio" style="margin-top:10px">Toque em uma senha para chamá-la agora, fora da ordem.</p>':"")}
+function relatorio(){
+ const el=$("#rel");if(!el)return;const R=dados.relatorio||[];const n=(g,t,e)=>R.filter(x=>x.guiche===g&&(t==null||x.tipo===t)&&x.estado===e).reduce((a,x)=>a+x.n,0);
+ const at=n(guiche,null,"atendida"),au=n(guiche,null,"ausente"),em=n(guiche,null,"chamada");
+ const rs=cfg.reset||"00:00";
+ let h=`<div class="tot"><div><b style="color:#22c55e">${at}</b><span>atendidas</span></div><div><b style="color:#ef4444">${au}</b><span>não compareceram</span></div></div>`;
+ h+=`<table><tr><th>Tipo</th><th>Atendidas</th><th>Não compar.</th></tr>`+cfg.tipos.map(t=>`<tr><td><i style="background:${t.cor}"></i>${E(t.nome)}</td><td>${n(guiche,t.id,"atendida")}</td><td>${n(guiche,t.id,"ausente")}</td></tr>`).join("")+`</table>`;
+ if(em)h+=`<p class="vazio" style="margin-top:8px">+ ${em} em atendimento agora (entra no total quando for finalizada).</p>`;
+ if(cfg.guiches>1){const ta=R.filter(x=>x.estado==="atendida").reduce((a,x)=>a+x.n,0),tu=R.filter(x=>x.estado==="ausente").reduce((a,x)=>a+x.n,0);h+=`<p class="vazio" style="margin-top:8px">Todos os ${RT.pl}: ${ta} atendidas · ${tu} não compareceram.</p>`}
+ h+=`<p class="vazio" style="margin-top:8px">Este relatório zera junto com as senhas, às ${E(rs)}.</p>`;el.innerHTML=h}
 function escolhe(i){guiche=i;localStorage.setItem(K+"_g",i);monta()}
 async function acao(nome,corpo,ok){if(ocupado)return;ocupado=true;document.querySelectorAll("button").forEach(b=>b.disabled=true);
  try{const r=await api(nome,corpo);if(r.s===401){sair();return}if(!r.j.ok&&r.j.erro)msg(r.j.erro);else if(ok)msg(ok(r.j))}catch(e){msg("Sem conexão com o servidor de senhas")}
