@@ -49,7 +49,7 @@ const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/
 const S=baseUrl(Q.get("s"));
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const TK="mi_sn_t_"+ID;let DEV=localStorage.getItem("mi_sn_dev");if(!DEV){DEV=Math.random().toString(36).slice(2,12);try{localStorage.setItem("mi_sn_dev",DEV)}catch(e){}}
-let cfg=null,minha=null,timer=null,avisouVez=false,audioOk=false,ctxA=null,wl=null,repet=0,tAviso=null,ultFrente=null;
+let cfg=null,minha=null,timer=null,avisouVez=false,indo=false,ultJ=null,audioOk=false,ctxA=null,wl=null,repet=0,tAviso=null,ultFrente=null;
 function ctxAudio(){if(!ctxA){try{ctxA=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ctxA}
 /* o toque do cliente (gerar a senha ou ligar o aviso) libera som, voz e mantém a tela acesa */
 function desbloquear(){const c=ctxAudio();if(c&&c.state==="suspended")c.resume();audioOk=true;
@@ -61,6 +61,8 @@ function falarTxt(t){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtte
 function vozSenha(s){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(s.codigo)||[];return"Senha "+(m[1]||"").split("").join(" ")+" "+(m[2]?parseInt(m[2],10):"")+". É a sua vez."+(cfg.guiches>1?" Guichê "+s.guiche+".":" Dirija-se ao atendimento.")}
 function alertarVez(s){sinal();setTimeout(()=>falarTxt(vozSenha(s)),1100);try{navigator.vibrate&&navigator.vibrate([400,200,400,200,800])}catch(e){}}
 function pararAviso(){clearInterval(tAviso);tAviso=null}
+/* "Estou indo": silencia o aviso e mostra a confirmação (a página se redesenha a cada 3 s, por isso o estado fica guardado) */
+function confirmarIndo(){indo=true;pararAviso();if(ultJ)tela(ultJ)}
 const fmt=c=>{const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:c};
 const tp=id=>(cfg&&cfg.tipos.find(t=>t.id===id))||{nome:"",cor:"#2563eb",codigo:""};
 async function get(p){const r=await fetch(S+"/fila/"+encodeURIComponent(ID)+p,{cache:"no-store"});let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}}
@@ -83,7 +85,7 @@ async function gerar(tipo){desbloquear();document.querySelectorAll(".tipo").forE
  try{const r=await post("/gerar",{tipo,dev:DEV});if(!r.j.ok){erro(r.j.erro||"Não foi possível gerar a senha.");return}minha=r.j.senha;try{localStorage.setItem(TK,JSON.stringify({id:minha.id}))}catch(e){}
   tela({senha:r.j.senha,pos:r.j.pos,atual:null});acompanhar()}catch(e){erro("Sem conexão. Tente novamente.")}}
 function tela(j){
- const s=j.senha,t=tp(s.tipo),pos=j.pos||{aFrente:0,naFila:0};
+ ultJ=j;const s=j.senha,t=tp(s.tipo),pos=j.pos||{aFrente:0,naFila:0};if(s.estado!=="chamada")indo=false;
  $("#titulo").textContent="Sua senha";$("#sub").textContent="";
  let corpo="";
  if(s.estado==="chamada"){corpo=`<div class="big">É a sua vez!</div><div class="big">${cfg.guiches>1?"Dirija-se ao guichê "+s.guiche:"Dirija-se ao atendimento"}</div>`}
@@ -91,12 +93,12 @@ function tela(j){
  else if(s.estado==="atendida"){corpo='<div class="big">Atendimento finalizado</div>'}
  else{corpo='<div class="big">Senha encerrada</div><p class="nota">Esta senha foi marcada como ausente. Gere uma nova senha se ainda precisar de atendimento.</p>'}
  const at=j.atual;
- $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${cfg.guiches>1?" · guichê "+at.guiche:""}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':`${s.estado==="chamada"?'<button class="btn" onclick="pararAviso();this.remove()">Estou indo</button>':""}<button class="btn2" onclick="desbloquear();this.textContent=\'🔔 Aviso sonoro ligado\'">${audioOk?"🔔 Aviso sonoro ligado":"🔔 Ativar aviso sonoro e manter a tela acesa"}</button><div class="mant">⚠ Mantenha esta tela aberta para acompanhar a sua senha.<br><span style="font-weight:600">Ela se atualiza sozinha e o celular avisa quando for a sua vez. Se fechar a página ou bloquear o celular, você não será avisado(a).</span></div>`}`;
+ $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${cfg.guiches>1?" · guichê "+at.guiche:""}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':`${s.estado==="chamada"?(indo?'<div class="mant" style="background:#14532d;border-color:#22c55e;color:#bbf7d0">✅ Certo! Aguardamos você'+(cfg.guiches>1?" no guichê "+s.guiche:"")+'.<br><span style="font-weight:600">O aviso sonoro foi silenciado.</span></div>':'<button class="btn" onclick="confirmarIndo()">Estou indo</button>'):""}<button class="btn2" onclick="desbloquear();this.textContent=\'🔔 Aviso sonoro ligado\'">${audioOk?"🔔 Aviso sonoro ligado":"🔔 Ativar aviso sonoro e manter a tela acesa"}</button><div class="mant">⚠ Mantenha esta tela aberta para acompanhar a sua senha.<br><span style="font-weight:600">Ela se atualiza sozinha e o celular avisa quando for a sua vez. Se fechar a página ou bloquear o celular, você não será avisado(a).</span></div>`}`;
  if(s.estado==="chamada"&&!avisouVez){avisouVez=true;document.title="É a sua vez! "+fmt(s.codigo);alertarVez(s);repet=0;pararAviso();tAviso=setInterval(()=>{if(repet++<2)alertarVez(s);else pararAviso()},9000)}
  if(s.estado==="espera"){if(ultFrente!==null&&ultFrente>0&&pos.aFrente===0){sinal(true);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}ultFrente=pos.aFrente}
  if(s.estado!=="chamada")pararAviso()
 }
-function nova(){try{localStorage.removeItem(TK)}catch(e){}minha=null;avisouVez=false;clearInterval(timer);iniciar()}
+function nova(){try{localStorage.removeItem(TK)}catch(e){}minha=null;avisouVez=false;indo=false;ultJ=null;clearInterval(timer);iniciar()}
 function acompanhar(){clearInterval(timer);timer=setInterval(async()=>{try{const s=await get("/senha/"+minha.id);if(!s.j.ok)return;if(!s.j.diaAtual){nova();return}minha=s.j.senha;tela(s.j)}catch(e){}},3000)}
 iniciar();
 </script>
