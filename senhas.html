@@ -150,7 +150,7 @@ function erroCiclo(m){if(primeira)aviso(m)}
  if(!ID)return aviso("Falta o PDV na tela (use ?pdv=ID).");
  if(!S)return aviso("Configure o endereço do servidor de senhas na aba Administrador.");
  $("#loja").textContent=pdv.nome||"Atendimento";document.title="Painel de senhas · "+(pdv.nome||"");
- const lb=$("#logoBox"),lg=srcImg(D||{},pdv.snLogo||pdv.avLogo||pdv.loteriaLogo),sem=()=>{lb.className="logoBox sem";lb.innerHTML=ICO};
+ const lb=$("#logoBox"),lg=srcImg(D||{},pdv.logo||pdv.avLogo||pdv.loteriaLogo),sem=()=>{lb.className="logoBox sem";lb.innerHTML=ICO};
  if(lg){const im=new Image();im.alt="Logo";im.onerror=sem;im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else sem();
  /* QR para o cliente retirar a senha pelo celular */
  const u=new URL("senha.html",location.href).href.split("?")[0]+"?pdv="+encodeURIComponent(ID)+"&s="+encodeURIComponent(S.replace(/^https?:\/\//,""));

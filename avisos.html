@@ -183,7 +183,7 @@ function aviso(t,s){$("#quadro").textContent=t;$("#titulo").textContent=s;$("#te
  if(!D||!pdv)return aviso("Quadro de Avisos","Abra esta tela pelo aplicativo Mídia Indoor ou use ?pdv=ID na URL.");
  /* identidade do condomínio */
  $("#quadro").textContent=pdv.avTitulo||"Quadro de Avisos";$("#sub").textContent=pdv.avSub||pdv.nome||"Comunicados";$("#rodE").textContent=pdv.avAdm||"Quadro de avisos";document.title=(pdv.avTitulo||"Quadro de Avisos")+" · "+(pdv.avSub||pdv.nome||"");
- const lb=$("#logoBox"),lg=srcImg(D,pdv.avLogo);
+ const lb=$("#logoBox"),lg=srcImg(D,pdv.avLogo||pdv.logo);
  if(lg){const im=new Image();im.alt="Logo";im.onerror=()=>{lb.className="logoBox sem";lb.innerHTML=SV.pred};im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else lb.innerHTML=SV.pred;
  /* contatos úteis */
  const ct=$("#contatos");[1,2,3].forEach(n=>{const nome=pdv["avC"+n+"n"],tel=pdv["avC"+n+"t"];if(tel){const c=document.createElement("div");c.className="ct";c.innerHTML=SV.tel;const s=document.createElement("span");if(nome){const sm=document.createElement("small");sm.textContent=nome+" ";s.append(sm)}s.append(document.createTextNode(tel));c.append(s);ct.append(c)}});if(ct.children.length)ct.style.display="flex";

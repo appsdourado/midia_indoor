@@ -170,7 +170,7 @@ function pagina(P,i,seg,D,tab,anima){
  $("#titulo").textContent=tab.nome||"Tabela de Preços";$("#loja").textContent=tab.loja||"Preços do dia";document.title=(tab.nome||"Tabela de preços")+" · "+(tab.loja||"");
  $("#rod").textContent=tab.rodape||"Preços sujeitos a alteração sem aviso prévio";
  if(tab.atualizado){const p=String(tab.atualizado).split("-");if(p.length===3)$("#atualiz").textContent="Preços atualizados em "+p[2]+"/"+p[1]+"/"+p[0]}
- const lb=$("#logoBox"),lg=srcImg(D,tab.logo);
+ const lb=$("#logoBox"),lg=srcImg(D,tab.logo||pdv.logo);
  if(lg){const im=new Image();im.alt="Logo";im.onerror=()=>{lb.className="logoBox sem";lb.innerHTML=svg("mercearia")};im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else lb.innerHTML=svg("mercearia");
  const P=precoPag(tab,pdv,cap);if(!P.length)return aviso(tab.nome||"Tabela de preços","Nenhum item com preço cadastrado para este PDV.");
  /* lote desta exibição: continua de onde parou quando há limite de telas */

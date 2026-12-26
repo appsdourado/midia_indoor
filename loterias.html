@@ -187,7 +187,7 @@ function aviso(t,s){$("#titulo").textContent=t;$("#bolas").innerHTML='<div class
  const L=JOGOS.filter(j=>sel.includes(j.id));if(!L.length)return aviso("Resultados das Loterias","Nenhum jogo escolhido para este PDV.");
  const seg=+pdv.loteriasSeg>0?+pdv.loteriasSeg:12;
  $("#loja").textContent=pdv.nome?"Casa Lotérica · "+pdv.nome:"Casa Lotérica";document.title="Resultados das loterias · "+(pdv.nome||"");
- const lb=$("#logoBox"),lg=srcImg(D,pdv.loteriaLogo||pdv.avLogo);const casa=()=>{lb.className="logoBox sem";lb.innerHTML=ICO.lot};
+ const lb=$("#logoBox"),lg=srcImg(D,pdv.loteriaLogo||pdv.logo||pdv.avLogo);const casa=()=>{lb.className="logoBox sem";lb.innerHTML=ICO.lot};
  if(lg){const im=new Image();im.alt="Logo";im.onerror=casa;im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else casa();
  L.forEach(j=>{const a=document.createElement("div");a.className="aba";a.dataset.id=j.id;a.textContent=j.nome;$("#abas").append(a)});
  /* cache: mostra o que já foi guardado e atualiza em segundo plano (os resultados só mudam nos dias de sorteio) */

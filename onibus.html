@@ -159,7 +159,7 @@ function pinta(l,i,n,seg,anima){
  if(!emp)return aviso("Horários de ônibus","Escolha a empresa de ônibus nas configurações deste PDV (aba PDVs → Horários de ônibus).");
  /* identidade da empresa: logo, nome, foto do ônibus */
  $("#empresa").textContent=emp.nome;$("#cidade").textContent=emp.cidade||"Horários e linhas";$("#legNome").textContent=emp.nome;document.title="Horários de ônibus · "+emp.nome;
- const lb=$("#logoBox"),lg=srcImg(D,emp.logo);
+ const lb=$("#logoBox"),lg=srcImg(D,(emp&&emp.logo)||(pdv&&pdv.logo));
  if(lg){const im=new Image();im.alt="Logo "+emp.nome;im.onerror=()=>{lb.className="logoBox sem";lb.innerHTML=BUS};im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else lb.innerHTML=BUS;
  const fo=$("#foto"),fs=srcImg(D,emp.foto),semFoto=()=>{const im=fo.querySelector("img");if(im)im.remove();if(!fo.querySelector("svg"))fo.insertAdjacentHTML("afterbegin",BUS)};
  if(fs){const im=new Image();im.alt="Ônibus "+emp.nome;im.onerror=semFoto;im.src=fs;fo.prepend(im)}else semFoto();

@@ -171,7 +171,7 @@ function pagina(P,i,seg,D,anima){
  QR.forEach(q=>{const it=document.createElement("div");it.className="qrI";const bx=document.createElement("div");bx.className="qrB";const tx=document.createElement("div");tx.className="qrT";tx.textContent=q.txt;it.append(bx,tx);$("#rail").append(it);
   /* QR mais denso (link longo) ganha mais espaço para continuar legível */
   const z=Math.round(rem*(q.link.length<=110?8.4:q.link.length<=150?9.6:10.6));if(window.QRCode)new QRCode(bx,{text:q.link,width:z,height:z,correctLevel:QRCode.CorrectLevel.L})})
- const lb=$("#logoBox"),lg=srcImg(D,card.logo);
+ const lb=$("#logoBox"),lg=srcImg(D,card.logo||pdv.logo);
  if(lg){const im=new Image();im.alt="Logo";im.onerror=()=>{lb.className="logoBox sem";lb.innerHTML=svg("prato")};im.onload=()=>{lb.className="logoBox"};im.src=lg;lb.innerHTML="";lb.append(im)}else lb.innerHTML=svg("prato");
  const P=cardPag(card,pdv,capP);if(!P.length)return aviso(card.nome||"Cardápio","Nenhum item com preço cadastrado para este PDV.");
  const max=+pdv.cardapioTelas>0?Math.min(P.length,Math.floor(+pdv.cardapioTelas)):P.length;let lote=P;
