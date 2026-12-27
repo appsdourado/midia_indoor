@@ -128,7 +128,7 @@ function app(D){
  const cats=(card.secoes||[]).filter(s=>s.ped===true||s.ped!==false&&s.on!==false&&(!pdv.cardapioEsc||(pdv.cardapioSel||[]).includes(s.id))).map(s=>Object.assign({},s,{tam:s.tam||[],extras:s.extras||[],itens:(s.itens||[]).filter(i=>i.on!==false&&String(i.nome||"").trim()&&ceVal(i))})).filter(s=>s.itens.length);
  if(!cats.length)return erroTela(card.nome||card.loja,"O cardápio está sendo atualizado. Volte em instantes.");
  const ent=card.entrega===true,taxa=ent&&card.taxaEntrega!==undefined&&card.taxaEntrega!==""&&card.taxaEntrega!==null&&!isNaN(+card.taxaEntrega)?+card.taxaEntrega:null;
- const tipo0=Q.get("tipo");let ped=[],at=null,f={modo:MESA!==null||Q.get("origem")==="mesa"?"mesa":(tipo0==="retirada"||Q.get("origem")==="tela"?"retirada":(ent?"entrega":"retirada")),pag:"Pix",mesa:MESA||"",nome:"",end:"",troco:""};
+ const tipo0=Q.get("tipo"),deliv=tipo0==="entrega";let ped=[],at=null,f={modo:deliv?(ent?"entrega":"retirada"):MESA!==null||Q.get("origem")==="mesa"?"mesa":(tipo0==="retirada"||Q.get("origem")==="tela"?"retirada":(ent?"entrega":"retirada")),pag:"Pix",mesa:MESA||"",nome:"",end:"",troco:""};
 
  /* preço de um item no pedido: tamanho, meio a meio (vale o mais caro), extras (os mais caros dentro da quantidade incluída ficam grátis) */
  const base=(it,t)=>{if(Array.isArray(it.precos))return it.precos[t]==null?null:+it.precos[t];return it.promo>0&&it.promo<it.preco?+it.promo:+it.preco};
@@ -170,7 +170,7 @@ function app(D){
  function cesta(erro){if(!ped.length){$("#folha").close();return}const eEnt=f.modo==="entrega",tx=eEnt&&taxa?taxa:0;
   const rd=(n,v,t)=>`<label class="op"><input type="radio" name="${n}" value="${v}" ${f[n]===v?"checked":""}><span>${t}</span></label>`,cp=(n,t,p,max)=>`<label class="ro">${t}<input class="cx" name="${n}" maxlength="${max||160}" value="${E(f[n])}" placeholder="${E(p||"")}"></label>`;
   mostra(X+`<div class="cor"><h3>Seu pedido</h3>${ped.map((a,k)=>`<div class="li"><b>${a.q}x ${E(nomeIt(a))}</b><b>${R(preco(a)*a.q)}</b><span>${E(det(a))}</span><button data-r="${k}" aria-label="Remover">Remover</button></div>`).join("")}
-  <h4>Como receber</h4>${rd("modo","mesa",MESA!==null&&MESA?"Comer aqui, mesa "+E(MESA):"Comer aqui")}${rd("modo","retirada","Retirar no local")}${ent?rd("modo","entrega","Entrega"+(taxa===null?" (taxa combinada no WhatsApp)":(taxa?" (+ "+R(taxa)+")":" grátis"))):""}
+  <h4>Como receber</h4>${deliv?"":rd("modo","mesa",MESA!==null&&MESA?"Comer aqui, mesa "+E(MESA):"Comer aqui")}${rd("modo","retirada","Retirar no local")}${ent?rd("modo","entrega","Entrega"+(taxa===null?" (taxa combinada no WhatsApp)":(taxa?" (+ "+R(taxa)+")":" grátis"))):""}
   ${cp("nome","Seu nome","",60)}${f.modo==="mesa"&&!MESA?cp("mesa","Número da mesa","",12):""}${eEnt?cp("end","Endereço com número e bairro"):""}
   <h4>Pagamento</h4>${rd("pag","Pix","Pix")}${rd("pag","Cartão","Cartão")}${rd("pag","Dinheiro","Dinheiro")}${f.pag==="Dinheiro"?cp("troco","Troco para quanto?","Opcional",20):""}
   <div class="tot"><span>Total</span><span>${R(soma()+tx)}</span></div>${eEnt&&taxa===null?'<p class="ap">A taxa de entrega é combinada no WhatsApp.</p>':""}<p class="erro" role="alert">${E(erro||"")}</p>
