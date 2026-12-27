@@ -135,7 +135,8 @@ function app(D){
  const preco=a=>{const c=cats[a.c],v=[base(c.itens[a.i],a.t)];if(a.m!=="")v.push(base(c.itens[a.m],a.t));if(v.includes(null))return null;let p=Math.max(...v);
   const ex=a.x.map(i=>+c.extras[i].p||0);if(c.exUm)ex.forEach(x=>p+=x);else ex.sort((x,y)=>x-y).slice(0,Math.max(0,ex.length-(c.exGratis||0))).forEach(x=>p+=x);return p};
  const nomeIt=a=>{const c=cats[a.c],n=c.itens[a.i].nome;return a.m!==""?"Meio "+n+", meio "+c.itens[a.m].nome:n};
- const det=a=>{const c=cats[a.c];return[c.tam.length?c.tam[a.t]:"",a.x.length?(c.exNome||"Adicionais")+": "+[...new Set(a.x)].map(i=>{const q=a.x.filter(y=>y===i).length;return(q>1?q+"x ":"")+c.extras[i].n}).join(", "):"",a.o?"Obs.: "+a.o:""].filter(Boolean).join(" · ")};
+ const sabs=(c,i)=>{const it=c.itens[i];return it.semSab?[]:(it.sabores&&it.sabores.length)?it.sabores:(c.sab||[])},sabQ=(c,i)=>{const it=c.itens[i],n=it.sabores&&it.sabores.length?(it.sabQ>0?it.sabQ:1):(c.sabQ>0?c.sabQ:1);return Math.max(1,Math.min(n,sabs(c,i).length))};
+ const det=a=>{const c=cats[a.c],sl=sabs(c,a.i),sq=sabQ(c,a.i);return[c.tam.length?c.tam[a.t]:"",sl.length&&a.s.length?(sq>1?"Sabores":"Sabor")+": "+a.s.map(k=>sl[k]).join(", "):"",a.x.length?(c.exNome||"Adicionais")+": "+[...new Set(a.x)].map(i=>{const q=a.x.filter(y=>y===i).length;return(q>1?q+"x ":"")+c.extras[i].n}).join(", "):"",a.o?"Obs.: "+a.o:""].filter(Boolean).join(" · ")};
  const menor=it=>{const v=(Array.isArray(it.precos)?it.precos:[it.promo>0&&it.promo<it.preco?it.promo:it.preco]).filter(x=>+x>0).map(Number);return v.length?(v.length>1?"a partir de ":"")+R(Math.min(...v)):"Consulte"};
  const soma=()=>ped.reduce((s,a)=>s+(preco(a)||0)*a.q,0);
 
@@ -155,13 +156,16 @@ function app(D){
   const aviso=c.exGratis&&!c.exUm?`<p class="ap" style="margin:10px 0 0">${c.exGratis} ${c.exGratis>1?"inclusos":"incluso"}. Os outros são cobrados.</p>`:"";
   const lin=c.exUm?opc("radio","x","",!at.x.length,"Sem "+nm.toLowerCase())+c.extras.map((x,k)=>opc("radio","x",k,at.x.includes(k),x.n,x.p?"+ "+R(x.p):"")).join(""):c.extras.map((x,k)=>{const q=at.x.filter(y=>y===k).length;return`<div class="xr ${q?"on":""}"><div class="xn">${E(x.n)}${x.p?`<small>+ ${R(x.p)}</small>`:""}</div><div class="sp"><button data-xq="${k},-1" ${q?"":"disabled"} aria-label="Diminuir ${E(x.n)}">−</button><b>${q}</b><button data-xq="${k},1" ${q>=10?"disabled":""} aria-label="Aumentar ${E(x.n)}">+</button></div></div>`}).join("");
   return cab+`<div class="xl">${aviso}${lin}</div>`}
+ function sabBloco(c){const l=sabs(c,at.i),q=sabQ(c,at.i),cheio=at.s.length>=q;
+  return`<h4>${q>1?"Escolha até "+q+" sabores":"Escolha o sabor"} <small style="color:var(--ct,var(--cor));font-weight:700">obrigatório</small></h4>`+(q>1?`<p class="ap">${at.s.length} de ${q} escolhido${at.s.length===1?"":"s"}.</p>`:"")+l.map((n,k)=>opc(q>1?"checkbox":"radio","s",k,at.s.includes(k),n,"",q>1&&cheio&&!at.s.includes(k))).join("")}
  function item(){const c=cats[at.c],i=c.itens[at.i],p=preco(at),im=srcImg(D,i.img);
   mostra(X+(im?`<img class="hero" src="${E(im)}" alt="" onerror="this.remove()">`:"")+`<div class="cor"><h3>${E(i.nome)}</h3>${i.desc?`<p class="ap" style="margin-top:6px">${E(i.desc)}</p>`:""}
   ${c.tam.length?`<h4>Tamanho</h4>${c.tam.map((t,k)=>opc("radio","t",k,at.t===k,t,i.precos&&i.precos[k]!=null?R(i.precos[k]):"Indisponível",!(i.precos&&i.precos[k]!=null))).join("")}`:""}
+  ${sabs(c,at.i).length?sabBloco(c):""}
   ${c.meio?`<h4>Meio a meio</h4><p class="ap">Vale o preço do sabor mais caro.</p><select class="cx" name="m" aria-label="Segundo sabor"><option value="">Inteira de ${E(i.nome)}</option>${c.itens.map((x,k)=>k===at.i?"":`<option value="${k}" ${at.m===k?"selected":""}>Metade ${E(x.nome)}</option>`).join("")}</select>`:""}
   ${c.extras.length?exBloco(c):""}
   <label class="ro">Observação<input class="cx" name="o" maxlength="120" value="${E(at.o)}" placeholder="Ex.: sem cebola"></label>
-  <div class="qt"><button data-q="-1" aria-label="Diminuir">−</button><b>${at.q}</b><button data-q="1" aria-label="Aumentar">+</button></div><button class="bt" data-ad ${p===null?"disabled":""}>Adicionar${p===null?"":" · "+R(p*at.q)}</button></div>`)}
+  <div class="qt"><button data-q="-1" aria-label="Diminuir">−</button><b>${at.q}</b><button data-q="1" aria-label="Aumentar">+</button></div><button class="bt" data-ad ${p===null||(sabs(c,at.i).length&&!at.s.length)?"disabled":""}>${sabs(c,at.i).length&&!at.s.length?"Escolha o sabor para continuar":"Adicionar"+(p===null?"":" · "+R(p*at.q))}</button></div>`)}
  function cesta(erro){if(!ped.length){$("#folha").close();return}const eEnt=f.modo==="entrega",tx=eEnt&&taxa?taxa:0;
   const rd=(n,v,t)=>`<label class="op"><input type="radio" name="${n}" value="${v}" ${f[n]===v?"checked":""}><span>${t}</span></label>`,cp=(n,t,p,max)=>`<label class="ro">${t}<input class="cx" name="${n}" maxlength="${max||160}" value="${E(f[n])}" placeholder="${E(p||"")}"></label>`;
   mostra(X+`<div class="cor"><h3>Seu pedido</h3>${ped.map((a,k)=>`<div class="li"><b>${a.q}x ${E(nomeIt(a))}</b><b>${R(preco(a)*a.q)}</b><span>${E(det(a))}</span><button data-r="${k}" aria-label="Remover">Remover</button></div>`).join("")}
@@ -175,7 +179,7 @@ function app(D){
  document.onclick=e=>{const a=e.target.closest("a[href^='#']");if(a){e.preventDefault();const o=$(a.getAttribute("href"));if(o)o.scrollIntoView({behavior:"smooth"});return}
   if(e.target.id==="folha"&&e.detail){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)e.target.close();return}
   const b=e.target.closest("button");if(!b)return;const Dd=b.dataset;
-  if(Dd.i){if(!ok)return;const[c,i]=Dd.i.split(",").map(Number),it=cats[c].itens[i],t=Array.isArray(it.precos)?it.precos.findIndex(v=>+v>0):0;at={c,i,t:t<0?0:t,m:"",x:[],o:"",q:1};item()}
+  if(Dd.i){if(!ok)return;const[c,i]=Dd.i.split(",").map(Number),it=cats[c].itens[i],t=Array.isArray(it.precos)?it.precos.findIndex(v=>+v>0):0;at={c,i,t:t<0?0:t,m:"",x:[],s:[],o:"",q:1};item()}
   else if("xt" in Dd){at.exOpen=!at.exOpen;item()}
   else if(Dd.xq){const[k,d]=Dd.xq.split(",").map(Number);if(d>0){if(at.x.filter(y=>y===k).length<10)at.x.push(k)}else{const z=at.x.lastIndexOf(k);if(z>=0)at.x.splice(z,1)}item()}
   else if("f" in Dd)$("#folha").close();else if(Dd.q){at.q=Math.min(50,Math.max(1,at.q+ +Dd.q));item()}
@@ -184,6 +188,7 @@ function app(D){
   else if("env" in Dd){if(!f.nome.trim())return cesta("Preencha o seu nome.");if(f.modo==="mesa"&&!f.mesa.trim())return cesta("Preencha o número da mesa.");if(f.modo==="entrega"&&!f.end.trim())return cesta("Preencha o endereço da entrega.");if(!zap)return cesta("O WhatsApp do estabelecimento ainda não foi cadastrado.");window.open("https://wa.me/"+fone55(zap)+"?text="+encodeURIComponent(texto()),"_blank","noopener")}};
  const muda=e=>{const t=e.target,n=t.name;if(!n)return;if(["nome","end","troco","mesa"].includes(n)){f[n]=t.value;return}if(n==="o"){at.o=t.value;return}if(e.type!=="change")return;
   if(n==="modo"||n==="pag"){f[n]=t.value;cesta()}else if(n==="t"){at.t=+t.value;item()}else if(n==="m"){at.m=t.value===""?"":+t.value;item()}
+  else if(n==="s"){const c=cats[at.c],q=sabQ(c,at.i);if(q===1)at.s=[+t.value];else{const v=+t.value;at.s=t.checked?(at.s.length<q?[...at.s,v]:at.s):at.s.filter(y=>y!==v)}item()}
   else if(n==="x"){const c=cats[at.c];if(c.exUm)at.x=t.value===""?[]:[+t.value];else{const v=+t.value;at.x=t.checked?[...at.x,v]:at.x.filter(y=>y!==v)}item()}};
  document.oninput=muda;document.onchange=muda;base_()}
 </script>
