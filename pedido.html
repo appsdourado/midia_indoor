@@ -25,15 +25,22 @@ header small{display:block;font-size:14px;margin-top:10px;white-space:pre-line;f
 .aviso{background:#3a1d12;border:1px solid #b45309;color:#fed7aa;padding:14px 16px;border-radius:12px;margin:16px 0;font-weight:600}
 nav{position:sticky;top:0;background:var(--fundo);border-bottom:1px solid var(--linha);z-index:3}
 nav .f{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
-nav a{color:var(--texto);font-weight:700;text-decoration:none;white-space:nowrap;padding:14px 0;font-size:15px}
-h2{font:800 22px/1.15 Montserrat,system-ui,sans-serif;padding:26px 0 6px;scroll-margin-top:52px;color:var(--ct,var(--cor))}
+nav a{color:var(--texto);font-weight:700;text-decoration:none;white-space:nowrap;padding:8px 14px;margin:8px 0 10px;font-size:15px;border-radius:999px;border:2px solid var(--sc,var(--linha));background:rgba(255,255,255,.04);flex:none}
+nav .f{gap:8px;position:relative}
+nav a i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sc);margin-right:7px}
+nav .dica{display:none;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:var(--apoio);padding:7px 12px 0;text-align:center}
+nav .dica.on{display:flex}.dica span{display:inline-block;font-size:17px;animation:vai 1.1s ease-in-out infinite;color:var(--ct,var(--cor))}
+@keyframes vai{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
+.nv{position:relative}.nv:after{content:"›";position:absolute;right:0;top:0;bottom:0;width:38px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:26px;font-weight:800;color:var(--texto);background:linear-gradient(90deg,transparent,var(--fundo) 70%);pointer-events:none;opacity:0;transition:opacity .2s}.nv.mais:after{opacity:1}
+.sec{margin-top:22px}
+h2{font:800 20px/1.15 Montserrat,system-ui,sans-serif;padding:13px 16px;margin:0 0 4px;scroll-margin-top:96px;background:var(--sc,var(--cor));color:var(--sct,var(--sobre));border-radius:12px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .item{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:14px 0;align-items:center}
 .item .tx{grid-column:1;min-width:0}
 .item b{font-size:17px;display:block}
 .item .ds{color:var(--apoio);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
-.item .pr{display:block;margin-top:6px;font-weight:800;color:var(--ct,var(--cor))}
+.item .pr{display:block;margin-top:6px;font-weight:800;color:var(--sc,var(--ct,var(--cor)))}
 .item .pr s{color:var(--apoio);font-weight:600;font-size:13px;margin-right:6px}
-.item .sl{display:inline-block;background:var(--cor);color:var(--sobre);font-size:11px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+.item .sl{display:inline-block;background:var(--slb,var(--cor));color:var(--slf,var(--sobre));font-size:11px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-bottom:4px}
 .item img{grid-column:2;grid-row:1/3;width:84px;height:84px;object-fit:cover;border-radius:12px;background:#000}
 .item[disabled]{opacity:.5;cursor:not-allowed}
 .bt{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--cor);color:var(--sobre);font-weight:800;font-size:17px;padding:12px 18px}
@@ -125,11 +132,15 @@ function app(D){
  const menor=it=>{const v=(Array.isArray(it.precos)?it.precos:[it.promo>0&&it.promo<it.preco?it.promo:it.preco]).filter(x=>+x>0).map(Number);return v.length?(v.length>1?"a partir de ":"")+R(Math.min(...v)):"Consulte"};
  const soma=()=>ped.reduce((s,a)=>s+(preco(a)||0)*a.q,0);
 
+ const PAL=[["#e11d48","#ffffff"],["#f97316","#1a1206"],["#16a34a","#ffffff"],["#2563eb","#ffffff"],["#9333ea","#ffffff"],["#0891b2","#ffffff"],["#eab308","#1a1206"],["#db2777","#ffffff"]];
+ const SELOS=[[/novo|novidade|lan[cç]amento/i,["#16a34a","#fff"]],[/mais pedido|campe|favorito|top|sucesso/i,["#e11d48","#fff"]],[/vegan|vegetar|fit|light|saud[aá]vel|natural/i,["#15803d","#fff"]],[/promo|oferta|desconto|%|barato|econ/i,["#f97316","#1a1206"]],[/picante|apimentad|pimenta/i,["#dc2626","#fff"]],[/chef|especial|premium|artesanal|exclusiv/i,["#9333ea","#fff"]],[/combo|fam[ií]lia|compartilh/i,["#2563eb","#fff"]],[/quente|cremos|recheio/i,["#0891b2","#fff"]]];
+ function seloCor(t){const h=SELOS.find(x=>x[0].test(t));if(h)return h[1];let n=0;for(const c of String(t))n=(n*31+c.charCodeAt(0))%997;return PAL[n%PAL.length]}
+ function navDica(){const f=document.querySelector(".nv .f"),nv=document.querySelector(".nv"),d=$("#dica");if(!f||!nv)return;const ver=()=>{const ov=f.scrollWidth>f.clientWidth+4;nv.classList.toggle("mais",ov&&f.scrollLeft+f.clientWidth<f.scrollWidth-8);if(!ov||f._vi)d.classList.remove("on");else d.classList.add("on")};f.addEventListener("scroll",()=>{if(f.scrollLeft>24)f._vi=1;ver()},{passive:true});window.addEventListener("resize",ver);ver();setTimeout(ver,400)}
  function base_(){$("#app").innerHTML=`<header class="${card.capa?"tem":""}">${card.capa?`<img class="capa" src="${E(srcImg(D,card.capa))}" alt="" onerror="this.remove()">`:""}<div class="f">${(card.logo||pdv.logo)?`<img class="logo" src="${E(srcImg(D,card.logo||pdv.logo))}" alt="" onerror="this.remove()">`:""}<h1>${E(card.nome||card.loja)}</h1>${card.loja&&card.nome&&card.nome!==card.loja?`<p>${E(card.loja)}</p>`:""}${MESA!==null?`<span class="selo">Mesa ${E(MESA)}</span>`:(tipo0==="retirada"?'<span class="selo">Retirada no local</span>':"")}${card.horario?`<small>${E(card.horario)}</small>`:""}</div></header>
-  <nav aria-label="Categorias"><div class="f">${cats.map((c,i)=>`<a href="#c${i}">${E(c.nome)}</a>`).join("")}</div></nav>
-  <main class="f">${ok?"":'<div class="aviso">Pedidos pelo celular indisponíveis no momento. Faça o seu pedido no balcão.</div>'}${cats.map((c,i)=>`<section><h2 id="c${i}">${E(c.nome)}</h2>${c.itens.map((x,j)=>{const im=srcImg(D,x.img),falta=x.falta||!ok;return`<button class="item" data-i="${i},${j}" ${falta?"disabled":""}><div class="tx">${x.selo?`<span class="sl">${E(x.selo)}</span>`:""}<b>${E(x.nome)}</b>${x.desc?`<span class="ds">${E(x.desc)}</span>`:""}<span class="pr">${x.falta?"Esgotado":(!Array.isArray(x.precos)&&x.promo>0&&x.promo<x.preco?`<s>${R(x.preco)}</s>`:"")+menor(x)}</span></div>${im?`<img src="${E(im)}" alt="" loading="lazy" onerror="this.remove()">`:""}</button>`}).join("")}</section>`).join("")}</main>
+  <nav aria-label="Categorias"><div class="f dica" id="dica"><span>👉</span> Deslize o menu para o lado e veja todas as seções do cardápio</div><div class="nv"><div class="f">${cats.map((c,i)=>`<a href="#c${i}" style="--sc:${PAL[i%PAL.length][0]}"><i></i>${E(c.nome)}</a>`).join("")}</div></div></nav>
+  <main class="f">${ok?"":'<div class="aviso">Pedidos pelo celular indisponíveis no momento. Faça o seu pedido no balcão.</div>'}${cats.map((c,i)=>`<section class="sec" style="--sc:${PAL[i%PAL.length][0]};--sct:${PAL[i%PAL.length][1]}"><h2 id="c${i}">${E(c.nome)}</h2>${c.itens.map((x,j)=>{const im=srcImg(D,x.img),falta=x.falta||!ok;return`<button class="item" data-i="${i},${j}" ${falta?"disabled":""}><div class="tx">${x.selo?`<span class="sl" style="--slb:${seloCor(x.selo)[0]};--slf:${seloCor(x.selo)[1]}">${E(x.selo)}</span>`:""}<b>${E(x.nome)}</b>${x.desc?`<span class="ds">${E(x.desc)}</span>`:""}<span class="pr">${x.falta?"Esgotado":(!Array.isArray(x.precos)&&x.promo>0&&x.promo<x.preco?`<s>${R(x.preco)}</s>`:"")+menor(x)}</span></div>${im?`<img src="${E(im)}" alt="" loading="lazy" onerror="this.remove()">`:""}</button>`}).join("")}</section>`).join("")}</main>
   <footer><div class="f">${E(card.nome||card.loja)}${card.endereco?" · "+E(card.endereco):""}${card.rodape?"<br>"+E(card.rodape):""}</div></footer>
-  <button class="bt" id="barra" hidden></button><dialog id="folha" aria-label="Pedido"></dialog>`;barra()}
+  <button class="bt" id="barra" hidden></button><dialog id="folha" aria-label="Pedido"></dialog>`;barra();navDica()}
  function barra(){const b=$("#barra"),n=ped.reduce((s,a)=>s+a.q,0);b.hidden=!n;b.innerHTML=`<span>Ver pedido (${n})</span><span>${R(soma())}</span>`}
  const X='<button class="fecha" data-f aria-label="Fechar">×</button>';
  function mostra(h){const d=$("#folha"),y=d.open?d.scrollTop:0;d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=y}
