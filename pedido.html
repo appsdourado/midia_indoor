@@ -110,8 +110,8 @@ function app(D){
  const clara=(h,k)=>{const n=parseInt(h.slice(1),16),m=v=>Math.round(v+(255-v)*k).toString(16).padStart(2,"0");return"#"+m(n>>16)+m((n>>8)&255)+m(n&255)};
  document.documentElement.style.setProperty("--ct",lum>.45?cor:clara(cor,.55));document.documentElement.style.setProperty("--cor",cor);document.documentElement.style.setProperty("--sobre",lum>.58?"#14171a":"#ffffff");
  document.title=(card.nome||card.loja||"Cardápio")+" | Cardápio";
- /* seções que aparecem (as mesmas escolhidas para a tela do PDV) */
- const cats=(card.secoes||[]).filter(s=>s.on!==false&&(!pdv.cardapioEsc||(pdv.cardapioSel||[]).includes(s.id))).map(s=>Object.assign({},s,{tam:s.tam||[],extras:s.extras||[],itens:(s.itens||[]).filter(i=>i.on!==false&&String(i.nome||"").trim()&&ceVal(i))})).filter(s=>s.itens.length);
+ /* seções do pedido: campo próprio "ped" (independe de aparecer na TV); sem o campo, segue a regra antiga */
+ const cats=(card.secoes||[]).filter(s=>s.ped===true||s.ped!==false&&s.on!==false&&(!pdv.cardapioEsc||(pdv.cardapioSel||[]).includes(s.id))).map(s=>Object.assign({},s,{tam:s.tam||[],extras:s.extras||[],itens:(s.itens||[]).filter(i=>i.on!==false&&String(i.nome||"").trim()&&ceVal(i))})).filter(s=>s.itens.length);
  if(!cats.length)return erroTela(card.nome||card.loja,"O cardápio está sendo atualizado. Volte em instantes.");
  const ent=card.entrega===true,taxa=ent&&card.taxaEntrega!==undefined&&card.taxaEntrega!==""&&card.taxaEntrega!==null&&!isNaN(+card.taxaEntrega)?+card.taxaEntrega:null;
  const tipo0=Q.get("tipo");let ped=[],at=null,f={modo:MESA!==null||Q.get("origem")==="mesa"?"mesa":(tipo0==="retirada"||Q.get("origem")==="tela"?"retirada":(ent?"entrega":"retirada")),pag:"Pix",mesa:MESA||"",nome:"",end:"",troco:""};
