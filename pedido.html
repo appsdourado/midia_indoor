@@ -64,6 +64,11 @@ dialog h4{font-size:16px;margin:18px 0 4px}
 .qt{display:flex;align-items:center;gap:16px;margin:18px 0}
 .qt button{width:46px;height:46px;border:1px solid var(--linha);border-radius:12px;background:none;font-size:22px}
 .qt b{font-size:20px;min-width:24px;text-align:center}
+.exh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin-top:18px;padding:12px 16px;border:2px solid var(--cor);border-radius:12px;background:rgba(255,255,255,.05);font-weight:800;font-size:16px;text-align:left;color:var(--texto)}
+.exh small{font-weight:600;color:var(--apoio);font-size:13px;display:block}.exh .sa{font-size:20px;transition:transform .2s;color:var(--ct,var(--cor))}.exh.ab .sa{transform:rotate(180deg)}
+.xl{border:1px solid var(--linha);border-top:0;border-radius:0 0 12px 12px;padding:2px 14px 6px;margin-top:-6px}
+.xr{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--linha)}.xr:last-child{border-bottom:0}.xr .xn{flex:1;min-width:0;font-weight:600}.xr .xn small{display:block;color:var(--apoio);font-weight:700}
+.xr .sp{display:flex;align-items:center;gap:6px;flex:none}.xr .sp button{width:40px;height:40px;border:1px solid var(--linha);border-radius:10px;background:none;font-size:22px;line-height:1;color:var(--texto)}.xr .sp button:disabled{opacity:.3}.xr .sp b{min-width:22px;text-align:center;font-size:17px}.xr.on .sp button:last-child{background:var(--cor);color:var(--sobre);border-color:var(--cor)}
 .cx{width:100%;min-height:48px;background:var(--fundo);border:1px solid var(--linha);border-radius:12px;padding:12px;margin-top:6px}
 .ro{display:block;font-weight:700;margin-top:14px}
 .li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--linha)}
@@ -130,7 +135,7 @@ function app(D){
  const preco=a=>{const c=cats[a.c],v=[base(c.itens[a.i],a.t)];if(a.m!=="")v.push(base(c.itens[a.m],a.t));if(v.includes(null))return null;let p=Math.max(...v);
   const ex=a.x.map(i=>+c.extras[i].p||0);if(c.exUm)ex.forEach(x=>p+=x);else ex.sort((x,y)=>x-y).slice(0,Math.max(0,ex.length-(c.exGratis||0))).forEach(x=>p+=x);return p};
  const nomeIt=a=>{const c=cats[a.c],n=c.itens[a.i].nome;return a.m!==""?"Meio "+n+", meio "+c.itens[a.m].nome:n};
- const det=a=>{const c=cats[a.c];return[c.tam.length?c.tam[a.t]:"",a.x.length?(c.exNome||"Adicionais")+": "+a.x.map(i=>c.extras[i].n).join(", "):"",a.o?"Obs.: "+a.o:""].filter(Boolean).join(" · ")};
+ const det=a=>{const c=cats[a.c];return[c.tam.length?c.tam[a.t]:"",a.x.length?(c.exNome||"Adicionais")+": "+[...new Set(a.x)].map(i=>{const q=a.x.filter(y=>y===i).length;return(q>1?q+"x ":"")+c.extras[i].n}).join(", "):"",a.o?"Obs.: "+a.o:""].filter(Boolean).join(" · ")};
  const menor=it=>{const v=(Array.isArray(it.precos)?it.precos:[it.promo>0&&it.promo<it.preco?it.promo:it.preco]).filter(x=>+x>0).map(Number);return v.length?(v.length>1?"a partir de ":"")+R(Math.min(...v)):"Consulte"};
  const soma=()=>ped.reduce((s,a)=>s+(preco(a)||0)*a.q,0);
 
@@ -144,11 +149,17 @@ function app(D){
  const X='<button class="fecha" data-f aria-label="Fechar">×</button>';
  function mostra(h){const d=$("#folha"),y=d.open?d.scrollTop:0;d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=y}
  function opc(tp,n,v,on,t,pr,off){return`<label class="op" ${off?'style="opacity:.45"':""}><input type="${tp}" name="${n}" value="${v}" ${on?"checked":""} ${off?"disabled":""}><span>${E(t)}</span>${pr?`<b>${pr}</b>`:""}</label>`}
+ function exBloco(c){const nm=c.exNome||"Adicionais",n=at.x.length,ab=!!at.exOpen;
+  const cab=`<button class="exh ${ab?"ab":""}" data-xt aria-expanded="${ab}"><span>${E(nm)}<small>${n?n+" escolhido"+(n>1?"s":""):"Toque para ver as opções"}</small></span><span class="sa">▼</span></button>`;
+  if(!ab)return cab;
+  const aviso=c.exGratis&&!c.exUm?`<p class="ap" style="margin:10px 0 0">${c.exGratis} ${c.exGratis>1?"inclusos":"incluso"}. Os outros são cobrados.</p>`:"";
+  const lin=c.exUm?opc("radio","x","",!at.x.length,"Sem "+nm.toLowerCase())+c.extras.map((x,k)=>opc("radio","x",k,at.x.includes(k),x.n,x.p?"+ "+R(x.p):"")).join(""):c.extras.map((x,k)=>{const q=at.x.filter(y=>y===k).length;return`<div class="xr ${q?"on":""}"><div class="xn">${E(x.n)}${x.p?`<small>+ ${R(x.p)}</small>`:""}</div><div class="sp"><button data-xq="${k},-1" ${q?"":"disabled"} aria-label="Diminuir ${E(x.n)}">−</button><b>${q}</b><button data-xq="${k},1" ${q>=10?"disabled":""} aria-label="Aumentar ${E(x.n)}">+</button></div></div>`}).join("");
+  return cab+`<div class="xl">${aviso}${lin}</div>`}
  function item(){const c=cats[at.c],i=c.itens[at.i],p=preco(at),im=srcImg(D,i.img);
   mostra(X+(im?`<img class="hero" src="${E(im)}" alt="" onerror="this.remove()">`:"")+`<div class="cor"><h3>${E(i.nome)}</h3>${i.desc?`<p class="ap" style="margin-top:6px">${E(i.desc)}</p>`:""}
   ${c.tam.length?`<h4>Tamanho</h4>${c.tam.map((t,k)=>opc("radio","t",k,at.t===k,t,i.precos&&i.precos[k]!=null?R(i.precos[k]):"Indisponível",!(i.precos&&i.precos[k]!=null))).join("")}`:""}
   ${c.meio?`<h4>Meio a meio</h4><p class="ap">Vale o preço do sabor mais caro.</p><select class="cx" name="m" aria-label="Segundo sabor"><option value="">Inteira de ${E(i.nome)}</option>${c.itens.map((x,k)=>k===at.i?"":`<option value="${k}" ${at.m===k?"selected":""}>Metade ${E(x.nome)}</option>`).join("")}</select>`:""}
-  ${c.extras.length?`<h4>${E(c.exNome||"Adicionais")}</h4>${c.exGratis&&!c.exUm?`<p class="ap">${c.exGratis} ${c.exGratis>1?"inclusos":"incluso"}. Os outros são cobrados.</p>`:""}${c.exUm?opc("radio","x","",!at.x.length,"Sem "+(c.exNome||"adicionais").toLowerCase()):""}${c.extras.map((x,k)=>opc(c.exUm?"radio":"checkbox","x",k,at.x.includes(k),x.n,x.p?"+ "+R(x.p):"")).join("")}`:""}
+  ${c.extras.length?exBloco(c):""}
   <label class="ro">Observação<input class="cx" name="o" maxlength="120" value="${E(at.o)}" placeholder="Ex.: sem cebola"></label>
   <div class="qt"><button data-q="-1" aria-label="Diminuir">−</button><b>${at.q}</b><button data-q="1" aria-label="Aumentar">+</button></div><button class="bt" data-ad ${p===null?"disabled":""}>Adicionar${p===null?"":" · "+R(p*at.q)}</button></div>`)}
  function cesta(erro){if(!ped.length){$("#folha").close();return}const eEnt=f.modo==="entrega",tx=eEnt&&taxa?taxa:0;
@@ -165,6 +176,8 @@ function app(D){
   if(e.target.id==="folha"&&e.detail){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)e.target.close();return}
   const b=e.target.closest("button");if(!b)return;const Dd=b.dataset;
   if(Dd.i){if(!ok)return;const[c,i]=Dd.i.split(",").map(Number),it=cats[c].itens[i],t=Array.isArray(it.precos)?it.precos.findIndex(v=>+v>0):0;at={c,i,t:t<0?0:t,m:"",x:[],o:"",q:1};item()}
+  else if("xt" in Dd){at.exOpen=!at.exOpen;item()}
+  else if(Dd.xq){const[k,d]=Dd.xq.split(",").map(Number);if(d>0){if(at.x.filter(y=>y===k).length<10)at.x.push(k)}else{const z=at.x.lastIndexOf(k);if(z>=0)at.x.splice(z,1)}item()}
   else if("f" in Dd)$("#folha").close();else if(Dd.q){at.q=Math.min(50,Math.max(1,at.q+ +Dd.q));item()}
   else if("ad" in Dd){ped.push(at);at=null;$("#folha").close();barra()}
   else if(b.id==="barra")cesta();else if(Dd.r){ped.splice(Dd.r,1);barra();cesta()}
