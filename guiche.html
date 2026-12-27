@@ -51,7 +51,7 @@ const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
 const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 const S=baseUrl(Q.get("s"));
 
-const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"}};
+const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"},caixa:{s:"caixa",S:"Caixa",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"caixas"},balcao:{s:"balcão",S:"Balcão",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"balcões"},direta:{s:"atendente",S:"Atendente",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"atendentes",d:1}};
 let RT=ROT.guiche;const setRot=c=>{RT=ROT[c&&c.rotulo]||ROT.guiche};
 const K="mi_gui_"+ID;let pin=localStorage.getItem(K+"_pin")||"",guiche=+localStorage.getItem(K+"_g")||1,cfg=null,dados=null,ocupado=false;
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");

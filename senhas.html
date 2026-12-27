@@ -76,7 +76,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
 /* Painel de senhas (TV do PDV). Lê o cadastro do Mídia Indoor (?pdv=ID) e o servidor de senhas (endereço em Administrador, ou &s=).
    Toca um sinal e fala a senha e o guichê a cada nova chamada. &modo=chamada é usado na janela que aparece sobre a programação. */
 const $=s=>document.querySelector(s);
-const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"}};
+const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"},caixa:{s:"caixa",S:"Caixa",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"caixas"},balcao:{s:"balcão",S:"Balcão",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"balcões"},direta:{s:"atendente",S:"Atendente",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"atendentes",d:1}};
 let RT=ROT.guiche;const setRot=c=>{RT=ROT[c&&c.rotulo]||ROT.guiche};
 const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
 const ICO='<svg viewBox="0 0 24 24"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M12 7v12" stroke-dasharray="2 2"/></svg>';
@@ -104,7 +104,7 @@ function falar(txt){
   const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;let iniciou=false;u.onstart=()=>{iniciou=true};
   const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);
   setTimeout(()=>{if(!iniciou)vozInternet(txt)},1500)}catch(e){vozInternet(txt)}}
-function textoVoz(a,g){const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=(m[1]||"").split("").join(" "),num=m[2]?parseInt(m[2],10):"";return"Senha "+letras+" "+num+(g>1?", "+RT.s+" "+a.guiche:"")}
+function textoVoz(a,g){if(RT.d)g=1;const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=(m[1]||"").split("").join(" "),num=m[2]?parseInt(m[2],10):"";return"Senha "+letras+" "+num+(g>1?", "+RT.s+" "+a.guiche:"")+(RT.d?". Pode ser atendido":"")}
 /* fila de anúncios: se duas chamadas chegarem juntas (guichês diferentes), as duas são faladas, uma depois da outra */
 let filaVoz=[],falando=false;
 function anunciar(a,g){filaVoz.push([a,g]);if(!falando)proximaVoz()}
@@ -115,7 +115,7 @@ function corTipo(id){return(tiposMap[id]||{}).cor||"#2563eb"}
 function nomeTipo(id){return(tiposMap[id]||{}).nome||""}
 function fmtCod(c){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:(c||"---")}
 function desenha(e){
- setRot(e.cfg);$("#grot").textContent=RT.S;const g=e.cfg.guiches,A=$("#atual");
+ setRot(e.cfg);$("#grot").textContent=RT.S;const g=RT.d?1:e.cfg.guiches,A=$("#atual");
  tiposMap={};e.cfg.tipos.forEach(t=>tiposMap[t.id]=t);
  if(e.atual){const cor=corTipo(e.atual.tipo);document.documentElement.style.setProperty("--cs",cor);$("#codigo").textContent=fmtCod(e.atual.codigo);ajusta();$("#tipo").textContent=nomeTipo(e.atual.tipo);
   $("#guiche").style.display=g>1?"flex":"none";$("#gnum").textContent=e.atual.guiche}
@@ -141,7 +141,7 @@ async function ciclo(){
     /* anuncia uma vez por aparelho (as chamadas novas, da mais antiga para a mais recente); ao abrir a tela só anuncia chamadas recentes */
     const novas=[e.atual,...e.anteriores].filter(c=>c.seq>ann&&(!primeira||e.agora-c.ts<45000)).sort((x,y)=>x.seq-y.seq);
     if(e.atual.seq>ann){try{localStorage.setItem("mi_sn_ann_"+ID,String(e.atual.seq))}catch(x){}}
-    if(novas.length){novas.forEach(c=>anunciar(c,e.cfg.guiches));const A=$("#atual");A.classList.remove("nova");void A.offsetWidth;A.classList.add("nova")}}}
+    if(novas.length){novas.forEach(c=>anunciar(c,RT.d?1:e.cfg.guiches));const A=$("#atual");A.classList.remove("nova");void A.offsetWidth;A.classList.add("nova")}}}
   primeira=false}catch(e){erroCiclo("Sem conexão com o servidor de senhas")}}
 function erroCiclo(m){if(primeira)aviso(m)}
 
