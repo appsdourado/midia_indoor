@@ -98,14 +98,18 @@ function sinal(){const c=ctxAudio();if(!c)return;if(c.state==="suspended")c.resu
 /* Voz: 1) voz do Android pelo app Kodular (se o app tiver os blocos), 2) voz do navegador, 3) voz pela internet (reserva).
    O WebView do TV Box costuma não ter a voz do navegador; por isso as saídas 1 e 3. */
 function vozInternet(txt){try{const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q="+encodeURIComponent(txt));const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+const VM=/felipe|ricardo|daniel|antonio|ant[oô]nio|jorge|luciano|marcos|paulo|male|masculin|ptd/i,VF=/luciana|maria|francisca|helena|fernanda|vit[oó]ria|female|feminin|ptb|ptc/i;
+function vozMasc(){try{return speechSynthesis.getVoices().filter(x=>/pt[-_]BR/i.test(x.lang)).find(x=>VM.test(x.name+" "+x.voiceURI)&&!VF.test(x.name))||null}catch(e){return null}}
 function falar(txt){
+ try{const vm=window.SpeechSynthesisUtterance&&window.speechSynthesis&&vozMasc();if(vm){const u=new SpeechSynthesisUtterance(txt);u.voice=vm;u.lang=vm.lang;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);return}}catch(e){}
  try{const A=window.AppInventor||(window.parent&&window.parent.AppInventor)||(window.top&&window.top.AppInventor);
   if(A&&typeof A.setWebViewString==="function"){window.__vn=(window.__vn||0)+1;A.setWebViewString(txt+(window.__vn%2?".":".."));return}}catch(e){}
  try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){vozInternet(txt);return}
-  const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;let iniciou=false;u.onstart=()=>{iniciou=true};
+  const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.9;u.pitch=.6;let iniciou=false;u.onstart=()=>{iniciou=true};
   const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);
   setTimeout(()=>{if(!iniciou)vozInternet(txt)},1500)}catch(e){vozInternet(txt)}}
-function textoVoz(a,g){if(RT.d||RT.p)g=1;const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=(m[1]||"").split("").join(" "),num=m[2]?parseInt(m[2],10):"";if(RT.p)return"Senha "+letras+" "+num+", "+RT.s+" "+nomeTipo(a.tipo);return"Senha "+letras+" "+num+(g>1?", "+RT.s+" "+a.guiche:"")+(RT.d?". Pode ser atendido":"")}
+const LN={A:"á",B:"bê",C:"cê",D:"dê",E:"é",F:"éfe",G:"gê",H:"agá",I:"i",J:"jota",K:"cá",L:"éle",M:"ême",N:"êne",O:"ó",P:"pê",Q:"quê",R:"érre",S:"ésse",T:"tê",U:"u",V:"vê",W:"dáblio",X:"xis",Y:"ípsilon",Z:"zê"},soletra=c=>String(c).split("").map(x=>LN[x]||x).join(" ");
+function textoVoz(a,g){if(RT.d||RT.p)g=1;const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=soletra(m[1]||""),num=m[2]?parseInt(m[2],10):"";if(RT.p)return"Senha "+letras+" "+num+", "+RT.s+" "+vozNome(a.tipo);return"Senha "+letras+" "+num+(g>1?", "+RT.s+" "+a.guiche:"")+(RT.d?". Pode ser atendido":"")}
 /* fila de anúncios: se duas chamadas chegarem juntas (guichês diferentes), as duas são faladas, uma depois da outra */
 let filaVoz=[],falando=false;
 function anunciar(a,g){filaVoz.push([a,g]);if(!falando)proximaVoz()}
@@ -113,6 +117,7 @@ function proximaVoz(){const it=filaVoz.shift();if(!it){falando=false;return}fala
 
 /* ---- desenho ---- */
 function corTipo(id){return(tiposMap[id]||{}).cor||"#2563eb"}
+function vozNome(id){const t=tiposMap[id]||{};return t.voz||t.nome||""}
 function nomeTipo(id){return(tiposMap[id]||{}).nome||""}
 function fmtCod(c){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" "+m[2]:(c||"---")}
 function desenha(e){
