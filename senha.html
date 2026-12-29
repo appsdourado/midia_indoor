@@ -62,7 +62,11 @@ function desbloquear(){const c=ctxAudio();if(c&&c.state==="suspended")c.resume()
  try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(l=>{wl=l;l.addEventListener("release",()=>{wl=null})}).catch(()=>{})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&audioOk)desbloquear()});
 function sinal(curto){const c=ctxAudio();if(!c)return;if(c.state==="suspended")c.resume();(curto?[[880,0]]:[[880,0],[1175,.28],[880,.56]]).forEach(([f,t])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(c.destination);const a=c.currentTime+t;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.4,a+.03);g.gain.exponentialRampToValueAtTime(.001,a+.26);o.start(a);o.stop(a+.28)})}
-function falarTxt(t){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* voz masculina em português do Brasil: escolhe a voz masculina do aparelho (quando existir) e, se não houver, deixa a voz mais grave */
+const VM=/felipe|ricardo|daniel|antonio|ant[oô]nio|jorge|luciano|marcos|paulo|male|masculin|ptd|pt-br-x-(ptd|afs|pte)/i,VF=/luciana|maria|francisca|helena|fernanda|vit[oó]ria|female|feminin|ptb|ptc/i;
+function vozMasc(){try{const vs=speechSynthesis.getVoices().filter(x=>/pt[-_]BR/i.test(x.lang));return vs.find(x=>VM.test(x.name+" "+x.voiceURI)&&!VF.test(x.name))||vs.find(x=>!VF.test(x.name+" "+x.voiceURI))||vs[0]||null}catch(e){return null}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+function falarTxt(t){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.92;const v=vozMasc();if(v){u.voice=v;u.lang=v.lang}u.pitch=v&&VM.test(v.name+" "+v.voiceURI)?.9:.6;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function vozSenha(s){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(s.codigo)||[];return"Senha "+(m[1]||"").split("").join(" ")+" "+(m[2]?parseInt(m[2],10):"")+". É a sua vez."+(RT.d?" Pode ser atendido.":RT.p?" Dirija-se à loja "+tp(s.tipo).nome+" para retirar seu pedido.":" "+RT.S+" "+s.guiche+".")}
 function alertarVez(s){sinal();setTimeout(()=>falarTxt(vozSenha(s)),1100);try{navigator.vibrate&&navigator.vibrate([400,200,400,200,800])}catch(e){}}
 function pararAviso(){clearInterval(tAviso);tAviso=null}
