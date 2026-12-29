@@ -63,7 +63,7 @@ function telaPin(erro){$("#app").innerHTML=`<div class="card"><h2>${L?"Acesso da
 async function entrar(){pin=$("#pin").value.replace(/\D/g,"");if(!pin)return msg("Digite o PIN");const r=await api("fila");if(r.s===200&&r.j.ok){localStorage.setItem(K+"_pin",pin);aplicar(r.j);monta();ciclo()}else{pin="";telaPin(r.j.erro||"Não foi possível entrar")}}
 function sair(){localStorage.removeItem(K+"_pin");pin="";telaPin()}
 const multi=()=>!cfg.praca&&cfg.guiches>1,TT=()=>cfg.praca&&loja?cfg.tipos.filter(t=>t.id===loja.id):cfg.tipos;
-function aplicar(j){dados=j;cfg=j.cfg;setRot(cfg);if(cfg.praca){loja=(cfg.lojas||[]).find(x=>x.n===L)||null;guiche=L;$("#titulo").textContent=loja?loja.nome:"Chamada de senhas";$("#sub").textContent=(Q.get("n")?Q.get("n")+" · ":"")+"Painel da loja"}else{if(guiche>cfg.guiches)guiche=1;$("#sub").textContent=(Q.get("n")?Q.get("n")+" · ":"")+cfg.guiches+" "+(cfg.guiches>1?RT.pl:RT.s)}}
+function aplicar(j){dados=j;cfg=j.cfg;setRot(cfg);if(cfg.praca){loja=(cfg.lojas||[]).find(x=>x.n===L)||null;guiche=L;$("#titulo").innerHTML=loja?(loja.logo?`<img src="${E(loja.logo)}" alt="" style="height:46px;vertical-align:middle;margin-right:10px;object-fit:contain" onerror="this.remove()">`:"")+E(loja.nome):"Chamada de senhas";$("#sub").textContent=(Q.get("n")?Q.get("n")+" · ":"")+"Painel da loja"}else{if(guiche>cfg.guiches)guiche=1;$("#sub").textContent=(Q.get("n")?Q.get("n")+" · ":"")+cfg.guiches+" "+(cfg.guiches>1?RT.pl:RT.s)}}
 function minha(){return(dados.emAtendimento||[]).find(x=>x.guiche===guiche)}
 function monta(){
  const g=[];for(let i=1;i<=cfg.guiches;i++)g.push(`<button class="${i===guiche?"on":""}" onclick="escolhe(${i})">${i}</button>`);

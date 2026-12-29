@@ -28,6 +28,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
 @keyframes pisca{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 1rem rgba(255,255,255,.22),0 0 5rem rgba(255,255,255,.28)}}
 .rot{font-size:1rem;font-weight:800;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,.8)}
 #codigo{font-size:min(12rem,24vw);font-weight:900;line-height:1;letter-spacing:.03em;text-shadow:0 6px 30px rgba(0,0,0,.4);font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%}
+#llogo{display:none;max-height:9rem;max-width:70%;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
 #tipo{display:inline-block;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:.4rem 1.6rem;font-size:1.5rem;font-weight:900;text-transform:uppercase;letter-spacing:2px}
 #guiche{display:none;align-items:center;gap:1.2rem;margin-top:.4rem;background:rgba(0,0,0,.28);border-radius:1.2rem;padding:.4rem 2rem}
 #guiche small{font-size:1.2rem;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,.85)}
@@ -64,7 +65,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
     <div class="relogio"><div id="hora">--:--</div><div id="data">--</div></div>
   </div>
   <div class="corpo" id="corpo">
-    <div id="atual"><div class="rot">Senha</div><div id="codigo">---</div><div id="tipo">Aguardando chamadas</div><div id="guiche"><small id="grot">Guichê</small><b id="gnum">-</b></div></div>
+    <div id="atual"><div class="rot">Senha</div><div id="codigo">---</div><img id="llogo" alt=""><div id="tipo">Aguardando chamadas</div><div id="guiche"><small id="grot">Guichê</small><b id="gnum">-</b></div></div>
     <div class="lado"><div class="ant vazio" id="a1"></div><div class="ant vazio" id="a2"></div></div>
   </div>
   <div class="pie"><div id="esperas"></div><div id="qrWrap"><div id="qrBox"></div><div id="qrTxt">Retire sua senha pelo celular</div></div></div>
@@ -117,9 +118,9 @@ function fmtCod(c){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(c||"");return m?m[1]+" 
 function desenha(e){
  setRot(e.cfg);$("#grot").textContent=RT.S;const g=RT.d||RT.p?1:e.cfg.guiches,A=$("#atual");
  tiposMap={};e.cfg.tipos.forEach(t=>tiposMap[t.id]=t);
- if(e.atual){const cor=corTipo(e.atual.tipo);document.documentElement.style.setProperty("--cs",cor);$("#codigo").textContent=fmtCod(e.atual.codigo);ajusta();$("#tipo").textContent=nomeTipo(e.atual.tipo);
+ if(e.atual){const cor=corTipo(e.atual.tipo);document.documentElement.style.setProperty("--cs",cor);$("#codigo").textContent=fmtCod(e.atual.codigo);ajusta();$("#tipo").textContent=nomeTipo(e.atual.tipo);{const li=RT.p?((e.cfg.lojas||[]).find(x=>x.id===e.atual.tipo)||{}).logo:"",im=$("#llogo");if(li){if(im.getAttribute("src")!==li)im.src=li;im.style.display="block"}else im.style.display="none"}
   $("#guiche").style.display=g>1?"flex":"none";$("#gnum").textContent=e.atual.guiche}
- else{$("#codigo").textContent="---";$("#tipo").textContent="Aguardando chamadas";$("#guiche").style.display="none"}
+ else{$("#codigo").textContent="---";$("#tipo").textContent="Aguardando chamadas";$("#llogo").style.display="none";$("#guiche").style.display="none"}
  [["#a1",0],["#a2",1]].forEach(([s,i])=>{const el=$(s),a=e.anteriores[i];if(!a){el.className="ant vazio";el.innerHTML='<div class="rot">Anterior</div><div class="cod">---</div>';return}
   el.className="ant";el.innerHTML="";const r=document.createElement("div");r.className="rot";r.textContent="Anterior";const c=document.createElement("div");c.className="cod";c.textContent=fmtCod(a.codigo);
   const t=document.createElement("div");t.className="tp";t.textContent=nomeTipo(a.tipo);t.style.color=corTipo(a.tipo);el.append(r,c,t);if(g>1){const gu=document.createElement("div");gu.className="gu";gu.textContent=RT.S+" "+a.guiche;el.append(gu)}});
