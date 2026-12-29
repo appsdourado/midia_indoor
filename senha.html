@@ -25,6 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 #tp{display:inline-block;margin-top:6px;padding:4px 16px;border-radius:999px;border:2px solid currentColor;font-weight:800;text-transform:uppercase;font-size:14px}
 .big{margin-top:16px;font-size:20px;font-weight:800}
 .nota{color:#94a3b8;font-size:14px;margin-top:10px}
+.an{margin-top:16px;background:#141c33;border:1px solid #243052;border-radius:16px;padding:10px;text-align:center}.an small{display:block;color:#64748b;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}.an img{width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#0b1020;display:block}.an b{display:block;margin-top:6px;font-size:14px;color:#cbd5e1}.an a{display:block}
 .vez{background:#14532d;border:2px solid #22c55e}
 .vez .big{font-size:26px;color:#bbf7d0}
 .fim{opacity:.85}
@@ -40,17 +41,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 <div class="f">
   <header><small id="loja">Atendimento</small><h1 id="titulo">Retire sua senha</h1><p class="sub" id="sub"></p></header>
   <div id="app"><p class="nota" style="text-align:center">Carregando...</p></div>
+  <div id="anun"></div>
 </div>
 <script>
 /* Página do cliente: gera a senha escolhendo o tipo de atendimento e acompanha a fila. Abra pelo QR Code do PDV (?pdv=ID&s=servidor). */
 const $=s=>document.querySelector(s);
-const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"},caixa:{s:"caixa",S:"Caixa",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"caixas"},balcao:{s:"balcão",S:"Balcão",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"balcões"},direta:{s:"atendente",S:"Atendente",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"atendentes",d:1}};
+const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"guichês"},sala:{s:"sala",S:"Sala",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"salas"},consultorio:{s:"consultório",S:"Consultório",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"consultórios"},caixa:{s:"caixa",S:"Caixa",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"caixas"},balcao:{s:"balcão",S:"Balcão",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"balcões"},direta:{s:"atendente",S:"Atendente",o:"o",de:"do",ao:"ao",no:"no",seu:"Seu",pl:"atendentes",d:1},loja:{s:"loja",S:"Loja",o:"a",de:"da",ao:"à",no:"na",seu:"Sua",pl:"lojas",p:1}};
 let RT=ROT.guiche;const setRot=c=>{RT=ROT[c&&c.rotulo]||ROT.guiche};
 const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
 const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 const S=baseUrl(Q.get("s"));
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const TK="mi_sn_t_"+ID;let DEV=localStorage.getItem("mi_sn_dev");if(!DEV){DEV=Math.random().toString(36).slice(2,12);try{localStorage.setItem("mi_sn_dev",DEV)}catch(e){}}
+const L=+Q.get("l")||0,TK="mi_sn_t_"+ID+(L?"_l"+L:"");let DEV=localStorage.getItem("mi_sn_dev");if(!DEV){DEV=Math.random().toString(36).slice(2,12);try{localStorage.setItem("mi_sn_dev",DEV)}catch(e){}}
 let cfg=null,minha=null,timer=null,avisouVez=false,indo=false,ultJ=null,audioOk=false,ctxA=null,wl=null,repet=0,tAviso=null,ultFrente=null;
 function ctxAudio(){if(!ctxA){try{ctxA=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ctxA}
 /* o toque do cliente (gerar a senha ou ligar o aviso) libera som, voz e mantém a tela acesa */
@@ -60,7 +62,7 @@ function desbloquear(){const c=ctxAudio();if(c&&c.state==="suspended")c.resume()
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&audioOk)desbloquear()});
 function sinal(curto){const c=ctxAudio();if(!c)return;if(c.state==="suspended")c.resume();(curto?[[880,0]]:[[880,0],[1175,.28],[880,.56]]).forEach(([f,t])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(c.destination);const a=c.currentTime+t;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.4,a+.03);g.gain.exponentialRampToValueAtTime(.001,a+.26);o.start(a);o.stop(a+.28)})}
 function falarTxt(t){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function vozSenha(s){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(s.codigo)||[];return"Senha "+(m[1]||"").split("").join(" ")+" "+(m[2]?parseInt(m[2],10):"")+". É a sua vez."+(RT.d?" Pode ser atendido.":" "+RT.S+" "+s.guiche+".")}
+function vozSenha(s){const m=/^([A-Z0-9]*?)(\d{3,})$/.exec(s.codigo)||[];return"Senha "+(m[1]||"").split("").join(" ")+" "+(m[2]?parseInt(m[2],10):"")+". É a sua vez."+(RT.d?" Pode ser atendido.":RT.p?" Dirija-se à loja "+tp(s.tipo).nome+" para retirar seu pedido.":" "+RT.S+" "+s.guiche+".")}
 function alertarVez(s){sinal();setTimeout(()=>falarTxt(vozSenha(s)),1100);try{navigator.vibrate&&navigator.vibrate([400,200,400,200,800])}catch(e){}}
 function pararAviso(){clearInterval(tAviso);tAviso=null}
 /* "Estou indo": silencia o aviso e mostra a confirmação (a página se redesenha a cada 3 s, por isso o estado fica guardado) */
@@ -76,31 +78,44 @@ async function iniciar(){
  try{const r=await get("/estado");if(!r.j.ok)return erro(r.j.erro||"Serviço indisponível no momento.");cfg=r.j.cfg;setRot(cfg);
   $("#loja").textContent=cfg.nome||"Atendimento";document.title="Senha · "+(cfg.nome||"");
   if(!cfg.ativo)return erro("O painel de senhas deste local está indisponível no momento. Procure a recepção.");
+  if(cfg.praca){if(!L)return erro("Escaneie o QR Code da loja onde você fez o pedido para retirar a sua senha.");if(!(cfg.lojas||[]).some(x=>x.n===L))return erro("Esta loja não está disponível no momento. Procure o atendente da loja.")}
   const salvo=JSON.parse(localStorage.getItem(TK)||"null");
   if(salvo){const s=await get("/senha/"+salvo.id);if(s.j.ok&&s.j.diaAtual&&["espera","chamada"].includes(s.j.senha.estado)){minha=s.j.senha;tela(s.j);acompanhar();return}try{localStorage.removeItem(TK)}catch(e){}}
-  escolha(r.j)}catch(e){erro("Sem conexão. Tente novamente.")}}
+  if(cfg.praca)escolhaLoja(r.j);else escolha(r.j)}catch(e){erro("Sem conexão. Tente novamente.")}}
+/* praça de alimentação: o QR Code é da loja, então o cliente só retira a senha da loja onde comprou */
+function escolhaLoja(e){const lj=cfg.lojas.find(x=>x.n===L),t=tp(lj.id);$("#anun").innerHTML="";anKey="";
+ $("#titulo").textContent="Retire sua senha";$("#sub").textContent="Depois de retirar a senha, mantenha esta tela aberta: avisamos quando o seu pedido estiver pronto.";
+ $("#app").innerHTML=`<div class="card"><div class="rot">Loja</div><div style="font-size:40px;font-weight:900;line-height:1.1;color:${t.cor};margin:6px 0">${E(lj.nome)}</div><p class="nota">${(e&&e.espera&&e.espera[lj.id])?e.espera[lj.id]+" pedido(s) aguardando":"Sem fila agora"}</p><button class="btn" style="background:${t.cor}" onclick="gerar('${E(lj.id)}')">Retirar minha senha</button></div>`}
+/* anúncios dos anunciantes do Mídia Indoor, se o administrador ligou essa opção para o PDV */
+let anIdx=0,anT=null,anKey="";
+function anLista(){if(!cfg||!cfg.anun)return[];const h=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);return(cfg.anuncios||[]).filter(a=>a.img&&(!a.fim||a.fim>=h))}
+function anMostra(){const l=anLista(),el=$("#anun");if(!l.length){el.innerHTML="";return}const a=l[anIdx%l.length],ok=/^https?:\/\//i.test(a.link||"");
+ el.innerHTML=`<div class="an"><small>Publicidade</small>${ok?`<a href="${E(a.link)}" target="_blank" rel="noopener">`:""}<img src="${E(a.img)}" alt="${E(a.nome)}" onerror="this.closest('.an').remove()">${ok?"</a>":""}<b>${E(a.nome)}</b></div>`}
+function anDesenha(){const l=anLista();if(!l.length){$("#anun").innerHTML="";clearInterval(anT);anT=null;anKey="";return}const k=l.map(a=>a.id).join();if(k===anKey&&anT!==null)return;anKey=k;anIdx=Math.floor(Math.random()*l.length);anMostra();clearInterval(anT);anT=null;if(l.length>1)anT=setInterval(()=>{anIdx++;anMostra()},Math.max(3,+(cfg.anun||{}).seg||8)*1000);else anT=0}
 function escolha(e){
- $("#titulo").textContent="Retire sua senha";$("#sub").textContent="Escolha o tipo de atendimento. Depois de retirar a senha, mantenha esta tela aberta para acompanhá-la.";
- $("#app").innerHTML=cfg.tipos.map(t=>`<button class="tipo" style="--c:${t.cor}" onclick="gerar('${E(t.id)}')"><div class="cd">${E(t.codigo)}</div><div><b>${E(t.nome)}</b><span>${(e&&e.espera&&e.espera[t.id])?e.espera[t.id]+" aguardando":"Sem fila agora"}</span></div></button>`).join("");
+ $("#titulo").textContent="Retire sua senha";$("#sub").textContent=RT.p?"Escolha a loja onde você fez o pedido. Depois de retirar a senha, mantenha esta tela aberta: avisamos quando ficar pronto.":"Escolha o tipo de atendimento. Depois de retirar a senha, mantenha esta tela aberta para acompanhá-la.";
+ $("#app").innerHTML=(RT.p&&cfg.tipos.length>8?'<input id="busca" placeholder="🔎 Buscar loja" autocomplete="off" oninput="buscaLoja(this.value)" style="width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:1px solid #334155;background:#0b1020;color:inherit;font-size:18px">':"")+cfg.tipos.map(t=>`<button class="tipo" data-q="${E(t.nome+" "+t.codigo).toLowerCase()}" style="--c:${t.cor}" onclick="gerar('${E(t.id)}')"><div class="cd">${E(t.codigo)}</div><div><b>${E(t.nome)}</b><span>${(e&&e.espera&&e.espera[t.id])?e.espera[t.id]+" aguardando":"Sem fila agora"}</span></div></button>`).join("");
 }
+function buscaLoja(q){q=String(q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();document.querySelectorAll(".tipo").forEach(b=>{const t=b.dataset.q.normalize("NFD").replace(/[\u0300-\u036f]/g,"");b.style.display=!q||t.includes(q)?"":"none"})}
 async function gerar(tipo){desbloquear();document.querySelectorAll(".tipo").forEach(b=>b.disabled=true);
- try{const r=await post("/gerar",{tipo,dev:DEV});if(!r.j.ok){erro(r.j.erro||"Não foi possível gerar a senha.");return}minha=r.j.senha;try{localStorage.setItem(TK,JSON.stringify({id:minha.id}))}catch(e){}
+ try{const r=await post("/gerar",{tipo,dev:L?DEV+"_"+L:DEV});if(!r.j.ok){erro(r.j.erro||"Não foi possível gerar a senha.");return}minha=r.j.senha;try{localStorage.setItem(TK,JSON.stringify({id:minha.id}))}catch(e){}
   tela({senha:r.j.senha,pos:r.j.pos,atual:null});acompanhar()}catch(e){erro("Sem conexão. Tente novamente.")}}
 function tela(j){
  ultJ=j;const s=j.senha,t=tp(s.tipo),pos=j.pos||{aFrente:0,naFila:0};if(s.estado!=="chamada")indo=false;
  $("#titulo").textContent="Sua senha";$("#sub").textContent="";
  let corpo="";
- if(s.estado==="chamada"){corpo=`<div class="big">É a sua vez!</div><div class="big">${RT.d?"Pode ser atendido: aproxime-se":"Dirija-se "+RT.ao+" "+RT.s+" "+s.guiche}</div>`}
- else if(s.estado==="espera"){corpo=`<div class="big">${pos.aFrente===0?"Você é o próximo do seu tipo":"Na sua frente: "+pos.aFrente+(pos.aFrente>1?" senhas":" senha")}</div><p class="nota">Pessoas aguardando no total: ${pos.naFila}. A ordem pode mudar por causa dos atendimentos preferenciais. Fique por perto e acompanhe o painel.</p>`}
+ if(s.estado==="chamada"){corpo=`<div class="big">É a sua vez!</div><div class="big">${RT.d?"Pode ser atendido: aproxime-se":(RT.p?"Dirija-se à loja "+E(t.nome)+" para retirar seu pedido":"Dirija-se "+RT.ao+" "+RT.s+" "+s.guiche)}</div>`}
+ else if(s.estado==="espera"){corpo=`<div class="big">${pos.aFrente===0?(RT.p?"Você é o próximo desta loja":"Você é o próximo do seu tipo"):"Na sua frente: "+pos.aFrente+(pos.aFrente>1?" senhas":" senha")}</div><p class="nota">${RT.p?"Fique por perto e acompanhe o telão da praça.":"Pessoas aguardando no total: "+pos.naFila+". A ordem pode mudar por causa dos atendimentos preferenciais. Fique por perto e acompanhe o painel."}</p>`}
  else if(s.estado==="atendida"){corpo='<div class="big">Atendimento finalizado</div>'}
  else{corpo='<div class="big">Senha encerrada</div><p class="nota">Esta senha foi marcada como ausente. Gere uma nova senha se ainda precisar de atendimento.</p>'}
  const at=j.atual;
- $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${RT.d?"":" · "+RT.s+" "+at.guiche}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':`${s.estado==="chamada"?(indo?'<div class="mant" style="background:#14532d;border-color:#22c55e;color:#bbf7d0">✅ Certo! Aguardamos você'+(RT.d?"":" "+RT.no+" "+RT.s+" "+s.guiche)+'.<br><span style="font-weight:600">O aviso sonoro foi silenciado.</span></div>':'<button class="btn" onclick="confirmarIndo()">Estou indo</button>'):""}<button class="btn2" onclick="desbloquear();this.textContent=\'🔔 Aviso sonoro ligado\'">${audioOk?"🔔 Aviso sonoro ligado":"🔔 Ativar aviso sonoro e manter a tela acesa"}</button><div class="mant">⚠ Mantenha esta tela aberta para acompanhar a sua senha.<br><span style="font-weight:600">Ela se atualiza sozinha e o celular avisa quando for a sua vez. Se fechar a página ou bloquear o celular, você não será avisado(a).</span></div>`}`;
+ $("#app").innerHTML=`<div class="card ${s.estado==="chamada"?"vez":(s.estado==="espera"?"":"fim")}"><div class="rot">Senha</div><div id="cod">${E(fmt(s.codigo))}</div><div id="tp" style="color:${t.cor}">${E(t.nome)}</div>${corpo}</div>${at?`<div class="atual">Chamando agora: <b>${E(fmt(at.codigo))}</b>${RT.d?"":RT.p?" · "+E(tp(at.tipo).nome):" · "+RT.s+" "+at.guiche}</div>`:""}${["atendida","ausente"].includes(s.estado)?'<button class="btn" onclick="nova()">Gerar nova senha</button>':`${s.estado==="chamada"?(indo?'<div class="mant" style="background:#14532d;border-color:#22c55e;color:#bbf7d0">✅ Certo! Aguardamos você'+(RT.d?"":RT.p?" na loja "+E(t.nome):" "+RT.no+" "+RT.s+" "+s.guiche)+'.<br><span style="font-weight:600">O aviso sonoro foi silenciado.</span></div>':'<button class="btn" onclick="confirmarIndo()">Estou indo</button>'):""}<button class="btn2" onclick="desbloquear();this.textContent=\'🔔 Aviso sonoro ligado\'">${audioOk?"🔔 Aviso sonoro ligado":"🔔 Ativar aviso sonoro e manter a tela acesa"}</button><div class="mant">⚠ Mantenha esta tela aberta para acompanhar a sua senha.<br><span style="font-weight:600">Ela se atualiza sozinha e o celular avisa quando for a sua vez. Se fechar a página ou bloquear o celular, você não será avisado(a).</span></div>`}`;
  if(s.estado==="chamada"&&!avisouVez){avisouVez=true;document.title="É a sua vez! "+fmt(s.codigo);alertarVez(s);repet=0;pararAviso();tAviso=setInterval(()=>{if(repet++<2)alertarVez(s);else pararAviso()},9000)}
  if(s.estado==="espera"){if(ultFrente!==null&&ultFrente>0&&pos.aFrente===0){sinal(true);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}ultFrente=pos.aFrente}
- if(s.estado!=="chamada")pararAviso()
+ if(s.estado!=="chamada")pararAviso();
+ anDesenha()
 }
-function nova(){try{localStorage.removeItem(TK)}catch(e){}minha=null;avisouVez=false;indo=false;ultJ=null;clearInterval(timer);iniciar()}
+function nova(){$("#anun").innerHTML="";anKey="";clearInterval(anT);anT=null;try{localStorage.removeItem(TK)}catch(e){}minha=null;avisouVez=false;indo=false;ultJ=null;clearInterval(timer);iniciar()}
 function acompanhar(){clearInterval(timer);timer=setInterval(async()=>{try{const s=await get("/senha/"+minha.id);if(!s.j.ok)return;if(!s.j.diaAtual){nova();return}minha=s.j.senha;tela(s.j)}catch(e){}},3000)}
 iniciar();
 </script>
