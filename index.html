@@ -8,7 +8,7 @@
 #txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vw;background:linear-gradient(135deg,#312e81,#0f172a);font-size:4vh}
 #txt b{font-size:8vh;color:#facc15;margin-bottom:2vh}
 #txt.pmx{background:radial-gradient(circle at 18% 18%,rgba(251,191,36,.16),transparent 45%),radial-gradient(circle at 82% 82%,rgba(34,197,94,.12),transparent 45%),linear-gradient(160deg,#07090f,#04050a);overflow:hidden}#txt.pmx b,#txt.pmx .pd,#txt.pmx .plg{position:relative;z-index:2}#txt.pmx b{text-shadow:0 0 24px rgba(251,191,36,.45)}#txt .cf{position:absolute;z-index:1;border-radius:2px;animation:cai 9s linear infinite}#txt .rb{position:absolute;z-index:1;opacity:.07}#txt .plg{width:auto;inset:auto;height:19vh;max-width:40vw;object-fit:cover;background:none;border:.4vh solid #fbbf24;border-radius:2vh;padding:0;margin-bottom:3vh}@keyframes cai{0%{transform:translateY(-8vh) rotate(0)}100%{transform:translateY(112vh) rotate(360deg)}}
-#stage iframe{pointer-events:none}#secret{position:fixed;left:0;bottom:0;width:44px;height:44px;opacity:.12;background:#fff;border:0;z-index:5}
+#stage iframe{pointer-events:none}#stage video.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}#vsom{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:#1d4ed8;color:#fff;border:2px solid #93c5fd;border-radius:999px;padding:12px 26px;font-size:20px;font-weight:800;max-width:92vw}#vmsg{display:none;position:fixed;left:0;right:0;bottom:0;z-index:59;padding:10px 16px;font-weight:700;font-size:16px;text-align:center;color:#fff;word-break:break-all}#secret{position:fixed;left:0;bottom:0;width:44px;height:44px;opacity:.12;background:#fff;border:0;z-index:5}
 #adm{position:fixed;inset:0;background:var(--bg);display:none;z-index:10;overflow:auto;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 .top{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:var(--p);position:sticky;top:0}
 button,input,select,textarea{font:inherit;color:var(--t);background:#0b1220;border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
@@ -25,7 +25,7 @@ input.bsc{width:100%;box-sizing:border-box;margin:10px 0 4px}#bsf{margin:4px 0}#
 .fts{margin-top:10px}.ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 0;border-top:1px solid var(--bd)}.ft .row{margin-top:0}.ft small{display:inline;margin-left:4px}
 .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#334155}.ok{background:#166534}.no{background:#7f1d1d}
 </style></head><body>
-<div id="stage"></div><div id="kw"></div><div id="qr"><div id="qrc"></div><div id="qrl"></div></div>
+<div id="stage"></div><button id="vsom" type="button">🔊 Clique aqui ou aperte OK para ligar o som do vídeo</button><div id="vmsg"></div><div id="kw"></div><div id="qr"><div id="qrc"></div><div id="qrl"></div></div>
 <button id="secret" aria-label="admin"></button>
 <div id="adm"></div><div id="modal"><div id="mb"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -499,7 +499,7 @@ function block(){
  if(pdv.avisosOn&&avLista(pdv).length&&blocks%(+pdv.avCada>0?+pdv.avCada:1)===0){const d=avDur(pdv);out.push({k:"url",src:"avisos.html?pdv="+pdv.id+"&t="+d,dur:d})}
  if(pdv.precosOn&&precoN(pdv)>0&&blocks%(+pdv.precoCada>0?+pdv.precoCada:1)===0){const d=precoN(pdv)*(+pdv.precoSeg>0?+pdv.precoSeg:10);out.push({k:"url",src:"precos.html?pdv="+pdv.id+"&t="+d,dur:d})}
  if(pdv.cardapioOn&&cardN(pdv)>0&&blocks%(+pdv.cardapioCada>0?+pdv.cardapioCada:1)===0){const d=cardN(pdv)*(+pdv.cardapioSeg>0?+pdv.cardapioSeg:12);out.push({k:"url",src:"cardapio.html?pdv="+pdv.id+"&t="+d,dur:d})}
- if(pdv.vidOn&&vidLista(pdv).length&&blocks%(+pdv.vidCada>0?+pdv.vidCada:1)===0){const d=+pdv.vidSeg>0?+pdv.vidSeg:120;out.push({k:"url",src:"videos.html?pdv="+pdv.id+"&t="+d,dur:d})}
+ if(pdv.vidOn&&vidLista(pdv).length&&blocks%(+pdv.vidCada>0?+pdv.vidCada:1)===0){const d=+pdv.vidSeg>0?+pdv.vidSeg:120;out.push({k:"vid",dur:d})}
  if(pdv.loteriasOn&&blocks%(+pdv.loteriasCada>0?+pdv.loteriasCada:1)===0){const d=lotN(pdv)*lotSeg(pdv);out.push({k:"url",src:"loterias.html?pdv="+pdv.id+"&t="+d,dur:d})}
  if(snAtivo(pdv)&&snUrl()&&!pdv.snSoChamada){const d=+pdv.snSeg>0?+pdv.snSeg:20;out.push({k:"url",src:"senhas.html?pdv="+pdv.id+"&t="+d,dur:d})}
  if(A.kP>0&&blocks%A.kP===0){const ps=[...D.prem.filter(premOK).filter(p=>(!p.mod||((MODS[p.mod].zap===false||String(A.zap||"").replace(/\D/g,""))&&(!MODS[p.mod].pronto||MODS[p.mod].pronto(p.cfg||{},A))))&&okLim("pz-"+p.id,p)).map(p=>({pk:"pz-"+p.id,mod:p.mod,cfg:p.cfg,t:"🏆 "+p.nome,d:p.desc,u:p.url,tm:p.tempo,q:A.zap&&!p.semQr?`https://wa.me/${f55(A.zap)}?text=${encodeURIComponent("Quero participar: "+p.nome+" - PDV "+pdv.nome)}`:"",l:"Participe"})),...D.ads.filter(a=>adOK(a)&&mine(a,pdv)&&(a.seg!==pdv.seg||(a.own||[]).includes(pdv.id))&&a.promo).map(a=>({t:"🎁 "+a.nome,d:a.promo,q:a.promoUrl||(a.zapDiv?wmsg(a):""),l:a.promoUrl?"Aproveite a promoção":"WhatsApp"}))];if(ps.length){const p=ps[(blocks/A.kP-1)%ps.length];out.push(p.mod?{k:"url",src:MODS[p.mod].pag+"?own=adm&pdv="+pdv.id+"&t="+modSeg(p.mod,p.cfg),dur:modSeg(p.mod,p.cfg),pk:p.pk}:p.u?item({url:p.u},+p.tm>0?+p.tm:tp,{qr:p.q,ql:p.l,pk:p.pk}):{k:"txt",title:p.t,desc:p.d,dur:tp,qr:p.q,ql:p.l,pk:p.pk})}}
@@ -511,10 +511,34 @@ function okLim(k,o){const l=cnt()[k]||[],n=new Date(),d0=new Date(n.getFullYear(
  return!(o.maxDia>0&&q(d0)>=o.maxDia)&&!(o.maxSem>0&&q(w0)>=o.maxSem)&&!(o.maxMes>0&&q(m0)>=o.maxMes)}
 /* fundo animado das premiações: raios e confetes (igual ao das telas de premiação) */
 function pmFx(el){const B='<svg class="rb" viewBox="0 0 64 64" style="%s"><polygon points="36,2 12,36 28,36 22,62 52,24 34,24" fill="#fbbf24"/></svg>';el.insertAdjacentHTML("afterbegin",B.replace("%s","left:2%;top:8%;width:22vh")+B.replace("%s","right:3%;bottom:6%;width:26vh;transform:rotate(14deg)"));const c=["#fbbf24","#22c55e","#38bdf8","#f472b6","#fde68a"];for(let i=0;i<16;i++){const e=document.createElement("div"),w=.8+Math.random()*1;e.className="cf";e.style.cssText="left:"+Math.random()*100+"%;top:-6vh;width:"+w+"vh;height:"+w*1.6+"vh;background:"+c[i%5]+";opacity:"+(.25+Math.random()*.35)+";animation-duration:"+(7+Math.random()*7)+"s;animation-delay:-"+Math.random()*10+"s";el.append(e)}}
+
+/* ---- vídeos do PDV: o <video> fica na própria página (não em iframe), assim o toque/clique/OK libera o som ---- */
+const VS={bloq:false,i:0,falhas:0,chk:0,iv:null};
+const vidRes=u=>{u=String(u||"").trim();if(/^(https?:|data:)/i.test(u))return u;const pa=(D.adm.pasta||"midias/").replace(/\/?$/,"/");u=u.replace(/^\/+/,"");return u.toLowerCase().startsWith(pa.toLowerCase())?u:pa+u};
+const vidAplica=()=>{const v=$("#pv");if(v)v.muted=!!pdv.vidMudo||!!window._duck||VS.bloq;vidDica()};
+function vidAviso(t,cor){const m=$("#vmsg");m.style.display="block";m.style.background=cor;m.textContent=t}
+function vidDica(){const b=$("#vsom"),v=$("#pv");b.style.display=(v&&VS.bloq&&!pdv.vidMudo&&!window._duck)?"block":"none"}
+function vidUnlock(){if(!VS.bloq)return;VS.bloq=false;const v=$("#pv");vidAplica();if(v){const p=v.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==="NotAllowedError"){VS.bloq=true;vidAplica()}})}}
+["click","keydown","keyup","mousedown","pointerdown","touchstart"].forEach(ev=>document.addEventListener(ev,vidUnlock,{capture:true,passive:true}));
+$("#vsom").onclick=vidUnlock;
+function vidFim(){clearInterval(VS.iv);VS.iv=null;const v=$("#pv");if(v)try{localStorage["mi_vidpos_"+pdv.id]=JSON.stringify({i:VS.i,t:v.currentTime||0})}catch(e){}$("#vsom").style.display="none";$("#vmsg").style.display="none"}
+function vidIni(){
+ const lista=vidLista(pdv).map(vidRes),v=$("#pv"),K="mi_vidpos_"+pdv.id;if(!v)return;
+ if(!lista.length){vidAviso("Nenhum vídeo na lista deste PDV","rgba(127,29,29,.92)");return}
+ let pos={i:0,t:0};try{pos=Object.assign(pos,JSON.parse(localStorage[K]||"{}"))}catch(e){}
+ VS.i=pos.i%lista.length;VS.falhas=0;VS.chk=0;$("#vmsg").style.display="none";
+ const toca=t=>{v.src=lista[VS.i%lista.length];v.loop=false;vidAplica();if(t>0)v.addEventListener("loadedmetadata",()=>{try{v.currentTime=t}catch(e){}},{once:true});const p=v.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==="NotAllowedError"){VS.bloq=true;vidAplica();v.play().catch(()=>{})}})};
+ v.onended=()=>{VS.falhas=0;VS.i=(VS.i+1)%lista.length;toca(0)};
+ v.onplaying=()=>{const m=$("#vmsg");if(m.dataset.e==="1"){m.dataset.e="";m.style.display="none"}vidDica()};
+ v.onerror=()=>{const c=v.error&&v.error.code,m=$("#vmsg");m.dataset.e="1";vidAviso("Vídeo não carregou ("+(c===4?"arquivo não encontrado ou formato não aceito; use MP4 H.264":c===3?"erro ao decodificar; use MP4 H.264 com áudio AAC":c===2?"falha de rede":"erro")+"): "+decodeURI(v.src),"rgba(127,29,29,.92)");VS.falhas++;if(VS.falhas>=lista.length*2)return;VS.i=(VS.i+1)%lista.length;setTimeout(()=>toca(0),1500)};
+ clearInterval(VS.iv);let n=0;VS.iv=setInterval(()=>{const w=$("#pv");if(!w)return clearInterval(VS.iv);vidAplica();if(++n%2===0)try{localStorage[K]=JSON.stringify({i:VS.i,t:w.currentTime||0})}catch(e){}
+  if(!w.paused&&!w.muted&&w.currentTime>3&&typeof w.webkitAudioDecodedByteCount==="number"){if(w.webkitAudioDecodedByteCount===0){if(++VS.chk>=3)vidAviso("Este vídeo não tem áudio que o aparelho consiga tocar. Converta o áudio para AAC estéreo (MP4 H.264 + AAC).","rgba(133,77,14,.95)")}else VS.chk=0}},1000);
+ toca(pos.t)}
 function show(it){if(it.pk)hit(it.pk);
- const s=$("#stage");clearTimeout(timer);
+ const s=$("#stage");clearTimeout(timer);if(it.k!=="vid")vidFim();
  if(it.k==="img")s.innerHTML=`<img src="${it.src}">`;
  else if(it.k==="yt"){const id=(it.src.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)||[])[1];s.innerHTML=`<iframe allow="autoplay;encrypted-media" src="https://www.youtube.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}"></iframe>`}
+ else if(it.k==="vid"){s.innerHTML='<video class="pv" id="pv" playsinline></video>';vidIni()}
  else if(it.k==="txt"){s.innerHTML=it.pk?`<div id="txt" class="pmx">${D.adm.logo?`<img class="plg" src="${res(D.adm.logo)}" onerror="this.remove()">`:""}<b>${it.title}</b><span class="pd">${it.desc}</span></div>`:`<div id="txt"><b>${it.title}</b>${it.desc}</div>`;if(it.pk)pmFx($("#txt"))}
  else s.innerHTML=`<iframe allow="autoplay;fullscreen" src="${it.src}"></iframe>`;
  $("#kw").style.display=it.kw?"block":"none";$("#kw").textContent=it.kw||"";
