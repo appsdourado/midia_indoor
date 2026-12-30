@@ -174,32 +174,40 @@ function erroCiclo(m){if(primeira)aviso(m)}
  setTimeout(()=>{if(!liberado&&ctxAudio()&&ctx.state==="suspended")$("#som").style.display="block"},2500);
  ciclo();setInterval(ciclo,2500)})();
 
-/* ---- programação em vídeo no telão + anúncios em tela cheia nos intervalos (só na tela principal, não na janela de chamada) ---- */
+/* ---- programação em vídeo no telão. Ao terminar cada vídeo entra um anunciante (um por vez, em rodízio), depois as utilidades marcadas,
+   e então o próximo vídeo. A chamada de senha prevalece sobre tudo (fecha o intervalo e o vídeo continua). ---- */
 const VID=(()=>{
  if(Q.get("modo")==="chamada"||!pdv.snVid)return null;
  const lista=String(pdv.snVideos||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(u=>srcImg(D,u));
  if(!lista.length)return null;
- const v=$("#vid"),box=$("#corpo"),adfs=$("#adfs");let i=0,falhas=0,noAd=false,ultAd=Date.now();
+ const v=$("#vid"),box=$("#corpo"),adfs=$("#adfs");let i=0,falhas=0,ultAd=0,advIdx=0,emAd=false,tm=null,aguardaProx=false;
  box.classList.add("cv");let duck=false;const base=!pdv.snVidMudo;v.muted=!base;
- const toca=()=>{v.src=lista[i%lista.length];v.loop=lista.length===1;const p=v.play();if(p&&p.catch)p.catch(()=>{if(!v.muted){v.muted=true;v.play().catch(()=>{})}})};
- v.onended=()=>{falhas=0;i++;toca()};v.onplaying=()=>{$("#verr").style.display="none"};
- v.onerror=()=>{const c=v.error&&v.error.code,E=$("#verr");E.style.display="block";E.textContent="Vídeo não carregou ("+(c===4?"arquivo não encontrado ou formato não aceito; use MP4 H.264":c===3?"erro ao decodificar; use MP4 H.264 com áudio AAC":c===2?"falha de rede":"erro")+"): "+decodeURI(v.src);falhas++;if(falhas>=lista.length*2)return;i++;setTimeout(toca,1500)};
+ const dica=()=>{const e=$("#verr");if(base&&v.muted&&!duck){e.style.display="block";e.style.background="rgba(30,64,175,.92)";e.textContent="🔊 Toque na tela ou aperte OK no controle para ligar o som do vídeo"}else if(e.style.background.indexOf("30, 64")>=0||e.style.background.indexOf("30,64")>=0)e.style.display="none"};
+ const toca=()=>{aguardaProx=false;v.src=lista[i%lista.length];v.loop=false;const p=v.play();if(p&&p.catch)p.catch(()=>{if(!v.muted){v.muted=true;v.play().catch(()=>{})}});setTimeout(dica,800)};
  const isV=u=>/\.(mp4|webm|m4v)(\?|$)/i.test(u),isI=u=>/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u);
  const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  const resta=(ini,d)=>Math.ceil((new Date((ini||hoje())+"T00:00:00").getTime()+d*864e5-Date.now())/864e5);
- function banners(){try{D=JSON.parse(localStorage.mi_data)}catch(e){}
-  const out=[];((D&&D.ads)||[]).filter(a=>a.on&&resta(a.inicio,+a.dias||0)>0&&(!a.pdvs||!a.pdvs.length||a.pdvs.includes(ID))).forEach(a=>(a.m||[]).forEach(m=>{if(m&&m.url&&m.on!==false){const u=srcImg(D,m.url);if(isI(u)||isV(u))out.push(u)}}));return out}
+ function anunciantes(){try{D=JSON.parse(localStorage.mi_data)}catch(e){}
+  if(!pdv.snAdOn)return[];const out=[];((D&&D.ads)||[]).filter(a=>a.on&&resta(a.inicio,+a.dias||0)>0&&(!a.pdvs||!a.pdvs.length||a.pdvs.includes(ID))).forEach(a=>{const us=(a.m||[]).filter(m=>m&&m.url&&m.on!==false).map(m=>srcImg(D,m.url)).filter(u=>isI(u)||isV(u));if(us.length)out.push(us)});return out}
  const UT=[['snUtBv','bvOn','boas-vindas.html'],['snUtClima','climaOn','clima.html'],['snUtBus','busOn','onibus.html'],['snUtAv','avisosOn','avisos.html'],['snUtPr','precosOn','precos.html'],['snUtCa','cardapioOn','cardapio.html'],['snUtLo','loteriasOn','loterias.html']];
  const utils=()=>UT.filter(([a,b])=>pdv[a]&&pdv[b]).map(x=>x[2]);
- let emAd=false;
- function fechaAd(){emAd=false;clearTimeout(VID._t);adfs.style.display="none";adfs.querySelectorAll("img,video,iframe").forEach(x=>x.remove());ultAd=Date.now();if(v.paused)v.play().catch(()=>{})}
- async function rodaAd(){const L=[...utils().map(p=>({u:p,pg:1})),...(pdv.snAdOn?banners().map(u=>({u})):[])];if(!L.length){ultAd=Date.now();return}
-  emAd=true;v.pause();adfs.style.display="flex";for(const it of L){if(!emAd)return;const u=it.u,seg=Math.max(3,it.pg?(+pdv.snUtSeg>0?+pdv.snUtSeg:15):(+pdv.snAdSeg>0?+pdv.snAdSeg:10))*1000;adfs.querySelectorAll("img,video,iframe").forEach(x=>x.remove());adfs.firstElementChild.style.display=it.pg?"none":"block";let el;if(it.pg){el=document.createElement("iframe");el.style.cssText="width:100%;height:100%;border:0;background:#0b1020";el.src=u+"?pdv="+encodeURIComponent(ID)+"&t="+Math.round(seg/1000)}else if(isV(u)){el=document.createElement("video");el.muted=true;el.autoplay=true;el.playsInline=true;el.loop=true}else el=document.createElement("img");if(!it.pg)el.src=u;adfs.appendChild(el);if(el.play)el.play().catch(()=>{});await new Promise(r=>{VID._t=setTimeout(r,seg)})}
+ function limpa(){adfs.querySelectorAll("img,video,iframe").forEach(x=>x.remove())}
+ function fechaAd(){emAd=false;clearTimeout(tm);adfs.style.display="none";limpa();ultAd=Date.now();if(aguardaProx)toca()}
+ async function intervalo(){
+  const A=anunciantes(),L=[];if(A.length){A[advIdx%A.length].forEach(u=>L.push({u}));advIdx++}utils().forEach(p=>L.push({u:p,pg:1}));
+  if(!L.length){toca();return}
+  emAd=true;aguardaProx=true;adfs.style.display="flex";
+  for(const it of L){if(!emAd)return;const u=it.u,seg=Math.max(3,it.pg?(+pdv.snUtSeg>0?+pdv.snUtSeg:15):(+pdv.snAdSeg>0?+pdv.snAdSeg:10))*1000;limpa();adfs.firstElementChild.style.display=it.pg?"none":"block";let el;
+   if(it.pg){el=document.createElement("iframe");el.style.cssText="width:100%;height:100%;border:0;background:#0b1020";el.src=u+"?pdv="+encodeURIComponent(ID)+"&t="+Math.round(seg/1000)}
+   else if(isV(u)){el=document.createElement("video");el.muted=true;el.autoplay=true;el.playsInline=true;el.loop=true;el.src=u}else{el=document.createElement("img");el.src=u}
+   adfs.appendChild(el);if(el.play)el.play().catch(()=>{});await new Promise(r=>{tm=setTimeout(r,seg)})}
   if(emAd)fechaAd()}
- setInterval(()=>{if(emAd||!(pdv.snAdOn||utils().length))return;const min=Math.max(1,+pdv.snAdMin>0?+pdv.snAdMin:5);if(Date.now()-ultAd>=min*60000)rodaAd()},1000);
+ v.onended=()=>{falhas=0;i++;const min=Math.max(0,+pdv.snAdMin>0?+pdv.snAdMin:0);if(Date.now()-ultAd>=min*60000)intervalo();else toca()};
+ v.onerror=()=>{const c=v.error&&v.error.code,E=$("#verr");E.style.display="block";E.style.background="rgba(127,29,29,.92)";E.textContent="Vídeo não carregou ("+(c===4?"arquivo não encontrado ou formato não aceito; use MP4 H.264":c===3?"erro ao decodificar; use MP4 H.264 com áudio AAC":c===2?"falha de rede":"erro")+"): "+decodeURI(v.src);falhas++;if(falhas>=lista.length*2)return;i++;setTimeout(toca,1500)};
+ v.onplaying=()=>{const e=$("#verr");if(e.style.background.replace(/ /g,"").indexOf("127,29,29")>=0)e.style.display="none";dica()};
+ const som=()=>{v.muted=!base||duck;dica()};
+ ["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(base&&!duck&&v.muted){v.muted=false;dica()}},{passive:true}));
  toca();
- const som=()=>{v.muted=!base||duck};
- ["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(base&&!duck&&v.muted)v.muted=false},{once:false,passive:true}));
  return{chamada(){if(emAd)fechaAd()},mudo(on){duck=!!on;som()}};
 })();
 </script>
