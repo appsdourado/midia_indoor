@@ -57,6 +57,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
  #codigo{font-size:min(11rem,24vw)}#guiche b{font-size:5rem}.ant .cod{font-size:3.4rem}
 }
 #vbox{display:none;flex:2.4;min-height:0;border-radius:1.2rem;overflow:hidden;background:#000;border:2px solid var(--lin);position:relative}
+#verr{display:none;position:absolute;left:0;right:0;bottom:0;background:rgba(127,29,29,.92);color:#fff;font-size:.8rem;font-weight:700;padding:.5rem .8rem;line-height:1.3;word-break:break-all}
 #vbox video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .cv .lado #a2{display:none}.cv #vbox{display:block}.cv.corpo{grid-template-columns:1.15fr 1fr}.cv #codigo{font-size:min(9rem,15vw)}
 #adfs{display:none;position:fixed;inset:0;z-index:30;background:#000;align-items:center;justify-content:center}
@@ -73,7 +74,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
   </div>
   <div class="corpo" id="corpo">
     <div id="atual"><div class="rot">Senha</div><div id="codigo">---</div><img id="llogo" alt=""><div id="tipo">Aguardando chamadas</div><div id="guiche"><small id="grot">Guichê</small><b id="gnum">-</b></div></div>
-    <div class="lado"><div id="vbox"><video id="vid" playsinline muted></video></div><div class="ant vazio" id="a1"></div><div class="ant vazio" id="a2"></div></div>
+    <div class="lado"><div id="vbox"><video id="vid" playsinline muted></video><div id="verr"></div></div><div class="ant vazio" id="a1"></div><div class="ant vazio" id="a2"></div></div>
   </div>
   <div class="pie"><div id="esperas"></div><div id="qrWrap"><div id="qrBox"></div><div id="qrTxt">Retire sua senha pelo celular</div></div></div>
   <div id="adfs"><small>Publicidade</small></div>
@@ -89,7 +90,7 @@ const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Se
 let RT=ROT.guiche;const setRot=c=>{RT=ROT[c&&c.rotulo]||ROT.guiche};
 const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
 const ICO='<svg viewBox="0 0 24 24"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M12 7v12" stroke-dasharray="2 2"/></svg>';
-const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";if(/^(https?:|data:)/i.test(u))return u;const pa=((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/");u=u.replace(/^\/+/,"");return u.toLowerCase().startsWith(pa.toLowerCase())?u:pa+u};
 const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
 const pdv=D&&(D.pdvs||[]).find(p=>p.id===ID)||{};
@@ -120,8 +121,8 @@ const LN={A:"á",B:"bê",C:"cê",D:"dê",E:"é",F:"éfe",G:"gê",H:"agá",I:"i",
 function textoVoz(a,g){if(RT.d||RT.p)g=1;const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=soletra(m[1]||""),num=m[2]?parseInt(m[2],10):"";if(RT.p)return"Senha "+letras+" "+num+", "+RT.s+" "+vozNome(a.tipo);return"Senha "+letras+" "+num+(g>1?", "+RT.s+" "+a.guiche:"")+(RT.d?". Pode ser atendido":"")}
 /* fila de anúncios: se duas chamadas chegarem juntas (guichês diferentes), as duas são faladas, uma depois da outra */
 let filaVoz=[],falando=false;
-function anunciar(a,g){filaVoz.push([a,g]);if(!falando)proximaVoz()}
-function proximaVoz(){const it=filaVoz.shift();if(!it){falando=false;return}falando=true;const[a,g]=it;setTimeout(()=>{sinal();setTimeout(()=>falar(textoVoz(a,g)),1100)},150);setTimeout(proximaVoz,5200)}
+function anunciar(a,g){if(typeof VID!=="undefined"&&VID)VID.mudo(true);filaVoz.push([a,g]);if(!falando)proximaVoz()}
+function proximaVoz(){const it=filaVoz.shift();if(!it){falando=false;setTimeout(()=>{if(!falando&&typeof VID!=="undefined"&&VID)VID.mudo(false)},1500);return}falando=true;const[a,g]=it;setTimeout(()=>{sinal();setTimeout(()=>falar(textoVoz(a,g)),1100)},150);setTimeout(proximaVoz,5200)}
 
 /* ---- desenho ---- */
 function corTipo(id){return(tiposMap[id]||{}).cor||"#2563eb"}
@@ -179,24 +180,27 @@ const VID=(()=>{
  const lista=String(pdv.snVideos||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(u=>srcImg(D,u));
  if(!lista.length)return null;
  const v=$("#vid"),box=$("#corpo"),adfs=$("#adfs");let i=0,falhas=0,noAd=false,ultAd=Date.now();
- box.classList.add("cv");v.muted=!pdv.snVidSom;
+ box.classList.add("cv");let duck=false;const base=!pdv.snVidMudo;v.muted=!base;
  const toca=()=>{v.src=lista[i%lista.length];v.loop=lista.length===1;const p=v.play();if(p&&p.catch)p.catch(()=>{if(!v.muted){v.muted=true;v.play().catch(()=>{})}})};
- v.onended=()=>{falhas=0;i++;toca()};
- v.onerror=()=>{falhas++;if(falhas>=lista.length*2)return;i++;setTimeout(toca,1500)};
+ v.onended=()=>{falhas=0;i++;toca()};v.onplaying=()=>{$("#verr").style.display="none"};
+ v.onerror=()=>{const c=v.error&&v.error.code,E=$("#verr");E.style.display="block";E.textContent="Vídeo não carregou ("+(c===4?"arquivo não encontrado ou formato não aceito; use MP4 H.264":c===3?"erro ao decodificar; use MP4 H.264 com áudio AAC":c===2?"falha de rede":"erro")+"): "+decodeURI(v.src);falhas++;if(falhas>=lista.length*2)return;i++;setTimeout(toca,1500)};
  const isV=u=>/\.(mp4|webm|m4v)(\?|$)/i.test(u),isI=u=>/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u);
  const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  const resta=(ini,d)=>Math.ceil((new Date((ini||hoje())+"T00:00:00").getTime()+d*864e5-Date.now())/864e5);
  function banners(){try{D=JSON.parse(localStorage.mi_data)}catch(e){}
   const out=[];((D&&D.ads)||[]).filter(a=>a.on&&resta(a.inicio,+a.dias||0)>0&&(!a.pdvs||!a.pdvs.length||a.pdvs.includes(ID))).forEach(a=>(a.m||[]).forEach(m=>{if(m&&m.url&&m.on!==false){const u=srcImg(D,m.url);if(isI(u)||isV(u))out.push(u)}}));return out}
+ const UT=[['snUtBv','bvOn','boas-vindas.html'],['snUtClima','climaOn','clima.html'],['snUtBus','busOn','onibus.html'],['snUtAv','avisosOn','avisos.html'],['snUtPr','precosOn','precos.html'],['snUtCa','cardapioOn','cardapio.html'],['snUtLo','loteriasOn','loterias.html']];
+ const utils=()=>UT.filter(([a,b])=>pdv[a]&&pdv[b]).map(x=>x[2]);
  let emAd=false;
- function fechaAd(){emAd=false;clearTimeout(VID._t);adfs.style.display="none";adfs.querySelectorAll("img,video").forEach(x=>x.remove());ultAd=Date.now();if(v.paused)v.play().catch(()=>{})}
- async function rodaAd(){const L=banners();if(!L.length){ultAd=Date.now();return}
-  emAd=true;v.pause();adfs.style.display="flex";const seg=Math.max(3,+pdv.snAdSeg>0?+pdv.snAdSeg:10)*1000;
-  for(const u of L){if(!emAd)return;adfs.querySelectorAll("img,video").forEach(x=>x.remove());let el;if(isV(u)){el=document.createElement("video");el.muted=true;el.autoplay=true;el.playsInline=true;el.loop=true}else el=document.createElement("img");el.src=u;adfs.appendChild(el);if(el.play)el.play().catch(()=>{});await new Promise(r=>{VID._t=setTimeout(r,seg)})}
+ function fechaAd(){emAd=false;clearTimeout(VID._t);adfs.style.display="none";adfs.querySelectorAll("img,video,iframe").forEach(x=>x.remove());ultAd=Date.now();if(v.paused)v.play().catch(()=>{})}
+ async function rodaAd(){const L=[...utils().map(p=>({u:p,pg:1})),...(pdv.snAdOn?banners().map(u=>({u})):[])];if(!L.length){ultAd=Date.now();return}
+  emAd=true;v.pause();adfs.style.display="flex";for(const it of L){if(!emAd)return;const u=it.u,seg=Math.max(3,it.pg?(+pdv.snUtSeg>0?+pdv.snUtSeg:15):(+pdv.snAdSeg>0?+pdv.snAdSeg:10))*1000;adfs.querySelectorAll("img,video,iframe").forEach(x=>x.remove());adfs.firstElementChild.style.display=it.pg?"none":"block";let el;if(it.pg){el=document.createElement("iframe");el.style.cssText="width:100%;height:100%;border:0;background:#0b1020";el.src=u+"?pdv="+encodeURIComponent(ID)+"&t="+Math.round(seg/1000)}else if(isV(u)){el=document.createElement("video");el.muted=true;el.autoplay=true;el.playsInline=true;el.loop=true}else el=document.createElement("img");if(!it.pg)el.src=u;adfs.appendChild(el);if(el.play)el.play().catch(()=>{});await new Promise(r=>{VID._t=setTimeout(r,seg)})}
   if(emAd)fechaAd()}
- setInterval(()=>{if(emAd||!pdv.snAdOn)return;const min=Math.max(1,+pdv.snAdMin>0?+pdv.snAdMin:5);if(Date.now()-ultAd>=min*60000)rodaAd()},1000);
+ setInterval(()=>{if(emAd||!(pdv.snAdOn||utils().length))return;const min=Math.max(1,+pdv.snAdMin>0?+pdv.snAdMin:5);if(Date.now()-ultAd>=min*60000)rodaAd()},1000);
  toca();
- return{chamada(){if(emAd)fechaAd()}};
+ const som=()=>{v.muted=!base||duck};
+ ["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(base&&!duck&&v.muted)v.muted=false},{once:false,passive:true}));
+ return{chamada(){if(emAd)fechaAd()},mudo(on){duck=!!on;som()}};
 })();
 </script>
 </body>
