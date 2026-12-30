@@ -439,7 +439,7 @@ async function snPoll(){if($("#adm").style.display==="block")return;const p=pdv;
   const seq=e.atual.seq;if(snUlt===null){snUlt=seq;if(e.agora-e.atual.ts<45000)snMostra(p)}else if(seq!==snUlt){snUlt=seq;snMostra(p)}}catch(x){}}
 function snMostra(p){let f=$("#snov");const seg=(+p.snOverlay>0?+p.snOverlay:15)*1000;
  if(!f){f=document.createElement("iframe");f.id="snov";f.setAttribute("allow","autoplay");f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#0b1020";f.src="senhas.html?pdv="+encodeURIComponent(p.id)+"&modo=chamada";document.body.appendChild(f)}
- clearTimeout(snTimerOv);snTimerOv=setTimeout(()=>{const x=$("#snov");if(x)x.remove()},seg)}
+ window._duck=true;clearTimeout(snTimerOv);snTimerOv=setTimeout(()=>{const x=$("#snov");if(x)x.remove();setTimeout(()=>{window._duck=false},800)},seg)}
 setInterval(snPoll,2000);
 const fixS=p=>(premOK(p)?`<span class="tag ok">ativa para o administrador · ${left(p.ini,p.dias)} dia(s)</span>`:`<span class="tag no">desligada para o administrador</span>`)+" · "+MODS[p.mod].ico+" módulo fixo · "+D.ads.filter(a=>a.pmod&&a.pmod[p.mod]&&a.pmod[p.mod].on).length+" anunciante(s) usando"+(p.cfg&&p.cfg.premio?" · prêmio do administrador: "+p.cfg.premio:"")+(p.on&&MODS[p.mod].pronto&&!MODS[p.mod].pronto(p.cfg||{},D.adm)?` · <span class="tag no">⚠ não aparece: ${MODS[p.mod].falta}</span>`:"")+(p.on&&MODS[p.mod].zap!==false&&!String(D.adm.zap||"").replace(/\D/g,"")?` · <span class="tag no">⚠ não aparece: falta o WhatsApp da administração</span>`:"");
 let D;try{D=JSON.parse(localStorage.mi_data)}catch(e){}D=D||DEF();D.segs=D.segs||DEF().segs;migr();
