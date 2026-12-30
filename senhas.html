@@ -56,14 +56,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
  #painel{max-height:none}.corpo{grid-template-columns:1fr;grid-template-rows:2fr 1fr}.lado{flex-direction:row}
  #codigo{font-size:min(11rem,24vw)}#guiche b{font-size:5rem}.ant .cod{font-size:3.4rem}
 }
-#vbox{display:none;flex:2.4;min-height:0;border-radius:1.2rem;overflow:hidden;background:#000;border:2px solid var(--lin);position:relative}
-#verr{display:none;position:absolute;left:0;right:0;bottom:0;background:rgba(127,29,29,.92);color:#fff;font-size:.8rem;font-weight:700;padding:.5rem .8rem;line-height:1.3;word-break:break-all}
-#vbox video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.cv .lado #a2{display:none}.cv #vbox{display:block}.cv.corpo{grid-template-columns:1.15fr 1fr}.cv #codigo{font-size:min(9rem,15vw)}
-#adfs{display:none;position:fixed;inset:0;z-index:30;background:#000;align-items:center;justify-content:center}
-#adfs img,#adfs video{width:100%;height:100%;object-fit:contain;display:block}
-#adfs small{position:absolute;right:1rem;top:.8rem;background:rgba(0,0,0,.55);color:#e2e8f0;font-size:.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:.25rem .8rem;border-radius:999px}
-@media (orientation:portrait){.cv.corpo{grid-template-columns:1fr;grid-template-rows:1.4fr 1.6fr}.cv .lado{flex-direction:column}.cv #codigo{font-size:min(8rem,22vw)}}
 </style>
 </head>
 <body>
@@ -74,10 +66,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;col
   </div>
   <div class="corpo" id="corpo">
     <div id="atual"><div class="rot">Senha</div><div id="codigo">---</div><img id="llogo" alt=""><div id="tipo">Aguardando chamadas</div><div id="guiche"><small id="grot">Guichê</small><b id="gnum">-</b></div></div>
-    <div class="lado"><div id="vbox"><video id="vid" playsinline muted></video><div id="verr"></div></div><div class="ant vazio" id="a1"></div><div class="ant vazio" id="a2"></div></div>
+    <div class="lado"><div class="ant vazio" id="a1"></div><div class="ant vazio" id="a2"></div></div>
   </div>
   <div class="pie"><div id="esperas"></div><div id="qrWrap"><div id="qrBox"></div><div id="qrTxt">Retire sua senha pelo celular</div></div></div>
-  <div id="adfs"><small>Publicidade</small></div>
   <div id="som">🔊 Toque na tela ou aperte OK para ativar o som</div>
 </div></div>
 
@@ -90,7 +81,7 @@ const ROT={guiche:{s:"guichê",S:"Guichê",o:"o",de:"do",ao:"ao",no:"no",seu:"Se
 let RT=ROT.guiche;const setRot=c=>{RT=ROT[c&&c.rotulo]||ROT.guiche};
 const Q=new URLSearchParams(location.search),ID=Q.get("pdv");
 const ICO='<svg viewBox="0 0 24 24"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M12 7v12" stroke-dasharray="2 2"/></svg>';
-const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";if(/^(https?:|data:)/i.test(u))return u;const pa=((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/");u=u.replace(/^\/+/,"");return u.toLowerCase().startsWith(pa.toLowerCase())?u:pa+u};
+const srcImg=(D,u)=>{u=String(u||"").trim();if(!u)return"";return/^(https?:|data:)/i.test(u)?u:((D.adm&&D.adm.pasta)||"midias/").replace(/\/?$/,"/")+u.replace(/^\/+/,"")};
 const baseUrl=u=>{u=String(u||"").trim().replace(/\/$/,"");return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
 let D=null;try{D=JSON.parse(localStorage.mi_data)}catch(e){}
 const pdv=D&&(D.pdvs||[]).find(p=>p.id===ID)||{};
@@ -121,8 +112,8 @@ const LN={A:"á",B:"bê",C:"cê",D:"dê",E:"é",F:"éfe",G:"gê",H:"agá",I:"i",
 function textoVoz(a,g){if(RT.d||RT.p)g=1;const m=/^([A-Z]+)(\d+)$/.exec(a.codigo)||[];const letras=soletra(m[1]||""),num=m[2]?parseInt(m[2],10):"";if(RT.p)return"Senha "+letras+" "+num+", "+RT.s+" "+vozNome(a.tipo);return"Senha "+letras+" "+num+(g>1?", "+RT.s+" "+a.guiche:"")+(RT.d?". Pode ser atendido":"")}
 /* fila de anúncios: se duas chamadas chegarem juntas (guichês diferentes), as duas são faladas, uma depois da outra */
 let filaVoz=[],falando=false;
-function anunciar(a,g){if(typeof VID!=="undefined"&&VID)VID.mudo(true);filaVoz.push([a,g]);if(!falando)proximaVoz()}
-function proximaVoz(){const it=filaVoz.shift();if(!it){falando=false;setTimeout(()=>{if(!falando&&typeof VID!=="undefined"&&VID)VID.mudo(false)},1500);return}falando=true;const[a,g]=it;setTimeout(()=>{sinal();setTimeout(()=>falar(textoVoz(a,g)),1100)},150);setTimeout(proximaVoz,5200)}
+function anunciar(a,g){filaVoz.push([a,g]);if(!falando)proximaVoz()}
+function proximaVoz(){const it=filaVoz.shift();if(!it){falando=false;return}falando=true;const[a,g]=it;setTimeout(()=>{sinal();setTimeout(()=>falar(textoVoz(a,g)),1100)},150);setTimeout(proximaVoz,5200)}
 
 /* ---- desenho ---- */
 function corTipo(id){return(tiposMap[id]||{}).cor||"#2563eb"}
@@ -156,7 +147,7 @@ async function ciclo(){
     /* anuncia uma vez por aparelho (as chamadas novas, da mais antiga para a mais recente); ao abrir a tela só anuncia chamadas recentes */
     const novas=[e.atual,...e.anteriores].filter(c=>c.seq>ann&&(!primeira||e.agora-c.ts<45000)).sort((x,y)=>x.seq-y.seq);
     if(e.atual.seq>ann){try{localStorage.setItem("mi_sn_ann_"+ID,String(e.atual.seq))}catch(x){}}
-    if(novas.length){if(VID)VID.chamada();novas.forEach(c=>anunciar(c,RT.d||RT.p?1:e.cfg.guiches));const A=$("#atual");A.classList.remove("nova");void A.offsetWidth;A.classList.add("nova")}}}
+    if(novas.length){novas.forEach(c=>anunciar(c,RT.d||RT.p?1:e.cfg.guiches));const A=$("#atual");A.classList.remove("nova");void A.offsetWidth;A.classList.add("nova")}}}
   primeira=false}catch(e){erroCiclo("Sem conexão com o servidor de senhas")}}
 function erroCiclo(m){if(primeira)aviso(m)}
 
@@ -173,43 +164,6 @@ function erroCiclo(m){if(primeira)aviso(m)}
  if(window.speechSynthesis)speechSynthesis.getVoices();
  setTimeout(()=>{if(!liberado&&ctxAudio()&&ctx.state==="suspended")$("#som").style.display="block"},2500);
  ciclo();setInterval(ciclo,2500)})();
-
-/* ---- programação em vídeo no telão. Ao terminar cada vídeo entra um anunciante (um por vez, em rodízio), depois as utilidades marcadas,
-   e então o próximo vídeo. A chamada de senha prevalece sobre tudo (fecha o intervalo e o vídeo continua). ---- */
-const VID=(()=>{
- if(Q.get("modo")==="chamada"||!pdv.snVid)return null;
- const lista=String(pdv.snVideos||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(u=>srcImg(D,u));
- if(!lista.length)return null;
- const v=$("#vid"),box=$("#corpo"),adfs=$("#adfs");let i=0,falhas=0,ultAd=0,advIdx=0,emAd=false,tm=null,aguardaProx=false;
- box.classList.add("cv");let duck=false;const base=!pdv.snVidMudo;v.muted=!base;
- const dica=()=>{const e=$("#verr");if(base&&v.muted&&!duck){e.style.display="block";e.style.background="rgba(30,64,175,.92)";e.textContent="🔊 Toque na tela ou aperte OK no controle para ligar o som do vídeo"}else if(e.style.background.indexOf("30, 64")>=0||e.style.background.indexOf("30,64")>=0)e.style.display="none"};
- const toca=()=>{aguardaProx=false;v.src=lista[i%lista.length];v.loop=false;const p=v.play();if(p&&p.catch)p.catch(()=>{if(!v.muted){v.muted=true;v.play().catch(()=>{})}});setTimeout(dica,800)};
- const isV=u=>/\.(mp4|webm|m4v)(\?|$)/i.test(u),isI=u=>/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u);
- const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
- const resta=(ini,d)=>Math.ceil((new Date((ini||hoje())+"T00:00:00").getTime()+d*864e5-Date.now())/864e5);
- function anunciantes(){try{D=JSON.parse(localStorage.mi_data)}catch(e){}
-  if(!pdv.snAdOn)return[];const out=[];((D&&D.ads)||[]).filter(a=>a.on&&resta(a.inicio,+a.dias||0)>0&&(!a.pdvs||!a.pdvs.length||a.pdvs.includes(ID))).forEach(a=>{const us=(a.m||[]).filter(m=>m&&m.url&&m.on!==false).map(m=>srcImg(D,m.url)).filter(u=>isI(u)||isV(u));if(us.length)out.push(us)});return out}
- const UT=[['snUtBv','bvOn','boas-vindas.html'],['snUtClima','climaOn','clima.html'],['snUtBus','busOn','onibus.html'],['snUtAv','avisosOn','avisos.html'],['snUtPr','precosOn','precos.html'],['snUtCa','cardapioOn','cardapio.html'],['snUtLo','loteriasOn','loterias.html']];
- const utils=()=>UT.filter(([a,b])=>pdv[a]&&pdv[b]).map(x=>x[2]);
- function limpa(){adfs.querySelectorAll("img,video,iframe").forEach(x=>x.remove())}
- function fechaAd(){emAd=false;clearTimeout(tm);adfs.style.display="none";limpa();ultAd=Date.now();if(aguardaProx)toca()}
- async function intervalo(){
-  const A=anunciantes(),L=[];if(A.length){A[advIdx%A.length].forEach(u=>L.push({u}));advIdx++}utils().forEach(p=>L.push({u:p,pg:1}));
-  if(!L.length){toca();return}
-  emAd=true;aguardaProx=true;adfs.style.display="flex";
-  for(const it of L){if(!emAd)return;const u=it.u,seg=Math.max(3,it.pg?(+pdv.snUtSeg>0?+pdv.snUtSeg:15):(+pdv.snAdSeg>0?+pdv.snAdSeg:10))*1000;limpa();adfs.firstElementChild.style.display=it.pg?"none":"block";let el;
-   if(it.pg){el=document.createElement("iframe");el.style.cssText="width:100%;height:100%;border:0;background:#0b1020";el.src=u+"?pdv="+encodeURIComponent(ID)+"&t="+Math.round(seg/1000)}
-   else if(isV(u)){el=document.createElement("video");el.muted=true;el.autoplay=true;el.playsInline=true;el.loop=true;el.src=u}else{el=document.createElement("img");el.src=u}
-   adfs.appendChild(el);if(el.play)el.play().catch(()=>{});await new Promise(r=>{tm=setTimeout(r,seg)})}
-  if(emAd)fechaAd()}
- v.onended=()=>{falhas=0;i++;const min=Math.max(0,+pdv.snAdMin>0?+pdv.snAdMin:0);if(Date.now()-ultAd>=min*60000)intervalo();else toca()};
- v.onerror=()=>{const c=v.error&&v.error.code,E=$("#verr");E.style.display="block";E.style.background="rgba(127,29,29,.92)";E.textContent="Vídeo não carregou ("+(c===4?"arquivo não encontrado ou formato não aceito; use MP4 H.264":c===3?"erro ao decodificar; use MP4 H.264 com áudio AAC":c===2?"falha de rede":"erro")+"): "+decodeURI(v.src);falhas++;if(falhas>=lista.length*2)return;i++;setTimeout(toca,1500)};
- v.onplaying=()=>{const e=$("#verr");if(e.style.background.replace(/ /g,"").indexOf("127,29,29")>=0)e.style.display="none";dica()};
- const som=()=>{v.muted=!base||duck;dica()};
- ["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(base&&!duck&&v.muted){v.muted=false;dica()}},{passive:true}));
- toca();
- return{chamada(){if(emAd)fechaAd()},mudo(on){duck=!!on;som()}};
-})();
 </script>
 </body>
 </html>
